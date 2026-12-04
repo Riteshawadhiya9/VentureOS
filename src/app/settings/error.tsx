@@ -1,0 +1,2 @@
+"use client";
+export default function SettingsError({reset}:{reset:()=>void}) { return <main className="min-h-screen bg-surface p-8 text-on-surface"><h1 className="font-headline text-2xl">Settings could not be loaded</h1><p className="my-4">Please retry. If your session expired, sign in again.</p><button onClick={reset} className="rounded bg-primary px-4 py-2">Try again</button><a href="/sign-in?next=%2Fsettings" className="ml-4 underline">Sign in</a></main>; }

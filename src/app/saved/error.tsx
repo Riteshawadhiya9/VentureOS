@@ -1,0 +1,2 @@
+"use client";
+export default function Error({reset}:{reset:()=>void}) { return <main className="min-h-screen bg-surface p-8 text-on-surface"><div role="alert" className="mx-auto max-w-2xl rounded-xl border border-outline bg-surface-container p-8"><h1 className="font-headline text-2xl">Watchlist unavailable</h1><p className="mt-3 text-on-surface-variant">Your saved startups could not be loaded.</p><button onClick={reset} className="mt-5 rounded bg-primary px-4 py-2 text-on-primary">Retry</button></div></main>; }

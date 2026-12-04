@@ -1,0 +1,319 @@
+# VentureOS Progress
+
+## Phase 6 complete — Investor discovery and networking (2026-12-03)
+
+The PRD confirms Investor discovery, private saved startups, nonbinding interest, and the connection request lifecycle as this milestone. The required implementation and live verification are complete. Phase 7 is not authorized.
+
+### Delivered
+
+- Replaced the Stitch mock Investor directory and profile with Supabase-backed completed Investor profiles, name search, sector/stage filters, pagination, real preference fields, empty/error/loading states, and truthful verification display. Directory and detail routes displayed approved Investor B, including when its optional preferences row was absent.
+- Added authenticated `/saved` watchlist, published-startup save/unsave and nonbinding interest controls, `/connections` received/sent/accepted/past requests and member discovery, dashboard links, and server actions that verify the current authenticated user. No financial transaction or messaging workflow was added.
+- Applied `202612030012_investor_networking_guards.sql` remotely after explicit hosted-mutation consent. Remote migration history showed local and remote 012 match. It restricts Investor visibility, startup save/interest eligibility, and connection actor/status transitions. No table shape, Storage policy, account, or general seed record changed.
+
+### Live verification and security
+
+- Investor B sent a connection request to Founder A, cancelled it, and reopened the same pair. Founder A accepted; the accepted connection was visible to A and persisted when B signed in again. Anonymous `/saved` and `/connections` returned 307, and B's direct Founder dashboard visit redirected to Investor.
+- Founder A temporarily published the existing synthetic startup `e4d12242-b34a-4319-8752-82f45badd09e`. Investor B saved it and expressed nonbinding interest. Both controls retained their active states after a full reload; `/saved` listed the startup and B's dashboard showed saved watchlist 1 and active interests 1 from Supabase. B then withdrew interest and removed the bookmark; confirmation states appeared, `/saved` showed an empty state, and the dashboard returned to 0 and 0. The withdrawn interest history row remains; no bookmark remains.
+- A temporary development-only route used B's actual authenticated JWT to probe RLS and guards. Forging a saved item for A and changing B's interest owner to A were denied. Changing an accepted connection back to pending, creating a self connection, and duplicating the B-to-A pair were denied. Follow-up reads showed B's interest still withdrawn and the connection still accepted. The route was deleted; its URL returned 404 and the final production route inventory contains no test endpoint.
+- Founder A unpublished the synthetic startup through its editor. The editor confirmed “Startup unpublished,” and A's management list shows `draft`. The public detail renders the 404 page with `noindex` and no private description; public discovery finds zero matching published startups. All four approved accounts and the original Stitch references are preserved.
+
+### Final checks and limits
+
+- `npm run lint`: pass. `npm run typecheck`: pass after removing only a stale generated `.next/types` file for the deleted probe route. `VENTUREOS_BUILD_DIR=.next-build npm run build`: pass, 22 static pages generated, no test route in inventory. The development server remained available on port 3000. Production and development outputs remain separate because OneDrive has previously caused generated-file `readlink` errors.
+- The unpublished detail URL returns an HTML 404 page and `noindex`, but the streamed Next.js shell has HTTP status 200. Private startup fields are absent from the response. This status/SEO behavior remains to be corrected before production indexing is relied upon.
+- A fresh B JWT attempt to open the draft after A unpublished was not repeated; the public route, RLS policy, and earlier Phase 5 live B draft-denial test cover visibility. Exact 390px visual review remains limited because the browser viewport override produced effective widths of 780/1536/2880 for requested 390/768/1440; the mobile menu opened and closed. No standalone load or concurrency test was run for duplicate requests. Future private messaging and financial workflows remain outside this phase.
+
+## Phase 5 complete — startup management (2026-12-03)
+
+Phase 5 implementation and the required live Founder and cross-account security verification are complete. This is a historical milestone record; current Phase 6 status is above. The synthetic startup `VentureOS Phase 5 Test Venture` (`e4d12242-b34a-4319-8752-82f45badd09e`) is again an Account A-owned **private draft**; all four approved accounts, profiles, and Stitch files are preserved.
+
+### Live verification
+
+- Account A created the draft through the Founder UI, edited its tagline and team size, and confirmed persistence after a full reload. The management list and Founder dashboard showed the record and a real startup count of 1. Before publication, the startup was absent from public discovery.
+- Account A uploaded a 64×64 synthetic PNG logo and replaced it with a second PNG. The displayed replacement image loaded with natural dimensions of 64×64. With Account A's authenticated JWT and the draft state, a signed URL was issued and the private 179-byte object downloaded successfully.
+- Publishing exposed the startup card, image, full detail page, and positive keyword/industry/stage/location filters with name sort. Unpublishing returned it to a private draft; its public detail URL then returned 404. A public request to the directory returned 200. The directory now clamps out-of-range page numbers to the last valid page.
+- Account B signed in with its existing Investor account. Direct access to Account A's Founder editor redirected to the Investor dashboard. A temporary development-only route using B's live session found no draft row and returned denial for direct startup UPDATE, private logo signed URL creation, private logo byte download, and upload into Account A's startup logo area. Account A's own logo access had passed in the same route. The temporary route was deleted and `/api/phase5-check` returned 404; it is absent from the production route inventory. Browser error logs on the Investor dashboard were empty.
+- Earlier rollback-only remote SQL checks passed for incomplete-Founder insertion denial, Investor modification and logo denial, guest draft/logo denial, published visibility, archive/restore, and direct archived-to-published denial. Migrations 008–011 were already applied to the linked remote Supabase project; none was reapplied in this session.
+
+### Final checks and limits
+
+- `npm run lint`: pass. `npm run typecheck`: pass after removing one stale generated `.next/types` file for the deleted test route. `VENTUREOS_BUILD_DIR=.next-build npm run build`: pass, 23 static pages generated. Development and production output remain isolated because OneDrive has previously caused generated-file `readlink` errors. The development server remained reachable on port 3000.
+- Live browser archive/restore, invalid or oversized upload, old logo-object removal, and multi-page pagination were not independently exercised. Archive/restore and authorization passed rollback-only database checks; file type/size limits and old-object cleanup are implemented server-side. A full 390/768/1440 visual sweep was not repeated in this final security session. These are remaining verification limits, not claims of live pass.
+- A previously issued signed logo URL can remain valid for its five-minute TTL after unpublish; non-owners cannot issue a new signed URL while the draft is private. The Git checkout currently has no committed baseline, so project files appear untracked. No service-role key, temporary testing endpoint, new account, general seed data, or security bypass remains in application source.
+
+## Phase 4C complete — dashboards and profile management (2026-12-03)
+
+This section records the completed Phase 4C milestone. Later Phase 4C checkpoint notes below are historical; the current milestone status is at the top of this file.
+
+### Delivered
+
+- The shared authenticated Stitch-themed dashboard shell has responsive role navigation, active states, mobile drawer, account menu, sign-out, and loading/error/empty states. Founder, Investor, Mentor, and Talent dashboards use the authenticated typed Supabase client for role-specific metrics and recent records. Query failures show unavailable/error states rather than fabricated zeroes. A zero means a successful count of zero.
+- Account Settings supports personal and role-specific details, avatar upload/replacement/removal through the owner-scoped Storage path, and a validated password change. The password action verifies the current password in an isolated client and updates via the cookie-backed session client. Talent shows a profile completion indicator computed from its saved fields; Mentor shows its saved headline/expertise summary. The approved Stitch references remain unchanged.
+- Migration `202612020007_profile_settings.sql` was already applied remotely and database types regenerated in the prior checkpoint. It was not reapplied. No general seed data or extra account beyond the two approved role test accounts was created.
+
+### Live verification
+
+- Account A Founder: personalized dashboard and live empty/zero states; saved location persisted; avatar upload, replacement, and removal succeeded; password change, refreshed session, and fresh login with the updated password succeeded. Sign-out and guest protected-route redirect passed.
+- Account B Investor: personalized dashboard and live empty/zero states. Authenticated visits to Founder, Mentor, and Talent dashboard URLs returned to Investor.
+- Approved Mentor account: confirmed, onboarded, and personalized Mentor dashboard rendered booking, availability, session, and activity empty states. Authenticated visits to the other three role URLs returned to Mentor.
+- Approved Talent account: confirmed, onboarded, and personalized Talent dashboard rendered Supabase-backed application, saved-job, connection, and resume counts plus job-match/activity empty states. A full page reload retained the session. Authenticated visits to Founder, Investor, and Mentor URLs returned to Talent. Browser console errors were empty. Talent professional details saved through Settings and reappeared on the dashboard: completion increased from 17% to 50%, with saved skills displayed.
+- Responsive navigation was exercised at mobile/tablet/desktop breakpoint overrides; the mobile drawer opened and Escape closed it. The browser's minimum effective viewport prevented a reliable exact 390px visual measurement, so pixel-perfect 390px screenshot review remains a visual QA limit.
+
+### Security and final checks
+
+- Rollback-only remote database-role tests for each of the four account identities passed: each could update its own profile, cross-account profile updates affected zero rows, and admin self-assignment was rejected. All test writes rolled back. The live dashboard routes also enforced all four roles server-side. Earlier Phase 4B live JWT tests verified private document read/download/signed-URL denial, cross-account profile update denial, admin escalation denial, and Storage prefix upload denial; no temporary security endpoint remains.
+- Own avatar upload/replacement/removal passed with the live Founder session. Cross-account avatar write was not separately exercised using another live JWT; owner-prefix Storage policy is the current boundary. Private document Storage bytes were covered by the Phase 4B live cross-account test. Business workflows such as startup creation, applications, bookings, and private document creation are outside this phase.
+- Final `npm run lint`, `npm run typecheck`, and `VENTUREOS_BUILD_DIR=.next-build npm run build` passed (exit 0) after the Talent profile summary change. The build generated 23 static pages and included dynamic `/dashboard/[role]` and `/settings`; no test route appeared. The first sandboxed lint/typecheck attempts failed with Node `EPERM lstat C:\Users\rites`; the same commands passed outside the restricted sandbox. Production and development outputs remain separate because OneDrive has intermittently produced generated-file `readlink` errors. A guest HTTP request to port 3000 returned the expected 307 protected-route redirect after the build, confirming the development server is still reachable.
+- Both original test accounts, both approved role test accounts, their profiles, and all original Stitch files remain. No credentials, service-role keys, or general seed data were added. Phase 5 has not started.
+
+## Phase 4C historical checkpoints (2026-12-03)
+
+### Talent signup rate-limit checkpoint
+
+- Approved Mentor signup, email confirmation, and onboarding succeeded. The real authenticated Mentor dashboard rendered own name/role, four Supabase-backed zero metrics, and booking/availability/session/activity empty states. Mentor requests to Founder, Investor, and Talent dashboard routes redirected to Mentor. A read-only remote query confirmed the Mentor Auth user is email-confirmed with a complete Mentor profile.
+- Talent signup returned the app's “Too many attempts” error. A read-only hosted Auth query found **no Talent user** under the approved alias, so no partial account needs cleanup. The app maps Supabase rate-limit errors to this message. Supabase's built-in email sender allows two Auth emails per hour across the project; Mentor confirmation email used capacity. The exact remaining quota and time of the other email cannot be read from available project data. Do not disable confirmation or repeatedly retry before capacity returns.
+- A rollback-only remote Mentor test passed: own location update affected one row, cross-account Founder/Investor updates affected zero rows, and self-assignment to admin was rejected. All probes rolled back. Existing accounts and profiles remain.
+- Pending: retry the approved Talent signup after the default-mailer rate limit recovers; user must enter the password and open verification in the same browser profile. Then verify Talent dashboard and cross-role denial, run final checks, and update this phase status. Phase 5 is not authorized.
+
+### Recovery and verification continuation
+
+- Account A signed in afresh using the updated password and reached Founder, completing the password change, persistence, and fresh-login sequence. Account B then signed in privately and its live Investor dashboard rendered personalized name/role, real zero counts, startup discovery, interests, watchlist, bookings, and recent-activity empty states. Direct authenticated B visits to Founder, Mentor, and Talent dashboard routes returned to Investor.
+- A rollback-only remote test with Account B's database role/JWT subject passed: B could update its own location inside the transaction, could update zero rows of A's profile, and could not assign itself admin. The transaction rolled back. Read-only remote verification afterward found A still Founder with its saved location and null avatar, B still Investor with unchanged null location/avatar; both onboarding statuses remained complete. These checks supplement the earlier live B-vs-A Phase 4B JWT probes; this continuation did not add a temporary testing endpoint.
+- The user approved exactly two additional controlled role test accounts, Mentor and Talent, using Gmail aliases. Their signup, confirmation, onboarding, and positive dashboard checks are pending. No account has been created yet; preserve A/B roles.
+
+- User confirmed the revised Account Settings password action displayed “Password changed successfully”; Founder dashboard remained accessible after navigation and full refresh. Fresh login with the new password remains the final credential check and requires user entry. Account A's authenticated requests to `/dashboard/mentor` and `/dashboard/talent` redirected back to Founder; signing out reached `/sign-in`. No Mentor/Talent test identity exists, so their positive authenticated rendering cannot be claimed from these negative checks.
+- Final continuation checks: `npm run lint`, `npm run typecheck`, and `VENTUREOS_BUILD_DIR=.next-build npm run build` all passed (exit 0) with the development server using separate `.next-dev` output. The server was restarted on port 3000 for browser tests. Account A was signed out intentionally to verify a fresh login with its updated password; the user must enter it privately. After that, Account B Investor login and cross-account JWT checks remain.
+
+- The user recovered Account A through Forgot Password and signed in. The previous Account Settings password-change attempt was not observed end to end, so the exact reason neither attempted password worked is unproven. Code review found that the old action reauthenticated and updated the password entirely through an isolated Supabase client. Changed it to verify the current password in the isolated client, then call `updateUser` through the cookie-backed server client so the active browser session receives the result. A failed current-password check now explicitly says no change occurred. A new password change still requires user-entered credentials and live verification.
+- Using Account A's real authenticated browser session, uploaded an existing local JPEG to the public avatars bucket, replaced it with a second JPEG, and removed it. The settings UI showed the new image on each upload and initials after removal, with success feedback. No test account was created. The browser tests do not yet prove cross-account avatar denial; the existing owner/prefix Storage policy remains the security boundary.
+- At 390px, the mobile drawer opened, exposed role navigation, and closed with Escape. At 768px the header/drawer variant was present; at 1440px the desktop sidebar returned. The viewport override was reset. Overflow and visual screenshot review remain pending.
+- Remote migration history read-only check confirmed local and hosted versions `202612020001` through `202612020007` match. No migration or seed operation was run. The rollback-only remote SQL in `.runtime/phase4c-security.sql` passed: Account A updated its own location in the transaction, could not update Account B's profile, and could not change its completed role or onboarding status. The avatar delete policy remains restricted to the authenticated owner's UUID prefix. The transaction rolled back all probes. These database-role checks do not replace a two-browser JWT test.
+- `npm run lint`, `npm run typecheck`, and isolated `.next-build` `npm run build` all passed (exit 0) after the password fix. The build included `/dashboard/[role]` and `/settings`; the development server uses `.next-dev` on port 3000.
+- Investor browser access with Account B, Mentor/Talent authenticated rendering (no such approved account exists), current-password change, cross-account profile/avatar denial, and detailed responsive review remain unverified. Do not mark Phase 4C complete or begin Phase 5.
+
+- Resumed the interrupted dashboard and profile settings work. Shared Stitch-themed responsive dashboard shell, all four role dashboard query modules, empty/error/denied metric states, and account settings forms/actions are present. The remote `202612020007_profile_settings.sql` migration was already applied and live database types regenerated; it was not reapplied in this continuation.
+- Existing accounts and Stitch references were preserved. No general seed data or new account was created. The settings validation tests passed in the prior checkpoint; source lint and TypeScript typecheck passed in this continuation.
+- On port 3000 inspection, no process was listening, so no unrelated process was stopped. `.next/package.json` had a OneDrive reparse-point attribute and Next reported `EINVAL readlink`. Cleared only the resolved workspace `.next` generated cache; restarted the app with ignored `.next-dev` output. Server log reports Ready and middleware/landing compilation. A first HTTP probe timed out during cold compilation; browser verification remains incomplete.
+- An isolated `.next-build` production build encountered the same OneDrive reparse-point error on generated `app-build-manifest.json`. Generated output was cleared and the retry **passed** (exit 0), including the `/dashboard/[role]` and `/settings` routes. Supabase Realtime emitted the known nonblocking Edge analyzer warning.
+- Browser verification of Account A's live Founder dashboard succeeded: authenticated name and role, current zero counts from authorized queries, empty startup/application/notification panels, and the founder interest permission limitation displayed as unavailable. A guest request for `/settings` redirected 307 to sign-in. Account A's settings page showed its saved location `Phase 4C verification` after a fresh navigation, confirming profile persistence. A direct visit by A to `/dashboard/investor` returned to `/dashboard/founder`, confirming server-side role routing. Password and avatar actions still require dedicated live verification.
+- Remaining required verification: Founder and Investor browser access, Mentor and Talent access boundaries, authenticated profile persistence, avatar replacement permissions, password change via user handoff, responsive 390/768/1440 layouts, remote role/security checks, and final build. Keep Phase 4C open until these pass. Phase 5 is not authorized.
+
+## Phase 4B complete (2026-12-02)
+
+This section is the current status. Earlier Phase 4B checkpoints below are historical.
+
+### Final private-file security test
+
+- Account B's real authenticated session saw its one controlled `documents` row, downloaded its private test PDF, and issued a 60-second signed URL. After B signed out and the user signed in as Account A, A's real authenticated session saw zero rows for that same document, could not download the existing PDF (`Object not found`), and could not issue a signed URL (`Object not found`). The file existed during both tests. This closes the remaining cross-account private-byte test. Earlier live checks also denied B's cross-account profile update, admin self-promotion, audit-log read, and upload into A's Storage prefix.
+- The user specifically authorized cleanup. Supabase Storage removed exactly `resumes/84dcb76c-f485-46bb-a905-2198489be698/phase4b-security-check.pdf`; an exact-path listing then returned no files. A guarded delete removed its associated `documents` row (`151e9a71-9d02-4169-9054-7cfe538ae25f`); a read-only query confirmed zero matching rows. Both approved profiles remained present with `onboarding_status='complete'`. No account or profile was deleted.
+
+### Runtime and release checks
+
+- Removed the temporary development-only private-file probe and its empty directories. Its URL returned HTTP 404; `src/` contains no probe route, hardcoded test UUID, service-role credential, or authorization bypass. The final production route inventory contains no test endpoint. Stitch references were unchanged.
+- Investigated the Supabase Realtime Edge Runtime warnings: `@supabase/ssr` imports `@supabase/supabase-js` into middleware, whose package exports `@supabase/realtime-js`; the latter's WebSocket environment detector references `process.versions`. Next's Edge static analyzer warned about those library references in an earlier build, even though this middleware uses Auth and no Realtime WebSocket. The final cached build emitted no such warning and passed. No architectural or dependency change was made solely to silence this nonblocking warning; monitor it when dependencies or deployment change.
+- `npm run lint`, `npm run typecheck`, and `VENTUREOS_BUILD_DIR=.next-build npm run build` passed after test-route cleanup. Typecheck initially saw a stale generated `.next/types` file for the deleted route; removing only that generated file made it pass. The development server remained on port 3000, and the Founder dashboard rendered after the account switch.
+- Phase 4B authentication and required security verification are complete. Phase 4C remains unstarted and requires explicit human approval. The separate document `insert().select()` behavior noted below remains an implementation constraint for future private-document flows; the approved two-request insert/select sequence worked in the live test.
+
+## Phase 4B final verification (2026-12-02)
+
+Historical checkpoint; the Phase 4B complete section above supersedes its pending items.
+
+### Authentication and onboarding
+
+- Both approved accounts are email-confirmed. The user completed password recovery in the same browser profile for A and B; both resets returned to `/sign-in?reset=success`. The user entered each new password privately and reported successful login. No password or recovery token was shared in chat.
+- Account A completed Founder onboarding with the name `VentureOS Test Founder`; Account B completed Investor onboarding with the name `VentureOS Test Investor`. Their respective dashboards rendered the saved role and name. A new navigation to A's Founder dashboard and a full reload of B's Investor dashboard preserved each session.
+- A direct Investor-dashboard request from A returned to Founder; a direct Founder-dashboard request from B returned to Investor. A signed out successfully, and a subsequent guest request for `/dashboard/founder` redirected to `/sign-in?next=%2Fdashboard%2Ffounder`. B remained signed in for the final checks.
+
+### Authenticated authorization and Storage
+
+- A temporary development-only route used B's real browser session and `auth.getUser()` for controlled live probes. B's update to A's profile affected **zero rows**; B's self-promotion to `admin` failed with `Protected profile identity`; selecting `audit_logs` failed with `permission denied`. B's request for A-owned documents returned zero rows. Earlier rollback-only two-identity tests cover private document, message membership, pitch-deck grant expiry, and Storage metadata visibility; those checks did not persist their fixtures.
+- B's attempt to upload a PDF under A's UUID prefix failed with a Storage RLS error. B uploaded one synthetic PDF under its own prefix in the private `resumes` bucket. A matching `documents` row was then created by B's real session. B read its own document metadata, downloaded the private PDF, and obtained a 60-second signed URL. An unauthenticated direct object request was denied (HTTP 400). The controlled object and document remain in the hosted project at `84dcb76c-f485-46bb-a905-2198489be698/phase4b-security-check.pdf`; no account or unrelated data was changed.
+- The first document insert used PostgREST `insert(...).select()` and failed RLS even though the insert predicate itself was valid. A rollback-only role test showed plain INSERT succeeds; the live browser test succeeded when INSERT and SELECT were separate requests. Future document creation code should use this sequence or adjust and retest the read policy before relying on `RETURNING`.
+- Actual JWT access to another account's existing private **bytes** was not exercised: the controlled PDF belongs to B, and A had been signed out. The rollback-only two-identity Storage metadata tests cover that row-level boundary. This remains a focused security test before private document product flows ship.
+
+### Runtime and final checks
+
+- The browser's `ERR_HTTP_RESPONSE_CODE_FAILURE` came from navigating with GET to a POST-only temporary API route, which the Next.js server logged as HTTP 405. It was not a failed auth or database request. A separate temporary form page successfully submitted POST. Both temporary routes were removed after testing; no test endpoint, hardcoded test UUID, service-role key, or auth bypass remains in `src/`.
+- The local native SWC binary was truncated (1,930,752 bytes versus the official 148,388,864-byte package file). Replaced only the ignored `node_modules` binary from the official npm tarball and verified the native module loads. Added an optional `VENTUREOS_BUILD_DIR` setting to keep production builds separate from the live `.next` development output; `.next-build/` is ignored by Git.
+- `npm run lint`, `npm run typecheck` (including after Next.js updated `tsconfig.json` for `.next-build/types`), and `VENTUREOS_BUILD_DIR=.next-build npm run build` all pass. The build's route inventory excludes both temporary test routes. Supabase Realtime emitted Edge Runtime compatibility warnings during the build; compilation and page generation still completed successfully.
+- Restarted only the verified VentureOS process on port 3000 after replacing SWC. The fresh native-SWC server returned HTTP 200 for `/`; the deleted test page returned HTTP 404. No native SWC load warning appeared in the new server log. The authenticated Investor dashboard rendered again after restart, with no captured browser console warnings or errors.
+- The default Supabase mailer and same-browser PKCE flow remain configured. No custom SMTP, additional accounts, general seed data, Stitch reference edits, or Phase 4C work were added.
+
+## Phase 4B authenticated verification continuation (2026-12-02)
+
+- User completed account A's password reset in the same browser profile and reported the redirect to `/sign-in?reset=success` with the expected success message. Server logs show a recovery callback with a code, `/reset-password` returning 200, and the sign-in success page returning 200. The replacement password was not shared with the agent.
+- The hidden background development server remained reachable on port 3000; a fresh GET of `/sign-in?reset=success` returned HTTP 200 and contained the success message. Account A login and subsequent browser-session tests require the user to enter the new password in the handed-over browser.
+
+## Phase 4B recovery link retry (2026-12-02)
+
+- User opened account A's first reset link in the Codex browser. The Supabase redirect contained `error_code=otp_expired`; the local callback destination also failed with `ERR_CONNECTION_REFUSED` because the development server was no longer running. The first token cannot be reused. The exact reason Supabase rejected that token was not established.
+- Restarted Next.js as a hidden background development process on port 3000, with ignored logs under `.runtime/`. After initial WASM compilation, `/`, `/sign-in`, `/sign-up`, `/forgot-password`, and `/verify-email` returned HTTP 200. Guest access to `/reset-password` returned 307 to `/sign-in`; a callback carrying an expired-link error returned 307 to the invalid-link UI. Native SWC warning remains.
+- Requested one fresh account A password-reset email from a new tab in the same Codex in-app browser profile. The application displayed its success state. User was notified immediately. Keep the server and this browser profile running while the user opens the newest link and enters the replacement password. Do not reuse the prior email, send the link or password through chat, or start another PKCE flow before this reset completes.
+- Pending after the manual reset: verify callback/session, account A login/logout and persistence, account B recovery, browser-authenticated cross-account tests, and final lint/typecheck/build without interrupting the live dev server. No new accounts, seed data, or Phase 4C work.
+
+## Phase 4B default-mailer continuation (2026-12-02)
+
+- User confirmed free-tier email templates are locked without custom SMTP and requested the default Supabase templates with same-browser PKCE. Updated `docs/AUTH_CONFIGURATION.md` to make that the current path; optional token-hash templates remain documented for a future SMTP setup. Email confirmation remains enabled.
+- Development server returned HTTP 200 on port 3000. Attempted one authorized resend for account B from the VentureOS verification tab; Supabase returned a rate-limit error, and the app showed its friendly message. Supabase documents a project-wide limit of two auth emails per hour for the built-in provider.
+- A subsequent read-only remote query showed account A confirmed at 10:31:52 UTC and account B confirmed at 10:50:12 UTC; neither had a recorded sign-in at that moment. Account B therefore needs no additional confirmation email. No third test account, seed data, or controlled record was created.
+- Rollback-only remote RLS tests using the `authenticated` database role and each approved account's JWT subject showed: each identity sees its own synthetic resume document but not the other's; A could update its own profile; B's attempt to update A's profile modified zero rows. All synthetic document rows and profile probes were rolled back and checked absent afterward. These database-role tests do not replace browser-authenticated JWT tests.
+- The positive profile-update probe initially failed with `record "new" has no field "verified_at"`: the shared immutable-fields trigger evaluated another table's field. Added and remotely applied `202612020006_guard_immutable_fields.sql`, which branches by trigger table. A dry run afterward reported the remote migration set up to date. Repeated own-profile update succeeded (one row within rollback), cross-account update still modified zero rows, and self-assignment of `admin` was rejected with `Protected profile identity`. Both profiles remain `talent` with unchanged `bio`.
+- Rollback-only synthetic messaging fixture confirmed a sole conversation member can read its message (one row) while the other approved account, which is not a conversation member, sees zero rows. A read-only check confirmed no test connection, conversation, or message remained after rollback.
+- Rollback-only pitch-deck fixtures confirmed account B can read account A's deck with an active approved access grant (one row) and cannot read it once the grant expires (zero rows). Read-only verification found no fixture startup, deck, or grant persisted.
+- Rollback-only `storage.objects` metadata fixture for a private resume confirmed account A sees its own object (one row) and account B sees none. Both the object metadata and matching document record were verified absent after rollback. This tests Storage RLS metadata visibility, not byte download or signed URL issuance.
+- One recovery-email request for account A through `/forgot-password` was rate limited by the built-in mailer; the form showed its friendly retry message. No reset email was issued. The user chose to wait for the default provider's quota instead of adding custom SMTP.
+- After the hourly mail quota reset, a fresh account A recovery request through `/forgot-password` succeeded and the app displayed its success state. The next step requires the user to copy that email's reset-button link address into the same VentureOS in-app browser profile and enter a new password personally. The browser's read-only inspection did not expose whether the PKCE cookie is present; the callback result will verify the flow. Do not send the link, code, or password through chat.
+- Remaining work: obtain authenticated sessions for the two approved accounts, test login/logout/persistence/recovery/protected routes, and run cross-account RLS tests. The original generated test passwords were lost with the browser automation session; use the approved password recovery flow with user-entered replacement passwords. The built-in mailer's quota delays recovery email requests until its hourly capacity resets. No Phase 4C work.
+
+## Phase 4B email confirmation investigation (2026-12-02)
+
+- Confirmed remotely, read-only: `ritesh26.dev+ventureos-a@gmail.com` has `email_confirmed_at` set; `ritesh26.dev+ventureos-b@gmail.com` remains unconfirmed. No additional accounts or records were created.
+- Diagnosed the misleading error: the default Supabase confirmation link can confirm the email but return a PKCE code that the app cannot exchange without the verifier cookie from the browser that started signup. Opening the email in another browser, or starting overlapping PKCE flows, can cause this. The browser and server clients both use `@supabase/ssr` PKCE with cookie storage; the callback was collapsing exchange errors into “invalid or expired.” The exact failure on the clicked links was not captured, so the cookie explanation is supported by the account status and documented PKCE behavior, not a captured error trace.
+- Updated `/auth/callback` to distinguish code-exchange failure from invalid token hashes, and updated the existing verification screen to advise sign-in when confirmation may already have succeeded. No Stitch reference file or visual layout was changed.
+- Documented optional cross-browser token-hash links for the **Confirm signup** and **Reset password** Supabase email templates in `docs/AUTH_CONFIGURATION.md`. The free-tier default mailer does not permit template edits, so the current testing path uses its default links and same-browser PKCE. Email confirmation stays enabled.
+- Verified the development server on port 3000 and restarted it after the production build to avoid Next.js development/build chunk collisions. Callback smoke checks with deliberately invalid code/hash returned 307 to the expected safe error pages. `npm run lint`, `npm run typecheck`, and `npm run build` pass; the existing native SWC warning remains.
+- Subsequent remote checks confirmed account B; no resend is needed. Login, logout, persistence, recovery/reset, and browser-authenticated cross-account tests still require user-entered replacement passwords through the recovery flow after the default mailer's quota resets. The private browser automation session lost its in-memory original test passwords. No general seed data or Phase 4C work.
+
+## Phase 4B — Authentication system (2026-12-02)
+
+- Implemented Stitch-inspired sign-in, registration, forgot password, reset password, and email verification screens with a shared responsive dark emerald auth shell. The original Stitch HTML is unchanged.
+- Supabase Auth handles registration, password login, OTP email verification/resend, password recovery/update, PKCE/OTP callback, sign out, and cookie-backed session refresh. Inputs have validation, password visibility, loading and friendly error states, and duplicate-submit guards.
+- Added server-checked onboarding role/profile routes. The existing auth trigger creates a default non-admin profile once per auth user; onboarding only permits founder, investor, mentor, or talent, and saves a profile name. Added access-checked role-specific dashboard placeholders and an admin placeholder; full dashboard functionality is deferred.
+- Middleware checks `auth.getUser()` for protected routes, enforces profile role on dashboard/admin paths, and carries refreshed cookies across redirects. Same-origin relative `next` paths are validated. Homepage and public nav show account/sign-out controls when authenticated.
+- Remote public Auth settings showed email signup enabled and `mailer_autoconfirm=false`. Manual Site URL, callback allowlist, email templates, and SMTP steps are in `docs/AUTH_CONFIGURATION.md`.
+- Browser checks: sign-up renders and rejects a short password; sign-in shows a friendly error for invalid credentials; invalid verification-link state renders. Production server smoke checks: auth pages return 200, protected guest routes redirect to sign-in, and a crafted external callback next value does not redirect offsite. Remote invalid login returned `invalid_credentials`.
+- Authenticated signup confirmation, valid login, session persistence, logout, password reset, and cross-account RLS tests require controlled remote test accounts and working email redirects. User approved two controlled test accounts and provided `ritesh26.dev@gmail.com`; two plus-address aliases can use that inbox. The Supabase Dashboard callback URL has not yet been allowlisted, per user confirmation. No test accounts or records have been created yet.
+- Corrected signup OTP verification type to `signup` and ensured refreshed session cookies are copied onto middleware redirects. Final `npm run build` passed with exit code 0 after both changes; its integrated lint and type checks passed. Existing native SWC warning remains.
+
+Status: Phase 4B implementation and guest-path testing pass. Verified account lifecycle and authenticated cross-account tests await the manually configured callback URL and confirmation emails. Phase 4C not started.
+
+### Phase 4B controlled remote testing continuation (2026-12-02)
+
+- User confirmed Site URL `http://localhost:3000` and allowed redirect `http://localhost:3000/auth/callback**`, and approved two controlled Gmail alias accounts.
+- Confirmed port 3000 was occupied by a stale VentureOS Next process. The first browser signup submitted as a plain GET before hydration; remote inspection confirmed it created no account. Stopped that exact stale process and started the current development server on port 3000.
+- Registered `ritesh26.dev+ventureos-a@gmail.com` and `ritesh26.dev+ventureos-b@gmail.com` through the application form using generated test-only passwords kept out of chat. Both browser flows reached `/verify-email`.
+- Read-only remote query confirmed two `auth.users` records and two automatic `profiles` records, each with `role=talent` and `onboarding_status=pending`; both emails remain unconfirmed. This validates secure, automatic profile creation for these registrations.
+- Next manual step: user opens both confirmation emails and their links in the same browser profile. After confirmation, test valid login, onboarding, session persistence, logout, password recovery, protected routes, and cross-account RLS. No general seed data or unrelated records were inserted.
+
+## Phase 4A — Supabase foundation (2026-12-02)
+
+- Added the provided public project URL and publishable key to Git ignored `.env.local`, and placeholders to `.env.example`. No secret or database password was added.
+- Added browser and server Supabase clients plus middleware session refresh. Sensitive server operations must use `auth.getUser()` before authorization.
+- Prepared four ordered, additive SQL migrations covering core profiles, startups, documents, jobs, mentorship, funding, community, connections, messaging, notifications, saves, moderation, RLS, explicit API grants, Storage buckets and policies. Added local-only fictional seed data in `supabase/seed.sql`.
+- Auth health check returned HTTP 200. REST root returned HTTP 401 with only the publishable key; hosted schema and API grants cannot be confirmed until migrations are applied.
+- Supabase CLI, project link, database credentials, and a local PostgreSQL instance are unavailable here. Migrations were **not applied** to the hosted project; live types, relationship validation, RLS negative tests, Storage access tests and signed URL tests remain pending. See `docs/SUPABASE_SETUP.md`.
+- Source lint, TypeScript checks, and production build pass. The build emits the existing native SWC warning and Edge Runtime warnings from Supabase's Realtime dependency.
+- No authentication UI, dashboards, RAG, hosted demo data, or destructive database operations were added.
+
+Status: Local Phase 4A artifacts prepared. Hosted application and security verification await project linking and migration review.
+
+### Phase 4A remote verification continuation (2026-12-02)
+
+- The user linked the production Supabase project and applied migrations `202612020001` through `202612020004`. The remote migration history matched all four.
+- Live inspection found 27 public tables, 43 validated foreign keys, RLS enabled on all 27 tables, 61 public policies, and all five configured Storage buckets. The three document/attachment buckets are private; Storage objects have RLS enabled and the expected bucket policies are present.
+- Generated live public-schema TypeScript types into `src/types/database.types.ts` with the linked remote CLI. The generated file includes table relationships.
+- Diagnosed the REST 401: guest policies invoked `private.is_admin()` without anonymous execute permission. Added additive migration `202612020005_public_policy_helpers.sql`, dry-ran it, applied it remotely, and confirmed all five local/remote migration versions match. No seed records were pushed.
+- Positive anonymous REST reads of `startups` and `jobs` return HTTP 200 (empty arrays in this unseeded project). Negative anonymous reads of private `documents` and `messages` return HTTP 401. Direct privilege inspection confirms anonymous document access is denied, authenticated document selection is granted subject to RLS, and authenticated audit-log selection is denied.
+- Authenticated cross-account read/write tests, signed URL issuance, and Storage upload tests require separate authenticated test identities and controlled test records. None were created on production without approval. Policy presence and grants were checked remotely, but those behavioral cases are not yet verified.
+- `.gitignore` now excludes `supabase/.temp/`. Existing Stitch references and frontend routes were not changed. `npm run lint`, `npm run typecheck`, and `npm run build` pass. The existing native SWC warning remains; all public routes are included in the successful build.
+
+## Phase 3A — Landing page (2026-12-02)
+
+- Replaced the temporary homepage with the original Stitch landing layout, converted to React section components.
+- Preserved all nine content sections, navbar, footer, five image URLs, typography, color tokens and responsive grids. Original reference files were not edited. No screenshots were present in the supplied export.
+- Added mobile navigation with expanded state and Escape dismissal, route links, restrained entrance animation and reduced-motion support.
+- Imported the full original Stitch Tailwind theme. Demo figures, profiles and AI output are identified as illustrative; no backend functionality was added.
+- All five image URLs returned HTTP 200. Source lint and TypeScript checks passed.
+- First production build compiled but failed in page-data collection with a Next internal /_not-found entry error; retry result recorded below.
+- Production build retry passed with exit code 0, generating / and /_not-found. The existing native SWC warning remains.
+- Browser console inspection and visual comparison at 390/768/1440 remain pending; no claim of pixel-level verification.
+- Future route destinations intentionally remain unimplemented. Policy footer labels are disabled until approved policy content exists.
+- Changes: src/app/page.tsx, src/app/globals.css, src/components/landing/*, src/lib/stitch-theme.ts, tailwind.config.ts, docs/PROGRESS.md. No migrations.
+- Next step: review the landing page; implementation of other pages requires user approval.
+
+## Phase 3B — Image loading and public pages (2026-12-02)
+
+- Replaced the broken Googleusercontent image fetches with locally served JPEG assets in `public/images/`. The original URLs returned HTTP 200 but delivered Google sign-in HTML, which caused Next Image to reject them as invalid images.
+- Added local Unsplash fallback assets for the Stitch-derived hero, avatar, startup, investor, mentor, and community imagery. The original Stitch reference files remain unchanged; final production usage/attribution approval is still required.
+- Converted the landing-page image elements to `next/image` with explicit dimensions and responsive `sizes` values. All public-page images use Next Image and local `/images/` sources.
+- Implemented the eleven requested public routes from the Stitch HTML references: startups, startup details, investors, investor profile, jobs, job details, mentors, mentor profile, funding, funding details, and community.
+- Added shared public navbar/footer components, active navigation state, Next Link internal navigation, and mobile navigation support. Public screens use clearly labeled static/demo content until database integration is approved.
+- Route smoke checks returned HTTP 200 for all requested paths, and all eleven referenced local image assets returned HTTP 200 with `image/jpeg` content type.
+- `npm run lint` and `npm run typecheck` pass. `npm run build` passes with the existing native SWC invalid-binary warning and WASM fallback.
+- Browser verification confirmed the `/startups` screen renders with its navigation, filters, Stitch-derived content, local image, and footer. Full browser console capture and viewport-by-viewport visual comparison remain limited by the available browser control surface.
+- Authentication, dashboards, Copilot, Supabase, database tables, RAG, and other non-public functionality remain intentionally unimplemented. Their links are documented as pending phase work.
+
+Status: Phase 3B implementation complete pending human review and approval for the next phase.
+
+Status: Phase 2 project initialization complete; feature implementation is awaiting approval.
+
+## Completed
+
+- Read the complete root PRD in `prd.md`.
+- Recursively inspected `stitch-designs/`.
+- Confirmed the export contains 39 files: 38 HTML screens and `ventureos_design_system.md`.
+- Confirmed the HTML uses Tailwind CDN classes, Google Fonts (Space Grotesk, Inter, JetBrains Mono), Material Symbols, and remote `lh3.googleusercontent.com` image references.
+- Created the shared agent and architecture documentation set.
+- Initialized the existing root as a Git repository.
+- Added the Next.js App Router, TypeScript, Tailwind CSS, shadcn/ui-compatible configuration, ESLint, React, and Supabase client-library dependencies.
+- Added the initial scalable `src/` structure, global Stitch design tokens, accessible focus styling, reduced-motion support, and a minimal foundation route only.
+- Added `.env.example`, `.gitignore`, `package.json`, `package-lock.json`, and project configuration files.
+- Added a browser Supabase client factory without authentication or database logic.
+- Verified the development server responds with HTTP 200, scoped ESLint passes, TypeScript type checking passes, and the production build passes.
+
+## Current design inventory
+
+The export includes landing, public discovery/detail pages, authentication/onboarding, founder/investor/mentor/talent dashboards, startup editing, pitch deck management, jobs/applications, connections, messaging, notifications, community, saved items, funding details, public profiles, Venture Copilot, RAG knowledge management, account settings, and error/empty states.
+
+## Not started / intentionally deferred
+
+- No authentication or onboarding implemented.
+- No database tables, migrations, RLS policies, or Supabase project configuration created.
+- No business logic, API/server actions, or complete application pages created.
+- No application code, tests, seed data, deployment, or RAG pipeline created.
+
+## Known gaps and risks
+
+- The PRD describes an older 27-screen archive, while the supplied export contains 38 HTML screens. The final Stitch inventory must be confirmed before M0 closes.
+- The design-system file references component sticker sheets under `components/`, but no `components/` directory was included in the supplied export.
+- Screens contain static/demo content and relative HTML links that do not match the proposed Next.js routes; `docs/ROUTES.md` is the translation baseline.
+- Images are remote URLs rather than local photo assets. Availability, licensing, and production asset hosting require confirmation.
+- The export’s “Join Room” wording must remain a meeting record/non-video action unless the human explicitly expands scope.
+- The installed Next.js native SWC binary reports an invalid Win32 application warning in this environment; Next successfully falls back to WASM and both `next build` and the development server complete successfully. This should be resolved or confirmed on the target development machine.
+
+## Phase 2 files added
+
+- `package.json`, `package-lock.json`, `tsconfig.json`, `next-env.d.ts`, `next.config.ts`
+- `tailwind.config.ts`, `postcss.config.mjs`, `eslint.config.mjs`, `components.json`
+- `.env.example`, `.gitignore`
+- `src/app/layout.tsx`, `src/app/page.tsx`, `src/app/globals.css`
+- `src/components/ui/button.tsx`, `src/lib/utils.ts`, `src/lib/supabase/client.ts`
+- Empty scalable directories: `src/components`, `src/features`, `src/hooks`, `src/types`, `public`
+
+## Phase 2 verification
+
+| Check | Result |
+|---|---|
+| `npm run lint` | Pass (`eslint src --max-warnings=0`) |
+| `npm run typecheck` | Pass (`tsc --noEmit`) |
+| `npm run build` | Pass; Next compiled and prerendered `/` and `/_not-found` |
+| `npm run dev` + `GET /` | Pass; HTTP 200 |
+| Native SWC | Warning only; invalid native binary, WASM fallback succeeds |
+
+## Approval gate
+
+Wait for human approval before beginning the next phase: authentication, database design/migrations, business logic, or complete Stitch-derived application pages.
+
+## Handoff template
+
+When implementation begins, append an entry with:
+
+- Date and agent.
+- Milestone/task and acceptance criteria.
+- Files changed.
+- Migration/RLS changes.
+- Tests and checks run.
+- Known issues or blockers.
+- Next step and owner.
+
+

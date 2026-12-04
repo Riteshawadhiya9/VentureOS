@@ -1,0 +1,3 @@
+export default function Loading() {
+  return <main aria-busy="true" aria-label="Loading dashboard" className="min-h-screen bg-surface p-4 text-on-surface md:p-8 lg:pl-72"><div role="status" className="mx-auto max-w-6xl space-y-6"><p className="font-headline text-2xl">Loading your workspace…</p><p className="text-sm text-on-surface-variant">Checking your account and fetching your dashboard records.</p><div aria-hidden="true" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{[0, 1, 2, 3].map(item => <div key={item} className="h-36 rounded-lg border border-outline bg-surface-container motion-safe:animate-pulse" />)}</div><div aria-hidden="true" className="h-64 rounded-lg border border-outline bg-surface-container" /></div></main>;
+}

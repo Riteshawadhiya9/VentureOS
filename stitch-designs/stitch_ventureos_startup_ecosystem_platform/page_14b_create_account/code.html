@@ -1,0 +1,319 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — VentureOS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-green': '#0B1210',
+        'deep-forest': '#12372A',
+        'emerald': '#1D7554',
+        'champagne-gold': '#C9A96E',
+        'warm-ivory': '#EDE9DF',
+        'muted-sage': '#A8B9AD',
+        'card-surface': '#14231C',
+        'primary': '#1D7554',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#248B65',
+        'primary-container': '#12372A',
+        'on-primary-container': '#A0F4CA',
+        'secondary': '#12372A',
+        'on-secondary': '#EDE9DF',
+        'accent': '#C9A96E',
+        'on-accent': '#0B1210',
+        'accent-container': '#2A2418',
+        'on-accent-container': '#E4C285',
+        'surface': '#0B1210',
+        'on-surface': '#EDE9DF',
+        'on-surface-variant': '#A8B9AD',
+        'surface-container-low': '#0F1A16',
+        'surface-container': '#14231C',
+        'surface-container-high': '#12372A',
+        'surface-container-highest': '#1A3026',
+        'outline': '#2A3A32',
+        'outline-variant': '#1D2C25',
+        'success': '#328563',
+        'on-success': '#060606',
+        'warning': '#C9A96E',
+        'on-warning': '#0B1210',
+        'error': '#FF897D',
+        'on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['60px', { lineHeight: '66px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Left Split: Cinematic Startup Photography & Ecosystem Metrics -->
+    <aside class="hidden lg:flex lg:col-span-5 relative flex-col justify-between p-10 bg-surface-container-low border-r border-outline overflow-hidden">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrC23VWAvQxl9CHxetpXw38TlTGIerF7_qtniHQ7-VBCwAWd6GdCgxsXm6q93Ir_yFnZ4TEW3vHWf7uh0DDm8wL-OtJBYRT0JrMScWoQwag9Q-AJPlIN5ob45kYJCgv5Bd-EerAP7Xe3aGmxog9DirpvrEpVwpjoCDxwY1nKkAHrvy4BYUugp9CDuLYEiTJ7V70hujVfYzpzv3ahVgVGipq86OW7RkKx96sjLum0uGc5jXnSTVhD1GyNeGV2aA" alt="Clean energy hardware and engineering team in laboratory" class="absolute inset-0 w-full h-full object-cover opacity-40">
+      <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/85 to-surface-container-high/60"></div>
+
+      <!-- Brand Mark -->
+      <div class="relative z-10 flex items-center justify-between">
+        <a href="../landing-page/VentureOSLanding.html" class="inline-flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+          <div class="w-9 h-9 rounded-md bg-primary flex items-center justify-center border border-on-primary-container/20">
+            <span class="font-headline text-title-md text-on-primary" data-design-text-token="title-md">V</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-lg text-on-surface tracking-tight" data-design-text-token="title-lg">VentureOS</span>
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Where ambition meets opportunity</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Ecosystem Highlights -->
+      <div class="relative z-10 flex flex-col gap-6">
+        <div class="flex flex-col gap-2">
+          <h2 class="font-headline text-headline-md text-on-surface text-balance" data-design-text-token="headline-md">
+            Built for high-conviction founders, investors, and builders.
+          </h2>
+          <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+            Join a vetted network with direct investor introductions, curated talent, and RAG-powered venture intelligence.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 pt-4 border-t border-outline">
+          <div class="p-3 rounded-md bg-surface-container/80 border border-outline">
+            <span class="font-headline text-headline-sm text-on-surface tabular-nums block" data-design-text-token="headline-sm">$1.8B+</span>
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Capital deployed</span>
+          </div>
+          <div class="p-3 rounded-md bg-surface-container/80 border border-outline">
+            <span class="font-headline text-headline-sm text-accent tabular-nums block" data-design-text-token="headline-sm">480+</span>
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Active funds</span>
+          </div>
+          <div class="p-3 rounded-md bg-surface-container/80 border border-outline">
+            <span class="font-headline text-headline-sm text-on-primary-container tabular-nums block" data-design-text-token="headline-sm">1,420</span>
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Verified teams</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Split: Registration Form -->
+    <main class="lg:col-span-7 flex flex-col justify-between p-6 sm:p-10 lg:p-16 bg-surface">
+      <header class="flex items-center justify-between w-full max-w-md mx-auto">
+        <a href="../landing-page/VentureOSLanding.html" class="inline-flex items-center gap-2 text-on-surface-variant hover:text-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Back to home</span>
+        </a>
+        <div class="flex items-center gap-2 lg:hidden">
+          <div class="w-7 h-7 rounded bg-primary flex items-center justify-center">
+            <span class="font-headline text-label-lg text-on-primary" data-design-text-token="label-lg">V</span>
+          </div>
+          <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">VentureOS</span>
+        </div>
+        <a href="SignIn.html" class="hidden lg:inline-flex items-center gap-1.5 font-label text-label-lg text-on-surface-variant hover:text-accent transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Sign in</span>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+        </a>
+      </header>
+
+      <div class="w-full max-w-md mx-auto my-auto py-6 flex flex-col gap-5">
+        <div class="flex flex-col gap-2">
+          <h1 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">Create your account</h1>
+          <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+            Start with your work email. You will select your ecosystem role next.
+          </p>
+        </div>
+
+        <!-- Google Authentication -->
+        <button type="button" class="w-full inline-flex items-center justify-center gap-3 px-5 py-2.5 rounded-md bg-surface-container border border-outline text-on-surface hover:bg-surface-container-highest hover:border-on-surface-variant/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#EDE9DF" d="M21.8 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.5c-.2 1.2-1 2.3-2 3v2.5h3.2c1.9-1.7 3.1-4.3 3.1-7.3z"></path>
+            <path fill="#A0F4CA" d="M12 22c2.7 0 5-.9 6.7-2.4l-3.2-2.5c-.9.6-2.1 1-3.5 1-2.7 0-4.9-1.8-5.7-4.2H3v2.6C4.7 19.8 8.1 22 12 22z"></path>
+            <path fill="#C9A96E" d="M6.3 13.9c-.2-.6-.3-1.2-.3-1.9s.1-1.3.3-1.9V7.5H3C2.4 8.8 2 10.4 2 12s.4 3.2 1 4.5l3.3-2.6z"></path>
+            <path fill="#A8B9AD" d="M12 5.9c1.5 0 2.8.5 3.9 1.5l2.9-2.9C17 2.9 14.7 2 12 2 8.1 2 4.7 4.2 3 7.5l3.3 2.6c.8-2.4 3-4.2 5.7-4.2z"></path>
+          </svg>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Continue with Google</span>
+        </button>
+
+        <div class="flex items-center gap-3">
+          <div class="h-px flex-1 bg-outline"></div>
+          <span class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Or register with email</span>
+          <div class="h-px flex-1 bg-outline"></div>
+        </div>
+
+        <form id="create-account-form" class="flex flex-col gap-4" novalidate>
+          <!-- Full Name -->
+          <label class="flex flex-col gap-1.5 w-full">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Full name</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3.5 pointer-events-none" aria-hidden="true">person</span>
+              <input id="reg-name" type="text" value="Marcus Thorne" placeholder="e.g., Marcus Thorne" required class="w-full pl-10 pr-3.5 py-2.5 rounded bg-surface-container-low border border-outline text-on-surface placeholder-on-surface-variant/60 font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus:border-primary transition-colors duration-state-change">
+            </div>
+            <span id="reg-name-error" class="hidden font-body text-body-sm text-error" data-design-text-token="body-sm">Enter your full legal or professional name.</span>
+          </label>
+
+          <!-- Work Email -->
+          <label class="flex flex-col gap-1.5 w-full">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Work email</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3.5 pointer-events-none" aria-hidden="true">mail</span>
+              <input id="reg-email" type="email" value="marcus@kinetixbio.com" placeholder="name@company.com" required class="w-full pl-10 pr-10 py-2.5 rounded bg-surface-container-low border border-outline text-on-surface placeholder-on-surface-variant/60 font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus:border-primary transition-colors duration-state-change">
+              <span id="reg-email-check" class="material-symbols-outlined text-[18px] text-success absolute right-3.5 pointer-events-none" aria-hidden="true">check_circle</span>
+            </div>
+            <span id="reg-email-error" class="hidden font-body text-body-sm text-error" data-design-text-token="body-sm">Enter a valid work email address.</span>
+          </label>
+
+          <!-- Password with Visibility & Strength -->
+          <div class="flex flex-col gap-2 w-full">
+            <label class="flex flex-col gap-1.5 w-full">
+              <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Password</span>
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3.5 pointer-events-none" aria-hidden="true">lock</span>
+                <input id="reg-password" type="password" value="VentureOS#2026" placeholder="Create a strong password" required class="w-full pl-10 pr-11 py-2.5 rounded bg-surface-container-low border border-outline text-on-surface placeholder-on-surface-variant/60 font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus:border-primary transition-colors duration-state-change">
+                <button type="button" id="toggle-reg-password" aria-label="Show password" class="absolute right-2.5 p-1.5 rounded text-on-surface-variant hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+            </label>
+
+            <!-- Password Strength Indicator -->
+            <div class="flex flex-col gap-1.5">
+              <div class="grid grid-cols-4 gap-1.5">
+                <div id="str-1" class="h-1.5 rounded-full bg-primary"></div>
+                <div id="str-2" class="h-1.5 rounded-full bg-primary"></div>
+                <div id="str-3" class="h-1.5 rounded-full bg-primary"></div>
+                <div id="str-4" class="h-1.5 rounded-full bg-primary"></div>
+              </div>
+              <div class="flex items-center justify-between">
+                <span id="str-label" class="font-label text-label-sm text-on-primary-container" data-design-text-token="label-sm">Strong password</span>
+                <span class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">Min. 10 chars, symbol &amp; number</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Terms Agreement -->
+          <label class="inline-flex items-start gap-2.5 cursor-pointer pt-1">
+            <input id="reg-terms" type="checkbox" checked class="mt-0.5 w-4 h-4 rounded bg-surface-container-low border-outline text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="font-body text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">
+              I agree to the <a href="#" class="text-on-surface underline underline-offset-4 hover:text-accent">Terms of Service</a> and <a href="#" class="text-on-surface underline underline-offset-4 hover:text-accent">Privacy Policy</a>.
+            </span>
+          </label>
+
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full mt-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Create VentureOS account</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </button>
+        </form>
+
+        <p class="font-body text-body-sm text-on-surface-variant text-center" data-design-text-token="body-sm">
+          Already have an account?
+          <a href="SignIn.html" class="font-label text-label-md text-on-primary-container hover:text-accent underline underline-offset-4 ml-1">Sign in</a>
+        </p>
+      </div>
+
+      <footer class="w-full max-w-md mx-auto flex items-center justify-between pt-4 border-t border-outline-variant text-on-surface-variant">
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Step 1 of 4 — Account</span>
+        <span class="font-label text-label-sm tabular-nums" data-design-text-token="label-sm">25% complete</span>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const pwdInput = document.getElementById('reg-password');
+    const toggleBtn = document.getElementById('toggle-reg-password');
+    const toggleIcon = toggleBtn.querySelector('.material-symbols-outlined');
+    toggleBtn.addEventListener('click', () => {
+      const isHidden = pwdInput.type === 'password';
+      pwdInput.type = isHidden ? 'text' : 'password';
+      toggleIcon.textContent = isHidden ? 'visibility_off' : 'visibility';
+      toggleBtn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+    });
+
+    const bars = [1, 2, 3, 4].map(i => document.getElementById(`str-${i}`));
+    const strLabel = document.getElementById('str-label');
+    pwdInput.addEventListener('input', () => {
+      const val = pwdInput.value;
+      let score = 0;
+      if (val.length >= 8) score++;
+      if (/[A-Z]/.test(val)) score++;
+      if (/[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+      const labels = ['Too short', 'Weak', 'Fair', 'Good', 'Strong password'];
+      strLabel.textContent = labels[score];
+      bars.forEach((b, idx) => {
+        b.className = `h-1.5 rounded-full ${idx < score ? 'bg-primary' : 'bg-surface-container-highest'}`;
+      });
+    });
+
+    document.getElementById('create-account-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      window.location.href = 'EmailVerification.html';
+    });
+  </script>
+
+
+</body></html>

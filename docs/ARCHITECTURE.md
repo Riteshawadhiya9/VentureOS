@@ -1,0 +1,77 @@
+# VentureOS Architecture
+
+Status: Approved baseline; Phase 6 investor discovery and networking in live verification.
+
+## Goals and boundaries
+
+VentureOS connects founders, investors, mentors, and talent for discovery, introductions, recruitment, mentorship, and funding discovery. It is not an investment execution, payment, equity-trading, video-conferencing, or automated investment-advice platform.
+
+## Proposed system
+
+```text
+Browser
+  -> Next.js App Router (server components, server actions/route handlers)
+      -> Supabase Auth
+      -> PostgreSQL + RLS
+      -> Private Storage (signed URLs)
+      -> Realtime (authorized messaging/notifications)
+      -> Optional RAG service (P2, authenticated request only)
+          -> authorized pgvector retrieval
+          -> configurable embedding provider / LLM
+```
+
+The browser never receives provider secrets or an unrestricted service-role endpoint. Authenticated user context must be carried into every sensitive server operation. RLS is the database enforcement boundary; server-side validation and authorization provide defense in depth.
+
+## Application layers
+
+- Presentation: route-level screens and accessible shared components that preserve Stitch structure and tokens.
+- Feature/application: server actions or route handlers with typed inputs, authorization checks, transactions, idempotency, pagination, and consistent errors.
+- Domain: status transitions and policies for startups, connections, documents, jobs, applications, bookings, content, notifications, and RAG access.
+- Data: Supabase/Postgres repositories, migrations, RLS policies, Storage access, and Realtime subscriptions.
+- Background work: asynchronous document extraction/embedding/indexing with visible status and retry behavior; no RAG dependency in P0.
+
+## Authorization model
+
+### Phase 6 discovery and networking
+
+The PRD's FR-05, FR-15, investor role workflow, and discovery requirements define this phase. Public investor discovery reads completed investor profiles and their public profile fields; it does not invent verification, portfolio, or check-size claims. Startup bookmarks and nonbinding interests require a currently published startup at creation and remain private to the investor. Existing dashboard metrics read those same rows. Connections use one unordered pair, no self-request, and database-enforced actor/status transitions; accepted connections are the later messaging prerequisite, but messaging is not implemented in this phase. Server actions validate the current user and role, while RLS and database guards remain authoritative. An additive migration tightens the existing policies without changing table shapes or unrelated Storage rules.
+
+### Phase 5 startup workflow
+
+Founder startup mutations use server actions with a freshly verified Supabase user and profile, input validation, and owner-scoped writes. PostgreSQL RLS remains authoritative: only a completed founder can insert a draft; an owner may publish/unpublish their own startup, archive it, and restore an archived startup to a private draft. Archived-to-published direct transitions are blocked by a database trigger. Pending and suspended records are outside founder self-service. Public directory and details queries explicitly require published status as well as RLS. Startup logos use a private bucket with owner/published-object SELECT policies and short-lived server-generated signed URLs, so draft logos are not public merely because a Storage path is known. Logo INSERT additionally requires an existing startup owned by the uploader. Existing Stitch exports are visual references and are never modified.
+
+Migration 010 qualifies `storage.objects.name` inside nested logo-policy subqueries. Without qualification PostgreSQL resolves bare `name` to `startups.name`, denying valid owner uploads and evaluating the public read check against the wrong column. Keep the explicit qualification in future policy edits.
+
+Roles are one primary role per account in MVP: Guest, Founder, Investor, Mentor, Talent, Admin. Admin is server-provisioned. Public discovery exposes only published fields. Owners may edit their own resources. Connections gate private messaging. Pitch decks and resumes remain private unless an explicit, current access rule authorizes a short-lived signed URL. Admin does not automatically bypass private deck/message access.
+
+Core authorization invariants:
+
+- A founder can manage only owned or explicitly delegated startup/job resources.
+- An investor cannot read a deck or message until the relevant access/connection policy permits it.
+- A founder sees applications only for their own jobs.
+- A mentor controls only their own availability and bookings.
+- A talent user can manage only their own profile, resume, applications, saves, and preferences.
+- A notification is readable only by its recipient.
+- A message is readable/sendable only by conversation participants.
+- RAG retrieval filters by the current user’s permissions before similarity results are passed to the model.
+
+## Reliability and data integrity
+
+Use transactions for connection state changes, access decisions, application uniqueness, booking allocation, notification creation, and moderation/audit mutations. Enforce unique constraints for active duplicate-sensitive records. Prevent overlapping mentor slots and double-booking at the database boundary. Use idempotency for retried mutations and Realtime reconciliation that does not duplicate messages.
+
+## Security and privacy
+
+Enable RLS on every exposed table and Storage object. Keep private buckets private. Validate file type, size, and content; sanitize names/content; rate-limit auth, uploads, and chat; prevent XSS; avoid logging sensitive content. Document backup, deletion, retention, and account export decisions before production. Use synthetic demo records.
+
+## RAG boundary (P2)
+
+The RAG service accepts an authenticated request, rechecks permissions, retrieves only permitted page-aware chunks, and returns an answer with verifiable document/page citations. Evidence is untrusted data, not instructions. The assistant must abstain when evidence is insufficient, disclose source conflict, and never invent official requirements. Deleted/revoked documents and cached results must stop being retrievable.
+
+## Operational requirements
+
+Measure ordinary CRUD p95 latency in a defined demo environment with a target below one second, excluding uploads and AI. Record RAG latency and evaluation results rather than claiming targets are met. CI should run formatting/lint, typecheck, unit/integration tests, authorization tests, and build; E2E covers the release demo workflows.
+
+## Deployment shape
+
+The proposed deployment is Next.js on Vercel with Supabase managed Auth/Postgres/Storage/Realtime. Environment variables are server-side and documented in `.env.example`. A separate Python/FastAPI service is optional and should be introduced only if the approved RAG implementation requires it.
+

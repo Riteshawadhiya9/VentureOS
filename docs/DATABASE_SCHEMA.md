@@ -1,0 +1,108 @@
+# VentureOS Database Schema
+
+Status: Logical reference for applied migrations 001–012; migration 012 was applied to the linked remote project with explicit hosted mutation consent.
+
+## Phase 4A implementation decisions
+
+The approved foundation uses one primary role per user. New profiles default to `talent`; a user may select founder, investor, mentor, or talent during later onboarding, but cannot set `admin`. Admin provisioning requires a trusted SQL operation. Public read policies expose published listings; private documents, applications, messages, and moderation records require relationship checks. File paths begin with the owning user UUID and sensitive buckets remain private. Versioned migrations are additive and seed data is separate from production migrations.
+
+## Conventions
+
+- PostgreSQL via Supabase; UUID primary keys; UTC `timestamptz` values; `created_at`/`updated_at` where relevant.
+- Foreign keys are explicit. Use `ON DELETE` behavior deliberately and document retention exceptions.
+- RLS is enabled on every exposed table. Default is deny; policies are role- and relationship-aware.
+- Status values should be database-constrained enums or checked text values with documented transitions.
+- Add indexes for public discovery filters, ownership, membership, recipient/time queries, and foreign keys.
+
+## Identity and profiles
+
+`profiles`: `user_id PK/FK auth.users`, `role` (founder/investor/mentor/talent/admin), `name`, `bio`, `location`, `avatar_path`, `onboarding_status`, public/private profile fields, timestamps. The role is never accepted from an untrusted self-service admin input. Phase 4C adds a shared optional `location` (maximum 120 characters) and locks role/onboarding status once onboarding is complete for ordinary API users.
+
+`investor_profiles`: `user_id FK`, thesis, stages, sectors, geography, check-size fields, verification state.
+
+`mentor_profiles`: `user_id FK`, expertise, bio, rate/free status, availability metadata, verification state.
+
+`talent_profiles`: `user_id FK`, skills, experience, location, preferences, resume reference.
+
+## Startup, documents, and access
+
+`startups`: `id`, `owner_id`, unique `slug`, name, description, industry, stage, location, status, funding goal, currency, public fields, timestamps.
+
+Phase 5 adds optional `tagline` (160 characters), `website` (HTTPS URL), and `team_size` (positive integer up to 100000). Founder self-service transitions are draft ⇄ published and draft/published → archived; archived → draft restores a venture. Pending and suspended remain outside that workflow. The `startup-logos` bucket is private. Read permission is limited to the owner or a logo referenced by a published startup, and the application issues short-lived signed image URLs after that check. Migration 010 qualifies Storage object paths in nested policy expressions; Migration 011 adds archive/restore.
+
+`startup_members`: `startup_id`, `user_id`, `member_role`; unique pair.
+
+`documents`: `id`, `owner_id`, nullable `startup_id`, storage key, type, visibility, status, size/content metadata, timestamps.
+
+`document_access`: `document_id`, `requester_id`, status, decision actor, `expires_at`; unique document/requester pair. Signed URL issuance is a server-side action after policy evaluation.
+
+## Connections and interest
+
+Phase 6 migration 012 tightens existing RLS and adds transition guards without changing table shapes. Startup bookmarks require a completed Investor and a currently published startup on INSERT; owners may remove previously saved items after unpublish. Investment interest can be created or reactivated only for a published startup, remains private to the investor, and cannot be reassigned. A connection request requires two distinct onboarded members. Only the recipient may accept/decline a pending request, only the requester may cancel it, and the original requester may reopen a declined/cancelled request. The unique unordered pair prevents duplicate opposite-direction requests. No accepted connection can be silently changed through this phase's self-service flow.
+
+`connections`: requester/recipient IDs, status, timestamps; enforce no self-request and one unique unordered pair. Statuses: pending, accepted, declined, cancelled, blocked as policy requires.
+
+`investment_interests`: `investor_id`, `startup_id`, nonbinding status and timestamps; unique investor/startup pair.
+
+## Jobs and applications
+
+`jobs`: `id`, startup ID, owner/creator context, title, description, skills, type, location, compensation metadata, status, timestamps.
+
+`applications`: job ID, talent ID, resume document ID, status, cover note, timestamps; unique job/talent pair. Authorization restricts applicants to their own records and founders to jobs they own.
+
+## Mentorship
+
+`mentor_slots`: `id`, mentor ID, start/end timestamps, status; check start < end and enforce no overlap for active slots.
+
+`bookings`: `id`, slot ID, requester ID, status, meeting metadata, timestamps; unique active booking per slot. Allocation/cancellation is transactional and releases a slot only through a valid transition.
+
+## Funding, community, and saves
+
+`funding_opportunities`: ID, title, official source URL, eligibility, deadline, status, source/version metadata.
+
+`funding_tracking`: user ID, opportunity ID, personal status, timestamps; unique pair. VentureOS records tracking only and does not submit external applications.
+
+`posts`: author ID, body/media metadata, status, timestamps.
+
+`comments`: post ID, author ID, body, status, timestamps.
+
+`likes`: post ID, user ID; unique pair.
+
+`saved_items`: user ID, entity type, entity ID; unique combination and server validation that the target exists/is eligible.
+
+## Messaging and notifications
+
+`conversations`: ID, type, timestamps.
+
+`conversation_members`: conversation ID, user ID; unique pair. Policies use membership for reads and sends.
+
+`messages`: conversation ID, sender ID, content, optional attachment reference, timestamps, client idempotency key; indexes conversation/time.
+
+`notifications`: recipient ID, type, entity ID, read timestamp, payload, timestamps. Only the recipient can read/update read state.
+
+## Administration and audit
+
+`reports`: reporter, target type/ID, reason, status, moderator, resolution.
+
+`verification_requests`: actor/target, type, submitted evidence reference, status, decision reason, timestamps.
+
+`audit_logs`: append-only actor, action, target, metadata, timestamp. Privileged mutations must create audit entries without exposing private content in logs.
+
+## RAG tables (P2)
+
+`knowledge_documents`: owner/source metadata, source URL, publication/version date, visibility/access scope, status, extraction/indexing status, deletion/revocation timestamps.
+
+`document_chunks`: document ID, page, chunk text, embedding/vector, version, indexing status, access scope, timestamps. Retrieval always applies current authorization before ranking.
+
+`ai_threads`: owner ID, title, timestamps.
+
+`ai_messages`: thread ID, author/role, content, citation metadata, timestamps. Cached answers must be invalidated or permission-rechecked when source access changes.
+
+## RLS test matrix
+
+At minimum test: guest vs published/draft startup; owner vs other founder edit; investor vs unauthorized deck; founder vs unrelated applications; mentor vs another mentor’s slots; participant vs non-participant messages; recipient vs non-recipient notifications; ordinary user vs admin functions; authorized vs revoked/deleted RAG document.
+
+## Migration policy
+
+Migrations are sequential, reviewed artifacts. Never rewrite an applied migration. Destructive changes require human approval, backup/rollback reasoning, and an updated schema document. Seed data must be clearly synthetic and separate from production migrations.
+

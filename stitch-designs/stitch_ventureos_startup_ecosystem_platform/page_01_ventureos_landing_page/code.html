@@ -1,0 +1,639 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VentureOS — Where Ambition Meets Opportunity</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-green': '#0B1210',
+        'deep-forest': '#12372A',
+        'emerald': '#1D7554',
+        'champagne-gold': '#C9A96E',
+        'warm-ivory': '#EDE9DF',
+        'muted-sage': '#A8B9AD',
+        'card-surface': '#14231C',
+        'primary': '#1D7554',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#248B65',
+        'primary-container': '#12372A',
+        'on-primary-container': '#A0F4CA',
+        'secondary': '#12372A',
+        'on-secondary': '#EDE9DF',
+        'accent': '#C9A96E',
+        'on-accent': '#0B1210',
+        'accent-container': '#2A2418',
+        'on-accent-container': '#E4C285',
+        'surface': '#0B1210',
+        'on-surface': '#EDE9DF',
+        'on-surface-variant': '#A8B9AD',
+        'surface-container-low': '#0F1A16',
+        'surface-container': '#14231C',
+        'surface-container-high': '#12372A',
+        'surface-container-highest': '#1A3026',
+        'outline': '#2A3A32',
+        'outline-variant': '#1D2C25',
+        'success': '#328563',
+        'on-success': '#060606',
+        'warning': '#C9A96E',
+        'on-warning': '#0B1210',
+        'error': '#FF897D',
+        'on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['60px', { lineHeight: '66px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex flex-col bg-surface relative overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Subtle Emerald Radial Ambient Layer -->
+    <div class="pointer-events-none absolute inset-x-0 top-0 h-[680px] bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(29,117,84,0.22),transparent)]"></div>
+
+    <!-- Shared Public Navigation -->
+    <header class="sticky top-0 z-40 border-b border-outline bg-surface/85 backdrop-blur-md">
+      <div class="max-w-[1440px] mx-auto px-4 md:px-6 lg:px-8 h-18 py-3.5 flex items-center justify-between gap-6">
+        <a href="#top" class="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded">
+          <div class="w-9 h-9 rounded-md bg-primary-container border border-primary/50 flex items-center justify-center">
+            <span class="material-symbols-outlined text-accent text-[20px]" aria-hidden="true">change_history</span>
+          </div>
+          <span class="font-display text-headline-sm text-on-surface tracking-tight" data-design-text-token="headline-sm">VentureOS</span>
+        </a>
+
+        <nav aria-label="Primary" class="hidden lg:flex items-center gap-7">
+          <a href="#featured-startups" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Explore Startups</a>
+          <a href="#featured-investors" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Investors</a>
+          <a href="#trending-jobs" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Talent</a>
+          <a href="#expert-mentors" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Mentorship</a>
+          <a href="#how-it-works" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Funding</a>
+        </nav>
+
+        <div class="flex items-center gap-3">
+          <a href="#signin" class="hidden sm:inline-flex items-center justify-center px-4 py-2 rounded font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Sign In</a>
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">Get Started</span>
+          </button>
+          <button type="button" aria-label="Open menu" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container border border-outline text-on-surface">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1">
+
+      <!-- HERO SECTION -->
+      <section class="relative max-w-[1440px] mx-auto px-4 md:px-6 lg:px-8 pt-14 pb-20 lg:pt-20 lg:pb-24">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <!-- Left Editorial Copy -->
+          <div class="lg:col-span-6 flex flex-col items-start gap-6">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-container border border-outline">
+              <span class="material-symbols-outlined text-accent text-[16px]" aria-hidden="true">verified</span>
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Where ambition meets opportunity</span>
+            </div>
+
+            <h1 class="font-display text-display-xl-mobile lg:text-display-xl text-on-surface text-balance" data-design-text-token="display-xl">
+              Great ideas deserve extraordinary opportunities.
+            </h1>
+
+            <p class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg">
+              The ecosystem where ambitious founders, visionary investors and exceptional talent come together to build the future.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-4 pt-2">
+              <!-- COMPONENT: button-primary -->
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-lg">Explore opportunities</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </button>
+
+              <!-- COMPONENT: button-secondary -->
+              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded bg-surface-container border border-outline text-on-surface font-label text-label-lg hover:bg-surface-container-highest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-lg">Launch your startup</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-6 pt-6 border-t border-outline-variant w-full max-w-lg">
+              <div>
+                <p class="font-display text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">$420M+</p>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Capital Discovered</p>
+              </div>
+              <div>
+                <p class="font-display text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">1,480</p>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Verified Startups</p>
+              </div>
+              <div>
+                <p class="font-display text-headline-md text-accent tabular-nums" data-design-text-token="headline-md">340+</p>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Active Funds</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Visual Composition -->
+          <div class="lg:col-span-6 relative">
+            <div class="relative rounded-xl overflow-hidden border border-outline bg-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrB8pwKuxNF3-wyXfi2XQDggWnG9caJmscU_d3Ywgrm9DfqmW0yLUUC_1cb9bkqDtEB1iLgfX37fFuHT1j6zJjo6vrmBT1rTJhj0gxn9HOof4L2p1NLY7H7XB0nr2Zm2pidz0v-4rpsnzbGDMXIti4d_Chh34nkBqktHQWwmGOlubmwbcHH-zaGN5HwrO4tyJm2Telot1cDOKQ279puMrjaQ2MvCPcUskg9o90dsL3eMO6UjoXw8si8C69ruemyy-JE" alt="Founders collaborating in a modern studio" class="w-full h-[420px] lg:h-[480px] object-cover opacity-85">
+              <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/30 to-transparent"></div>
+
+              <!-- Floating Top-Right Investment Activity Card -->
+              <div class="absolute top-4 right-4 bg-surface-container/90 backdrop-blur-md border border-outline rounded-lg p-4 w-64 hidden sm:flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-sm text-accent uppercase tracking-wider" data-design-text-token="label-sm">Live Deal Flow</span>
+                  <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">trending_up</span>
+                </div>
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">AetherGrid Energy</p>
+                <div class="flex items-center justify-between text-on-surface-variant">
+                  <span class="font-body text-body-sm" data-design-text-token="body-sm">Series A · CleanTech</span>
+                  <span class="font-mono text-mono-sm text-on-primary-container tabular-nums" data-design-text-token="mono-sm">$6.5M</span>
+                </div>
+              </div>
+
+              <!-- Floating Bottom-Left Founder & Network Card -->
+              <div class="absolute bottom-4 left-4 right-4 sm:right-auto sm:w-80 bg-surface-container/90 backdrop-blur-md border border-outline rounded-lg p-4 flex items-center gap-3.5">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAECKx9Aobsp7gUOJhrrAX_lzU7OUsVcWnxh58PtO-hmWD0Q6W5Dn0wtZ194tmBNAUsAEQj7Kj1bdBO3PmecDQiI4w1LjIBawv2jgTtIXY3J-D-tJxG1KIW0h1S79iOknVw8mm8AboKohfKByhj3oGMz3dBG3Dg7o7iwWQsDYN3mz9X6N19zKtnc5jMnLk8A7cFT1ScdGKw9aZPZgBwUSAMH_AH8mY0iRMUBT_mklk8qED29W2mt7xu2vG_" alt="Ananya Rao" class="w-12 h-12 rounded-full object-cover border border-accent/40 shrink-0">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5">
+                    <p class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Ananya Rao</p>
+                    <span class="material-symbols-outlined text-accent text-[16px]" aria-hidden="true">verified</span>
+                  </div>
+                  <p class="font-body text-body-sm text-on-surface-variant truncate" data-design-text-token="body-sm">Founder, Kinetix BioLabs · 12 Investor Intros</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRUSTED PARTNERS -->
+      <section class="border-y border-outline-variant bg-surface-container-low py-10">
+        <div class="max-w-[1440px] mx-auto px-4 md:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+          <p class="font-label text-label-md text-on-surface-variant uppercase tracking-wider shrink-0" data-design-text-token="label-md">Backed &amp; trusted by leading ecosystem partners</p>
+          <div class="flex flex-wrap items-center justify-center lg:justify-end gap-x-8 gap-y-4 w-full md:w-auto text-on-surface-variant/80">
+            <span class="font-display text-title-lg shrink-0" data-design-text-token="title-lg">Peak XV Surge</span>
+            <span class="font-display text-title-lg shrink-0" data-design-text-token="title-lg">Accel Atoms</span>
+            <span class="font-display text-title-lg shrink-0" data-design-text-token="title-lg">Y Combinator</span>
+            <span class="font-display text-title-lg shrink-0" data-design-text-token="title-lg">Lightspeed</span>
+            <span class="font-display text-title-lg shrink-0" data-design-text-token="title-lg">IIT Madras Research</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- PLATFORM STATISTICS BENTO -->
+      <section class="max-w-[1440px] mx-auto px-4 md:px-6 lg:px-8 py-20">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+          <div class="bg-surface-container border border-outline rounded-lg p-6 flex flex-col justify-between gap-4">
+            <span class="material-symbols-outlined text-primary text-[24px]" aria-hidden="true">rocket_launch</span>
+            <div>
+              <p class="font-display text-display-lg-mobile lg:text-display-lg text-on-surface tabular-nums" data-design-text-token="display-lg">1,482</p>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Verified startups actively raising or hiring across 14 sectors</p>
+            </div>
+          </div>
+          <div class="bg-surface-container border border-outline rounded-lg p-6 flex flex-col justify-between gap-4">
+            <span class="material-symbols-outlined text-accent text-[24px]" aria-hidden="true">account_balance</span>
+            <div>
+              <p class="font-display text-display-lg-mobile lg:text-display-lg text-on-surface tabular-nums" data-design-text-token="display-lg">348</p>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Institutional VCs, angel syndicates &amp; micro-funds</p>
+            </div>
+          </div>
+          <div class="bg-surface-container border border-outline rounded-lg p-6 flex flex-col justify-between gap-4">
+            <span class="material-symbols-outlined text-primary text-[24px]" aria-hidden="true">groups</span>
+            <div>
+              <p class="font-display text-display-lg-mobile lg:text-display-lg text-on-surface tabular-nums" data-design-text-token="display-lg">18.4K</p>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Vetted engineers, product builders &amp; operator candidates</p>
+            </div>
+          </div>
+          <div class="bg-surface-container border border-outline rounded-lg p-6 flex flex-col justify-between gap-4">
+            <span class="material-symbols-outlined text-accent text-[24px]" aria-hidden="true">school</span>
+            <div>
+              <p class="font-display text-display-lg-mobile lg:text-display-lg text-on-surface tabular-nums" data-design-text-token="display-lg">4,900+</p>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">1:1 mentorship hours completed by exited founders</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FEATURED STARTUPS -->
+      <section id="featured-startups" class="max-w-[1440px] mx-auto px-4 md:px-6 lg:px-8 pb-20">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+          <div>
+            <h2 class="font-headline text-headline-lg text-on-surface mb-2" data-design-text-token="headline-lg">Featured startups</h2>
+            <p class="font-body text-body-lg text-on-surface-variant" data-design-text-token="body-lg">High-conviction teams verified for traction, product maturity, and team pedigree.</p>
+          </div>
+          <a href="../explore-startups/ExploreStartups.html" class="inline-flex items-center gap-1.5 font-label text-label-lg text-accent hover:underline shrink-0" data-design-text-token="label-lg">
+            <span>View all startups</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+          <!-- COMPONENT: card-action -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container border border-outline rounded-lg p-6 flex flex-col justify-between gap-5 hover:border-primary/60 transition-colors duration-state-change">
+            <header class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-md bg-primary-container border border-primary/40 flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-on-primary-container text-[22px]" aria-hidden="true">bolt</span>
+                </div>
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <h3 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">AetherGrid Energy</h3>
+                    <span class="material-symbols-outlined text-accent text-[16px]" aria-hidden="true">verified</span>
+                  </div>
+                  <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">CleanTech · Series A · $6.5M Goal</p>
+                </div>
+              </div>
+              <button type="button" aria-label="Bookmark AetherGrid Energy" class="text-on-surface-variant hover:text-accent">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bookmark</span>
+              </button>
+            </header>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+              Autonomous microgrid orchestration software cutting commercial industrial energy waste by 34%.
+            </p>
+            <footer class="flex items-center justify-between pt-4 border-t border-outline-variant gap-3">
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">28 Team · Bengaluru</span>
+              <button type="button" class="px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover transition-colors duration-state-change">
+                <span data-design-text-token="label-md">View startup</span>
+              </button>
+            </footer>
+          </article>
+
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container border border-outline rounded-lg p-6 flex flex-col justify-between gap-5 hover:border-primary/60 transition-colors duration-state-change">
+            <header class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-md bg-accent-container border border-accent/40 flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-accent text-[22px]" aria-hidden="true">biotech</span>
+                </div>
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <h3 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Kinetix BioLabs</h3>
+                    <span class="material-symbols-outlined text-accent text-[16px]" aria-hidden="true">verified</span>
+                  </div>
+                  <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">HealthTech · Seed · $2.4M Goal</p>
+                </div>
+              </div>
+              <button type="button" aria-label="Bookmark Kinetix BioLabs" class="text-on-surface-variant hover:text-accent">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bookmark</span>
+              </button>
+            </header>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+              AI-accelerated protein folding assays for rapid metabolic screening in point-of-care clinics.
+            </p>
+            <footer class="flex items-center justify-between pt-4 border-t border-outline-variant gap-3">
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">18 Team · San Francisco</span>
+              <button type="button" class="px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover transition-colors duration-state-change">
+                <span data-design-text-token="label-md">View startup</span>
+              </button>
+            </footer>
+          </article>
+
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container border border-outline rounded-lg p-6 flex flex-col justify-between gap-5 hover:border-primary/60 transition-colors duration-state-change">
+            <header class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-md bg-primary-container border border-primary/40 flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-on-primary-container text-[22px]" aria-hidden="true">payments</span>
+                </div>
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <h3 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Veloce Treasury</h3>
+                    <span class="material-symbols-outlined text-accent text-[16px]" aria-hidden="true">verified</span>
+                  </div>
+                  <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">FinTech · Pre-Seed · $1.2M Goal</p>
+                </div>
+              </div>
+              <button type="button" aria-label="Bookmark Veloce Treasury" class="text-on-surface-variant hover:text-accent">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bookmark</span>
+              </button>
+            </header>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+              Cross-border B2B treasury automation and FX hedging built for SaaS exporters.
+            </p>
+            <footer class="flex items-center justify-between pt-4 border-t border-outline-variant gap-3">
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">11 Team · Singapore</span>
+              <button type="button" class="px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover transition-colors duration-state-change">
+                <span data-design-text-token="label-md">View startup</span>
+              </button>
+            </footer>
+          </article>
+        </div>
+      </section>
+
+      <!-- EXPLORE BY USER ROLE (BENTO) -->
+      <section id="how-it-works" class="bg-surface-container-low border-y border-outline-variant py-20">
+        <div class="max-w-[1440px] mx-auto px-4 md:px-6 lg:px-8">
+          <div class="max-w-2xl mb-12">
+            <h2 class="font-headline text-headline-lg text-on-surface mb-3" data-design-text-token="headline-lg">Built for every pillar of the venture ecosystem</h2>
+            <p class="font-body text-body-lg text-on-surface-variant" data-design-text-token="body-lg">Dedicated workspaces, discovery feeds, and verified workflows tailored to your role.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+            <a href="../founder-dashboard/FounderDashboard.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface-container border border-outline rounded-lg p-6 flex flex-col justify-between gap-4 hover:bg-surface-container-highest hover:border-primary transition-colors duration-state-change">
+              <div class="flex items-center justify-between">
+                <span class="material-symbols-outlined text-accent text-[24px]" aria-hidden="true">rocket_launch</span>
+                <span class="material-symbols-outlined text-on-surface-variant text-[18px]" aria-hidden="true">arrow_forward</span>
+              </div>
+              <div>
+                <h3 class="font-title text-title-lg text-on-surface mb-1.5" data-design-text-token="title-lg">Founders</h3>
+                <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Showcase your startup, manage pitch deck access, recruit founding talent, and apply to grants.</p>
+              </div>
+            </a>
+
+            <a href="#featured-investors" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface-container border border-outline rounded-lg p-6 flex flex-col justify-between gap-4 hover:bg-surface-container-highest hover:border-primary transition-colors duration-state-change">
+              <div class="flex items-center justify-between">
+                <span class="material-symbols-outlined text-primary text-[24px]" aria-hidden="true">account_balance_wallet</span>
+                <span class="material-symbols-outlined text-on-surface-variant text-[18px]" aria-hidden="true">arrow_forward</span>
+              </div>
+              <div>
+                <h3 class="font-title text-title-lg text-on-surface mb-1.5" data-design-text-token="title-lg">Investors</h3>
+                <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Source vetted deal flow by thesis, track watchlists, and request confidential data rooms.</p>
+              </div>
+            </a>
+
+            <a href="#expert-mentors" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface-container border border-outline rounded-lg p-6 flex flex-col justify-between gap-4 hover:bg-surface-container-highest hover:border-primary transition-colors duration-state-change">
+              <div class="flex items-center justify-between">
+                <span class="material-symbols-outlined text-accent text-[24px]" aria-hidden="true">psychology</span>
+                <span class="material-symbols-outlined text-on-surface-variant text-[18px]" aria-hidden="true">arrow_forward</span>
+              </div>
+              <div>
+                <h3 class="font-title text-title-lg text-on-surface mb-1.5" data-design-text-token="title-lg">Mentors</h3>
+                <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Host structured office hours, advise early-stage teams, and manage session availability.</p>
+              </div>
+            </a>
+
+            <a href="#trending-jobs" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface-container border border-outline rounded-lg p-6 flex flex-col justify-between gap-4 hover:bg-surface-container-highest hover:border-primary transition-colors duration-state-change">
+              <div class="flex items-center justify-between">
+                <span class="material-symbols-outlined text-primary text-[24px]" aria-hidden="true">work</span>
+                <span class="material-symbols-outlined text-on-surface-variant text-[18px]" aria-hidden="true">arrow_forward</span>
+              </div>
+              <div>
+                <h3 class="font-title text-title-lg text-on-surface mb-1.5" data-design-text-token="title-lg">Talent &amp; Students</h3>
+                <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Discover high-impact engineering, design, and co-founder roles at funded startups.</p>
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- FEATURED INVESTORS & MENTORS -->
+      <section id="featured-investors" class="max-w-[1440px] mx-auto px-4 md:px-6 lg:px-8 py-20">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <!-- Featured Investors -->
+          <div class="lg:col-span-6 flex flex-col gap-6">
+            <div>
+              <h2 class="font-headline text-headline-md text-on-surface mb-1" data-design-text-token="headline-md">Featured investors</h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Active partners deploying Seed through Series B capital.</p>
+            </div>
+            <div class="bg-surface-container border border-outline rounded-lg p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div class="flex items-center gap-4">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCpkhO2xDqzJGhpXdH141iFqyXcWrIMw9UW_r15dHtpIHnvtjPa-wPXiRBl3M1kofwvTGIjYy7wIIpc2mA5TA2W0kVXCrs3L-mX4cJHHztlNHFitF11BuPLiN8mU2g3s1mbX6l20vHboJsXcXrBTN5mxReMOGjyLKMxu63QhlmpL5BJ5rN_wV5GJjqkMx4dmjZvgqLTyE-X7peUNDoRLgLaFCGT2i7Gja-jQWAOfZRw1ii2aYdFP9WottfyRw" alt="Meera Krishnan" class="w-14 h-14 rounded-full object-cover border border-accent/40 shrink-0">
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Meera Krishnan</h3>
+                    <span class="material-symbols-outlined text-accent text-[16px]" aria-hidden="true">verified</span>
+                  </div>
+                  <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Managing Partner · Emerald Peak Ventures</p>
+                  <p class="font-mono text-mono-sm text-on-primary-container mt-1 tabular-nums" data-design-text-token="mono-sm">CleanTech, AI Infra · $500K–$3M</p>
+                </div>
+              </div>
+              <button type="button" class="px-4 py-2 rounded bg-surface-container-highest border border-outline text-on-surface font-label text-label-md hover:border-primary transition-colors duration-state-change shrink-0">
+                <span data-design-text-token="label-md">Connect</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Expert Mentors -->
+          <div id="expert-mentors" class="lg:col-span-6 flex flex-col gap-6">
+            <div>
+              <h2 class="font-headline text-headline-md text-on-surface mb-1" data-design-text-token="headline-md">Expert mentors</h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Operators who have scaled products from zero to IPO.</p>
+            </div>
+            <div class="bg-surface-container border border-outline rounded-lg p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div class="flex items-center gap-4">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCW02SPwyT-cJoRC-XY2BpgMaOhAKZHWESFHI7M6SdGLBlBeqgqOJwE64ZMzQJqwlacw17JmaOVM4b-HgWZNof36K2hd8oKT1BZn2IFXRfWYvhSrneGNd5vxjYWo_d0qQo3eTwW56q1gyAGJbMd1l6-8sGFt51Pr0eep2qrdmXSvPmpXLpBjCLRJlFEVIrSftDODsyDEfTvqdxjHj4-gs72snp7oatQ-oJUJ_pOGTeyqcfvUV8SD0aDBw" alt="Vikram Sethi" class="w-14 h-14 rounded-full object-cover border border-primary/40 shrink-0">
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Vikram Sethi</h3>
+                    <span class="font-mono text-mono-sm text-accent tabular-nums" data-design-text-token="mono-sm">4.9 ★</span>
+                  </div>
+                  <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Ex-VP Product, FinScale · GTM &amp; Enterprise Sales</p>
+                  <p class="font-mono text-mono-sm text-on-surface-variant mt-1 tabular-nums" data-design-text-token="mono-sm">45 min · Free Office Hours</p>
+                </div>
+              </div>
+              <button type="button" class="px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover transition-colors duration-state-change shrink-0">
+                <span data-design-text-token="label-md">Book session</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VENTURE COPILOT AI PREVIEW -->
+      <section class="max-w-[1440px] mx-auto px-4 md:px-6 lg:px-8 pb-20">
+        <div class="bg-surface-container-high/60 border border-outline rounded-xl p-8 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div class="lg:col-span-5 flex flex-col gap-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-container text-on-accent-container w-fit">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_awesome</span>
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">Venture Copilot AI</span>
+            </div>
+            <h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Your startup knowledge partner.</h2>
+            <p class="font-body text-body-lg text-on-surface-variant" data-design-text-token="body-lg">
+              Query verified regulatory guides, government grant eligibility, and your own private pitch documents with grounded citations.
+            </p>
+            <div class="pt-2">
+              <button type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Open Venture Copilot</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 bg-surface border border-outline rounded-lg p-5 flex flex-col gap-4">
+            <div class="flex items-start gap-3">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBS8sjUtu-BLKOR51-cbVwWHyMc-HF3J_bgti0uon3DkbiLtO9Jxdw5FHvX7s0vJRM4Xasyase4Etkk5Uj_fgmxRYbnKlPIHbRZ6qVfa9grg0yUb9akIugFbONf9kJGu3NZAV9PaxLTpsiixI1OM6YkaOR-Z6jefdSbh8H09smPd6_RUrdnFbrTATCn2HYkR1Vr7Mu9GKAOBCtuSuaPfAW1kxy4v0rKrS73vBKXK3996a8kz9v1PTXoacbP" alt="Founder query" class="w-8 h-8 rounded-full object-cover shrink-0">
+              <div class="bg-surface-container rounded-md px-4 py-2.5 border border-outline-variant">
+                <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Which DPIIT-recognized CleanTech grants am I eligible for at Pre-Seed?</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-full bg-primary-container border border-primary/50 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-on-primary-container text-[16px]" aria-hidden="true">auto_awesome</span>
+              </div>
+              <div class="bg-surface-container-low rounded-md p-4 border border-outline flex flex-col gap-3 flex-1">
+                <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+                  Based on your incorporation profile, you qualify for <strong>Startup India Seed Fund Scheme (SISFS)</strong> up to ₹50L and <strong>BIRAC BIG</strong> up to ₹50L for hardware prototyping.
+                </p>
+                <div class="flex flex-wrap gap-2">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-surface-container border border-outline font-mono text-mono-sm text-accent" data-design-text-token="mono-sm">[1] DPIIT_SISFS_Guidelines_2026.pdf</span>
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-surface-container border border-outline font-mono text-mono-sm text-on-primary-container" data-design-text-token="mono-sm">[2] Private: PitchDeck_v4.pdf</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRENDING JOBS & FAQ PREVIEW -->
+      <section id="trending-jobs" class="max-w-[1440px] mx-auto px-4 md:px-6 lg:px-8 pb-20">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <h2 class="font-headline text-headline-lg text-on-surface mb-1" data-design-text-token="headline-lg">Trending startup roles</h2>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">High-ownership engineering, design, and founding roles.</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+          <div class="bg-surface-container border border-outline rounded-lg p-6 flex flex-col justify-between gap-4">
+            <div>
+              <span class="font-label text-label-sm text-accent" data-design-text-token="label-sm">AetherGrid Energy · Hybrid</span>
+              <h3 class="font-title text-title-lg text-on-surface mt-1" data-design-text-token="title-lg">Staff Distributed Systems Engineer</h3>
+            </div>
+            <div class="flex items-center justify-between pt-4 border-t border-outline-variant">
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">$160K–$210K + 0.4%</span>
+              <button type="button" class="font-label text-label-md text-on-primary-container hover:underline" data-design-text-token="label-md">Apply now</button>
+            </div>
+          </div>
+          <div class="bg-surface-container border border-outline rounded-lg p-6 flex flex-col justify-between gap-4">
+            <div>
+              <span class="font-label text-label-sm text-accent" data-design-text-token="label-sm">Kinetix BioLabs · On-site</span>
+              <h3 class="font-title text-title-lg text-on-surface mt-1" data-design-text-token="title-lg">Founding ML Research Scientist</h3>
+            </div>
+            <div class="flex items-center justify-between pt-4 border-t border-outline-variant">
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">$185K–$230K + 0.8%</span>
+              <button type="button" class="font-label text-label-md text-on-primary-container hover:underline" data-design-text-token="label-md">Apply now</button>
+            </div>
+          </div>
+          <div class="bg-surface-container border border-outline rounded-lg p-6 flex flex-col justify-between gap-4">
+            <div>
+              <span class="font-label text-label-sm text-accent" data-design-text-token="label-sm">Veloce Treasury · Remote</span>
+              <h3 class="font-title text-title-lg text-on-surface mt-1" data-design-text-token="title-lg">Lead Product Designer</h3>
+            </div>
+            <div class="flex items-center justify-between pt-4 border-t border-outline-variant">
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">$135K–$170K + 0.3%</span>
+              <button type="button" class="font-label text-label-md text-on-primary-container hover:underline" data-design-text-token="label-md">Apply now</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PREMIUM CTA BANNER -->
+      <section class="max-w-[1440px] mx-auto px-4 md:px-6 lg:px-8 pb-20">
+        <div class="bg-surface-container border border-outline rounded-xl p-10 lg:p-14 text-center flex flex-col items-center gap-6 bg-[radial-gradient(ellipse_60%_80%_at_50%_100%,rgba(29,117,84,0.25),transparent)]">
+          <h2 class="font-display text-display-lg-mobile lg:text-display-lg text-on-surface max-w-2xl text-balance" data-design-text-token="display-lg">Ready to build with the right backers and team?</h2>
+          <p class="font-body text-body-lg text-on-surface-variant max-w-xl" data-design-text-token="body-lg">Join 20,000+ founders, investors, mentors, and builders shaping the next decade of technology.</p>
+          <div class="flex flex-wrap items-center justify-center gap-4">
+            <button type="button" class="px-6 py-3 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Create your free account</span>
+            </button>
+            <button type="button" class="px-6 py-3 rounded bg-surface-container-highest border border-outline text-on-surface font-label text-label-lg hover:border-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Explore startups</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- SHARED PUBLIC FOOTER -->
+    <footer class="border-t border-outline bg-surface-container-low py-14">
+      <div class="max-w-[1440px] mx-auto px-4 md:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8">
+        <div class="col-span-2 lg:col-span-2 flex flex-col gap-3">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-accent text-[22px]" aria-hidden="true">change_history</span>
+            <span class="font-display text-headline-sm text-on-surface" data-design-text-token="headline-sm">VentureOS</span>
+          </div>
+          <p class="font-body text-body-sm text-on-surface-variant max-w-xs" data-design-text-token="body-sm">
+            Where ambition meets opportunity. The unified platform for startup discovery, capital, mentorship, and talent.
+          </p>
+        </div>
+        <div class="flex flex-col gap-2.5">
+          <h4 class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Ecosystem</h4>
+          <a href="../explore-startups/ExploreStartups.html" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface" data-design-text-token="body-sm">Explore Startups</a>
+          <a href="#featured-investors" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface" data-design-text-token="body-sm">Investors</a>
+          <a href="#trending-jobs" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface" data-design-text-token="body-sm">Talent Marketplace</a>
+          <a href="#expert-mentors" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface" data-design-text-token="body-sm">Mentorship</a>
+        </div>
+        <div class="flex flex-col gap-2.5">
+          <h4 class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Workspace</h4>
+          <a href="../founder-dashboard/FounderDashboard.html" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface" data-design-text-token="body-sm">Founder Dashboard</a>
+          <a href="#copilot" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface" data-design-text-token="body-sm">Venture Copilot</a>
+          <a href="#funding" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface" data-design-text-token="body-sm">Funding &amp; Grants</a>
+        </div>
+        <div class="flex flex-col gap-2.5">
+          <h4 class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Company</h4>
+          <a href="#about" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface" data-design-text-token="body-sm">About</a>
+          <a href="#privacy" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface" data-design-text-token="body-sm">Privacy &amp; Security</a>
+          <a href="#terms" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface" data-design-text-token="body-sm">Terms</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+
+</body></html>

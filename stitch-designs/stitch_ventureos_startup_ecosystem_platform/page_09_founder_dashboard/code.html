@@ -1,0 +1,403 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Founder Dashboard — VentureOS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-green': '#0B1210',
+        'deep-forest': '#12372A',
+        'emerald': '#1D7554',
+        'champagne-gold': '#C9A96E',
+        'warm-ivory': '#EDE9DF',
+        'muted-sage': '#A8B9AD',
+        'card-surface': '#14231C',
+        'primary': '#1D7554',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#248B65',
+        'primary-container': '#12372A',
+        'on-primary-container': '#A0F4CA',
+        'secondary': '#12372A',
+        'on-secondary': '#EDE9DF',
+        'accent': '#C9A96E',
+        'on-accent': '#0B1210',
+        'accent-container': '#2A2418',
+        'on-accent-container': '#E4C285',
+        'surface': '#0B1210',
+        'on-surface': '#EDE9DF',
+        'on-surface-variant': '#A8B9AD',
+        'surface-container-low': '#0F1A16',
+        'surface-container': '#14231C',
+        'surface-container-high': '#12372A',
+        'surface-container-highest': '#1A3026',
+        'outline': '#2A3A32',
+        'outline-variant': '#1D2C25',
+        'success': '#328563',
+        'on-success': '#060606',
+        'warning': '#C9A96E',
+        'on-warning': '#0B1210',
+        'error': '#FF897D',
+        'on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['60px', { lineHeight: '66px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Persistent Authenticated Sidebar (Desktop) -->
+    <aside class="hidden lg:flex flex-col w-64 shrink-0 border-r border-outline bg-surface-container-low min-h-[1024px] justify-between p-4" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6">
+        <a href="../landing-page/VentureOSLanding.html" class="flex items-center gap-2.5 px-2.5 py-1.5">
+          <div class="w-8 h-8 rounded-md bg-primary-container border border-primary/50 flex items-center justify-center">
+            <span class="material-symbols-outlined text-accent text-[18px]" aria-hidden="true">change_history</span>
+          </div>
+          <span class="font-display text-headline-sm text-on-surface" data-design-text-token="headline-sm">VentureOS</span>
+        </a>
+
+        <nav aria-label="Founder workspace" class="flex flex-col gap-1">
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded bg-primary-container text-on-primary-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Overview</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">rocket_launch</span>
+            <span data-design-text-token="label-lg">My Startup</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">description</span>
+            <span data-design-text-token="label-lg">Pitch Deck</span>
+          </a>
+          <a href="#" class="flex items-center justify-between px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-lg">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">account_balance_wallet</span>
+              <span data-design-text-token="label-lg">Investors</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-accent-container text-on-accent-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">6</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">group_add</span>
+            <span data-design-text-token="label-lg">Connections</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">work</span>
+            <span data-design-text-token="label-lg">Job Listings</span>
+          </a>
+          <a href="#" class="flex items-center justify-between px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-lg">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">inbox</span>
+              <span data-design-text-token="label-lg">Applications</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">14</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">school</span>
+            <span data-design-text-token="label-lg">Mentorship</span>
+          </a>
+          <a href="#" class="flex items-center justify-between px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-lg">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat_bubble</span>
+              <span data-design-text-token="label-lg">Messages</span>
+            </span>
+            <span class="w-2 h-2 rounded-full bg-primary"></span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-accent hover:bg-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+            <span data-design-text-token="label-lg">AI Copilot</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-3 rounded-lg bg-surface-container border border-outline flex items-center gap-3">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAECKx9Aobsp7gUOJhrrAX_lzU7OUsVcWnxh58PtO-hmWD0Q6W5Dn0wtZ194tmBNAUsAEQj7Kj1bdBO3PmecDQiI4w1LjIBawv2jgTtIXY3J-D-tJxG1KIW0h1S79iOknVw8mm8AboKohfKByhj3oGMz3dBG3Dg7o7iwWQsDYN3mz9X6N19zKtnc5jMnLk8A7cFT1ScdGKw9aZPZgBwUSAMH_AH8mY0iRMUBT_mklk8qED29W2mt7xu2vG_" alt="Ananya Rao" class="w-9 h-9 rounded-full object-cover shrink-0">
+        <div class="min-w-0">
+          <p class="font-label text-label-md text-on-surface truncate" data-design-text-token="label-md">Ananya Rao</p>
+          <p class="font-body text-body-sm text-on-surface-variant truncate" data-design-text-token="body-sm">Kinetix BioLabs · Seed</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Dashboard Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Workspace Bar -->
+      <header class="sticky top-0 z-30 border-b border-outline bg-surface/85 backdrop-blur-md px-4 md:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button type="button" aria-label="Toggle sidebar" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container border border-outline text-on-surface">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+          <div>
+            <h1 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Founder Overview</h1>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="hidden sm:flex relative items-center w-64">
+            <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 pointer-events-none">search</span>
+            <input type="search" placeholder="Search investors, talent..." class="w-full pl-9 pr-3 py-1.5 rounded bg-surface-container border border-outline text-on-surface placeholder-on-surface-variant/60 font-body text-body-sm focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+          </div>
+          <button type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container border border-outline text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent"></span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-md">Post Job</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-4 md:p-6 lg:p-8 flex flex-col gap-6 max-w-[1280px] w-full mx-auto">
+
+        <!-- Profile Completion Banner -->
+        <section class="bg-surface-container border border-outline rounded-lg p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex flex-col gap-1.5 flex-1">
+            <div class="flex items-center justify-between max-w-md">
+              <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Startup profile completion</span>
+              <span class="font-mono text-mono-sm text-accent tabular-nums" data-design-text-token="mono-sm">85%</span>
+            </div>
+            <div class="w-full max-w-md h-2 rounded-full bg-surface-container-low overflow-hidden">
+              <div class="h-full w-[85%] bg-primary rounded-full"></div>
+            </div>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Upload your Q4 financial projections to unlock Verified Investor Pitch Access.</p>
+          </div>
+          <button type="button" class="px-4 py-2 rounded bg-surface-container-highest border border-outline text-on-surface font-label text-label-md hover:border-primary shrink-0">
+            <span data-design-text-token="label-md">Complete profile</span>
+          </button>
+        </section>
+
+        <!-- Bento KPI Grid -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
+          <div class="bg-surface-container border border-outline rounded-lg p-5 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between text-on-surface-variant">
+              <span class="font-label text-label-md" data-design-text-token="label-md">Profile Views (30d)</span>
+              <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">visibility</span>
+            </div>
+            <div class="flex items-baseline justify-between">
+              <span class="font-display text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">1,284</span>
+              <span class="font-mono text-mono-sm text-on-primary-container tabular-nums" data-design-text-token="mono-sm">+24.6%</span>
+            </div>
+          </div>
+
+          <div class="bg-surface-container border border-outline rounded-lg p-5 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between text-on-surface-variant">
+              <span class="font-label text-label-md" data-design-text-token="label-md">Investor Interest</span>
+              <span class="material-symbols-outlined text-accent text-[18px]" aria-hidden="true">trending_up</span>
+            </div>
+            <div class="flex items-baseline justify-between">
+              <span class="font-display text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">18</span>
+              <span class="font-mono text-mono-sm text-accent tabular-nums" data-design-text-token="mono-sm">6 Deck Req</span>
+            </div>
+          </div>
+
+          <div class="bg-surface-container border border-outline rounded-lg p-5 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between text-on-surface-variant">
+              <span class="font-label text-label-md" data-design-text-token="label-md">Connection Requests</span>
+              <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">group_add</span>
+            </div>
+            <div class="flex items-baseline justify-between">
+              <span class="font-display text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">9</span>
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">4 Pending</span>
+            </div>
+          </div>
+
+          <div class="bg-surface-container border border-outline rounded-lg p-5 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between text-on-surface-variant">
+              <span class="font-label text-label-md" data-design-text-token="label-md">Job Applications</span>
+              <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">work</span>
+            </div>
+            <div class="flex items-baseline justify-between">
+              <span class="font-display text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">42</span>
+              <span class="font-mono text-mono-sm text-on-primary-container tabular-nums" data-design-text-token="mono-sm">14 New</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Chart + Upcoming Mentorship -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <!-- Startup Performance Chart -->
+          <div class="lg:col-span-8 bg-surface-container border border-outline rounded-lg p-6 flex flex-col justify-between gap-5">
+            <div class="flex items-center justify-between gap-4">
+              <div>
+                <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Investor &amp; Deck Engagement</h2>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Weekly profile views and pitch deck downloads</p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-surface-container-low border border-outline font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Last 8 Weeks</span>
+            </div>
+            <div class="w-full h-48 flex items-end justify-between gap-3 pt-4 border-b border-outline-variant pb-2">
+              <div class="flex-1 flex flex-col items-center gap-2">
+                <div class="w-full bg-primary-container rounded-t h-16"></div>
+                <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">W1</span>
+              </div>
+              <div class="flex-1 flex flex-col items-center gap-2">
+                <div class="w-full bg-primary-container rounded-t h-24"></div>
+                <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">W2</span>
+              </div>
+              <div class="flex-1 flex flex-col items-center gap-2">
+                <div class="w-full bg-primary-container rounded-t h-20"></div>
+                <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">W3</span>
+              </div>
+              <div class="flex-1 flex flex-col items-center gap-2">
+                <div class="w-full bg-primary/70 rounded-t h-28"></div>
+                <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">W4</span>
+              </div>
+              <div class="flex-1 flex flex-col items-center gap-2">
+                <div class="w-full bg-primary/80 rounded-t h-32"></div>
+                <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">W5</span>
+              </div>
+              <div class="flex-1 flex flex-col items-center gap-2">
+                <div class="w-full bg-primary rounded-t h-40"></div>
+                <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">W6</span>
+              </div>
+              <div class="flex-1 flex flex-col items-center gap-2">
+                <div class="w-full bg-accent rounded-t h-36"></div>
+                <span class="font-mono text-mono-sm text-accent" data-design-text-token="mono-sm">W7</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Upcoming Mentorship & Quick Actions -->
+          <div class="lg:col-span-4 bg-surface-container border border-outline rounded-lg p-6 flex flex-col justify-between gap-5">
+            <div>
+              <h2 class="font-title text-title-lg text-on-surface mb-4" data-design-text-token="title-lg">Upcoming Mentorship</h2>
+              <div class="p-4 rounded-md bg-surface-container-low border border-outline-variant flex items-start gap-3">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCW02SPwyT-cJoRC-XY2BpgMaOhAKZHWESFHI7M6SdGLBlBeqgqOJwE64ZMzQJqwlacw17JmaOVM4b-HgWZNof36K2hd8oKT1BZn2IFXRfWYvhSrneGNd5vxjYWo_d0qQo3eTwW56q1gyAGJbMd1l6-8sGFt51Pr0eep2qrdmXSvPmpXLpBjCLRJlFEVIrSftDODsyDEfTvqdxjHj4-gs72snp7oatQ-oJUJ_pOGTeyqcfvUV8SD0aDBw" alt="Vikram Sethi" class="w-10 h-10 rounded-full object-cover shrink-0">
+                <div class="min-w-0">
+                  <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Vikram Sethi</p>
+                  <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Enterprise GTM Review</p>
+                  <p class="font-mono text-mono-sm text-accent mt-1 tabular-nums" data-design-text-token="mono-sm">Tomorrow · 10:30 AM</p>
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-col gap-2">
+              <button type="button" class="w-full px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover text-center">
+                <span data-design-text-token="label-md">Join video room</span>
+              </button>
+              <button type="button" class="w-full px-4 py-2 rounded bg-surface-container-low border border-outline text-on-surface font-label text-label-md hover:border-primary text-center">
+                <span data-design-text-token="label-md">Ask Venture Copilot</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Investor Interest Table -->
+        <section class="flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Recent Investor Activity</h2>
+            <a href="#" class="font-label text-label-md text-accent hover:underline" data-design-text-token="label-md">View all pipeline</a>
+          </div>
+          <!-- COMPONENT: table-standard -->
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto bg-surface-container border border-outline rounded-lg">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-outline bg-surface-container-low">
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant"><span data-design-text-token="label-md">Investor / Firm</span></th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant"><span data-design-text-token="label-md">Stage Focus</span></th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant"><span data-design-text-token="label-md">Check Size</span></th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant"><span data-design-text-token="label-md">Status</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant">
+                <tr class="hover:bg-surface-container-highest/40">
+                  <td class="px-4 py-3.5 font-body text-body-md text-on-surface"><span data-design-text-token="body-md">Emerald Peak Ventures · Meera Krishnan</span></td>
+                  <td class="px-4 py-3.5 font-body text-body-md text-on-surface-variant"><span data-design-text-token="body-md">Seed / Series A</span></td>
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface tabular-nums"><span data-design-text-token="mono-sm">$500K – $3.0M</span></td>
+                  <td class="px-4 py-3.5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-accent-container text-on-accent-container font-label text-label-sm" data-design-text-token="label-sm">Deck Requested</span></td>
+                </tr>
+                <tr class="hover:bg-surface-container-highest/40">
+                  <td class="px-4 py-3.5 font-body text-body-md text-on-surface"><span data-design-text-token="body-md">Peak XV Surge · Arjun Mehta</span></td>
+                  <td class="px-4 py-3.5 font-body text-body-md text-on-surface-variant"><span data-design-text-token="body-md">Pre-Seed / Seed</span></td>
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface tabular-nums"><span data-design-text-token="mono-sm">$1.0M – $2.5M</span></td>
+                  <td class="px-4 py-3.5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Intro Accepted</span></td>
+                </tr>
+                <tr class="hover:bg-surface-container-highest/40">
+                  <td class="px-4 py-3.5 font-body text-body-md text-on-surface"><span data-design-text-token="body-md">Accel Atoms · Priya Subramanian</span></td>
+                  <td class="px-4 py-3.5 font-body text-body-md text-on-surface-variant"><span data-design-text-token="body-md">Seed</span></td>
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface tabular-nums"><span data-design-text-token="mono-sm">$500K – $1.5M</span></td>
+                  <td class="px-4 py-3.5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-container-highest text-on-surface font-label text-label-sm" data-design-text-token="label-sm">Watchlisted</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+  </div>
+
+
+</body></html>

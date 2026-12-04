@@ -1,0 +1,20 @@
+# Supabase Auth configuration
+
+Remote project: `dnisflhwvnmwoqqrhxlq`. The public Auth settings endpoint reported email signup enabled and `mailer_autoconfirm=false` on 2026-12-02. Keep email confirmation enabled.
+
+## Current hosted-project test path
+
+The project's free-tier default mailer does not permit editing auth email templates. Use its existing `{{ .ConfirmationURL }}` links with same-browser PKCE: initiate signup/resend/recovery in the VentureOS browser profile, then copy the fresh email button's **link address without opening it** and paste that address into a tab in the same browser profile. The app's `@supabase/ssr` browser client stores the PKCE verifier in cookies for that origin. A different browser profile may confirm the address at Supabase but cannot exchange the returned code for an app session. Do not disable email confirmation or transfer tokens through chat.
+
+The built-in Supabase mailer has a project-wide limit of two emails per hour, so a third resend or recovery request can return a rate-limit error. Wait for the quota to reset before retrying; do not repeatedly click Resend. Custom SMTP is optional for this test path and is needed later for higher email volume or editable templates. See [Supabase SMTP limits](https://supabase.com/docs/guides/auth/auth-smtp) and [rate limits](https://supabase.com/docs/guides/auth/rate-limits).
+
+In Supabase Dashboard → Authentication → URL Configuration:
+
+1. Set **Site URL** to the actual deployed origin once available. For local testing use `http://localhost:3000` (or the exact port used by `npm run dev`).
+2. Add **Redirect URLs** for each development/deployed origin. For local testing, allow `http://localhost:3000/auth/callback**`, or add both exact values `http://localhost:3000/auth/callback?next=/onboarding/role` and `http://localhost:3000/auth/callback?next=/reset-password&type=recovery`. Repeat for the actual port and production HTTPS origin. Confirm the callback URLs are saved before requesting test emails.
+3. Under Authentication → Providers → Email, leave email confirmation enabled. With the current default mailer, keep the uneditable templates and follow the same-browser PKCE steps above. When custom SMTP is configured later, the optional cross-browser template links are: Confirm signup `{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=email&next=/onboarding/role`; Reset password `{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password`. Use those in the respective email button `href`, then request fresh emails. Supabase's [Next.js SSR guide](https://supabase.com/docs/guides/getting-started/tutorials/with-nextjs) uses this token-hash pattern.
+4. Configure SMTP for reliable delivery before production. The built-in mailer has rate and recipient restrictions.
+
+The callback accepts only same-origin relative `next` paths and handles PKCE codes or supported OTP token hashes. PKCE code exchange requires the verifier cookie from the browser that initiated the request. An email opened in another browser can confirm the account at Supabase while the callback cannot exchange the code; the verification page now recommends signing in before requesting another email. The token-hash templates above remove this browser dependency for new messages. The browser receives only the publishable key. New users are created by the `auth.users` trigger in migration 001 with a default non-admin profile. The onboarding pages let a confirmed user choose a non-admin role and name. Role-specific dashboard routes are access-checked placeholders until their full implementation.
+
+Authenticated cross-account testing remains pending. The user approved two controlled remote test accounts, and both are confirmed. After both have authenticated sessions, use controlled records to exercise ownership, message membership, private document access, role escalation and session expiration. Do not use real startup or applicant data. Admin-specific tests require a separately provisioned administrator and should be scheduled in the security test pass.

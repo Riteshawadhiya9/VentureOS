@@ -1,0 +1,309 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Real-Time Messaging — VentureOS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-green': '#0B1210',
+        'deep-forest': '#12372A',
+        'emerald': '#1D7554',
+        'champagne-gold': '#C9A96E',
+        'warm-ivory': '#EDE9DF',
+        'muted-sage': '#A8B9AD',
+        'card-surface': '#14231C',
+        'primary': '#1D7554',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#248B65',
+        'primary-container': '#12372A',
+        'on-primary-container': '#A0F4CA',
+        'secondary': '#12372A',
+        'on-secondary': '#EDE9DF',
+        'accent': '#C9A96E',
+        'on-accent': '#0B1210',
+        'accent-container': '#2A2418',
+        'on-accent-container': '#E4C285',
+        'surface': '#0B1210',
+        'on-surface': '#EDE9DF',
+        'on-surface-variant': '#A8B9AD',
+        'surface-container-low': '#0F1A16',
+        'surface-container': '#14231C',
+        'surface-container-high': '#12372A',
+        'surface-container-highest': '#1A3026',
+        'outline': '#2A3A32',
+        'outline-variant': '#1D2C25',
+        'success': '#328563',
+        'on-success': '#060606',
+        'warning': '#C9A96E',
+        'on-warning': '#0B1210',
+        'error': '#FF897D',
+        'on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['60px', { lineHeight: '66px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Workspace Bar -->
+    <header class="sticky top-0 z-30 border-b border-outline bg-surface/85 backdrop-blur-md px-4 md:px-6 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <a href="../founder-dashboard/FounderDashboard.html" class="inline-flex items-center gap-1.5 font-label text-label-md text-on-surface-variant hover:text-on-surface" data-design-text-token="label-md">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+          <span class="hidden sm:inline">Dashboard</span>
+        </a>
+        <span class="text-outline">|</span>
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-accent text-[20px]" aria-hidden="true">change_history</span>
+          <h1 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Messages</h1>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">2 Unread</span>
+      </div>
+    </header>
+
+    <!-- Three-Column Messaging Layout -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 min-h-[760px]">
+
+      <!-- Column 1: Conversation List -->
+      <aside class="lg:col-span-3 border-r border-outline bg-surface-container-low flex flex-col">
+        <div class="p-4 border-b border-outline-variant">
+          <div class="relative flex items-center">
+            <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 pointer-events-none">search</span>
+            <input type="search" placeholder="Search conversations..." class="w-full pl-9 pr-3 py-2 rounded bg-surface-container border border-outline text-on-surface placeholder-on-surface-variant/60 font-body text-body-sm focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+          </div>
+        </div>
+
+        <div class="flex-1 divide-y divide-outline-variant">
+          <!-- Active Thread -->
+          <button type="button" class="w-full p-4 bg-surface-container text-left flex items-start gap-3 border-l-2 border-primary">
+            <div class="relative shrink-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAQWabT3fVbwcWx-3r43rSPWXlB0QzdHHJAvRE_5qcGSXdKUZI4ONMZStADu7yg9oseNJAZvUSPfLngl6hLPXoRqn5uDcrHzWUCqS6nsxMcG5uXkVj_YSvKVH7fdfy4GYWivIGGrReu1tJzQVYR3LOd8Cp_tF8Npnz5X64oClZJUS_rT5PiwAiHAVjQ24WZ52CxK4kQELZYcWvg6mxUgd5YYlm5AgfkTuxrQL7Mh-H0lRLYfAIr7xux-ETwiw" alt="Meera Krishnan" class="w-11 h-11 rounded-full object-cover">
+              <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-primary border-2 border-surface-container"></span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Meera Krishnan</span>
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">10:42 AM</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface-variant truncate mt-0.5" data-design-text-token="body-sm">Reviewed the clinical pilot data—looks strong.</p>
+            </div>
+          </button>
+
+          <!-- Unread Thread -->
+          <button type="button" class="w-full p-4 hover:bg-surface-container/60 text-left flex items-start gap-3">
+            <div class="relative shrink-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrB5pRGdp0RPlW-yorCGcr57Nk5wXWYvamKZdGxS2ejR_fLFNKfqywu5aByCUMCJKDEC33PKuGHG0vBIlSDDNPtb3whwtvXSK4_T2qgmLWCZmomhV3uYS9lM6g9C38-8I8jg9Agu75mM6xLQKzFeot3-UeWck5fMh-MheihciPJGT0CWxUuzhRQEPLRV0b3mwFK7A4iX0X4ADIHwWmKseMI6Epf4YtGsv4sA00Ko1q7O8CJYSNFH4s-K5Q" alt="Vikram Sethi" class="w-11 h-11 rounded-full object-cover">
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Vikram Sethi</span>
+                <span class="font-mono text-mono-sm text-accent tabular-nums" data-design-text-token="mono-sm">Yesterday</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 mt-0.5">
+                <p class="font-body text-body-sm text-on-surface truncate" data-design-text-token="body-sm">Sent you the enterprise pricing template.</p>
+                <span class="w-2 h-2 rounded-full bg-primary shrink-0"></span>
+              </div>
+            </div>
+          </button>
+
+          <!-- Thread 3 -->
+          <button type="button" class="w-full p-4 hover:bg-surface-container/60 text-left flex items-start gap-3">
+            <div class="relative shrink-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBS8sjUtu-BLKOR51-cbVwWHyMc-HF3J_bgti0uon3DkbiLtO9Jxdw5FHvX7s0vJRM4Xasyase4Etkk5Uj_fgmxRYbnKlPIHbRZ6qVfa9grg0yUb9akIugFbONf9kJGu3NZAV9PaxLTpsiixI1OM6YkaOR-Z6jefdSbh8H09smPd6_RUrdnFbrTATCn2HYkR1Vr7Mu9GKAOBCtuSuaPfAW1kxy4v0rKrS73vBKXK3996a8kz9v1PTXoacbP" alt="Siddharth Kulkarni" class="w-11 h-11 rounded-full object-cover">
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Siddharth Kulkarni</span>
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Nov 29</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface-variant truncate mt-0.5" data-design-text-token="body-sm">Thank you! Looking forward to Thursday&#39;s call.</p>
+            </div>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Column 2: Active Conversation -->
+      <section class="lg:col-span-6 flex flex-col justify-between bg-surface">
+        <!-- Active Chat Header -->
+        <div class="p-4 border-b border-outline flex items-center justify-between gap-4 bg-surface-container-low">
+          <div class="flex items-center gap-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAQWabT3fVbwcWx-3r43rSPWXlB0QzdHHJAvRE_5qcGSXdKUZI4ONMZStADu7yg9oseNJAZvUSPfLngl6hLPXoRqn5uDcrHzWUCqS6nsxMcG5uXkVj_YSvKVH7fdfy4GYWivIGGrReu1tJzQVYR3LOd8Cp_tF8Npnz5X64oClZJUS_rT5PiwAiHAVjQ24WZ52CxK4kQELZYcWvg6mxUgd5YYlm5AgfkTuxrQL7Mh-H0lRLYfAIr7xux-ETwiw" alt="Meera Krishnan" class="w-10 h-10 rounded-full object-cover">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Meera Krishnan</h2>
+                <span class="material-symbols-outlined text-accent text-[16px]" aria-hidden="true">verified</span>
+              </div>
+              <p class="font-body text-body-sm text-on-primary-container" data-design-text-token="body-sm">Online · Emerald Peak Ventures</p>
+            </div>
+          </div>
+          <button type="button" class="px-3.5 py-1.5 rounded bg-surface-container border border-outline text-on-surface font-label text-label-md hover:border-primary">
+            <span data-design-text-token="label-md">Share Deck</span>
+          </button>
+        </div>
+
+        <!-- Message Thread -->
+        <div class="flex-1 p-6 flex flex-col gap-5 overflow-y-auto">
+          <div class="text-center">
+            <span class="px-3 py-1 rounded-full bg-surface-container border border-outline font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Today, Dec 1</span>
+          </div>
+
+          <!-- Incoming Message -->
+          <div class="flex items-end gap-3 max-w-lg">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAQWabT3fVbwcWx-3r43rSPWXlB0QzdHHJAvRE_5qcGSXdKUZI4ONMZStADu7yg9oseNJAZvUSPfLngl6hLPXoRqn5uDcrHzWUCqS6nsxMcG5uXkVj_YSvKVH7fdfy4GYWivIGGrReu1tJzQVYR3LOd8Cp_tF8Npnz5X64oClZJUS_rT5PiwAiHAVjQ24WZ52CxK4kQELZYcWvg6mxUgd5YYlm5AgfkTuxrQL7Mh-H0lRLYfAIr7xux-ETwiw" alt="Meera Krishnan" class="w-8 h-8 rounded-full object-cover shrink-0">
+            <div class="bg-surface-container border border-outline rounded-xl rounded-bl-sm p-4 flex flex-col gap-1.5">
+              <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+                Hi Ananya, thanks for granting access to the Kinetix BioLabs Seed data room. I reviewed the clinical pilot metrics—the 94% assay sensitivity looks very strong.
+              </p>
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">10:38 AM</span>
+            </div>
+          </div>
+
+          <!-- Outgoing Message with Attachment -->
+          <div class="flex items-end justify-end gap-3 self-end max-w-lg">
+            <div class="bg-primary-container border border-primary/50 rounded-xl rounded-br-sm p-4 flex flex-col gap-2.5">
+              <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+                Thank you, Meera! Attaching our updated Q4 unit-economics sheet and clinical partner letters below.
+              </p>
+              <div class="p-2.5 rounded-lg bg-surface/60 border border-outline flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="material-symbols-outlined text-accent text-[18px]" aria-hidden="true">description</span>
+                  <span class="font-mono text-mono-sm text-on-surface truncate" data-design-text-token="mono-sm">Kinetix_Q4_Unit_Economics.pdf</span>
+                </div>
+                <span class="font-mono text-mono-sm text-on-surface-variant shrink-0" data-design-text-token="mono-sm">1.2 MB</span>
+              </div>
+              <span class="font-mono text-mono-sm text-on-primary-container tabular-nums self-end" data-design-text-token="mono-sm">10:41 AM · Read</span>
+            </div>
+          </div>
+
+          <!-- Typing Indicator -->
+          <div class="flex items-center gap-2 text-on-surface-variant">
+            <span class="font-body text-body-sm italic" data-design-text-token="body-sm">Meera is typing...</span>
+          </div>
+        </div>
+
+        <!-- Message Composer -->
+        <div class="p-4 border-t border-outline bg-surface-container-low flex items-center gap-3">
+          <button type="button" aria-label="Attach file" class="inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container border border-outline text-on-surface-variant hover:text-on-surface shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">attach_file</span>
+          </button>
+          <input type="text" placeholder="Write a message to Meera Krishnan..." class="flex-1 px-4 py-2.5 rounded bg-surface-container border border-outline text-on-surface placeholder-on-surface-variant/60 font-body text-body-md focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+          <button type="button" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover shrink-0">
+            <span data-design-text-token="label-md">Send</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Column 3: Contact Information Panel -->
+      <aside class="hidden lg:flex lg:col-span-3 border-l border-outline bg-surface-container-low p-6 flex-col gap-6">
+        <div class="flex flex-col items-center text-center gap-3 pb-6 border-b border-outline-variant">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAQWabT3fVbwcWx-3r43rSPWXlB0QzdHHJAvRE_5qcGSXdKUZI4ONMZStADu7yg9oseNJAZvUSPfLngl6hLPXoRqn5uDcrHzWUCqS6nsxMcG5uXkVj_YSvKVH7fdfy4GYWivIGGrReu1tJzQVYR3LOd8Cp_tF8Npnz5X64oClZJUS_rT5PiwAiHAVjQ24WZ52CxK4kQELZYcWvg6mxUgd5YYlm5AgfkTuxrQL7Mh-H0lRLYfAIr7xux-ETwiw" alt="Meera Krishnan" class="w-20 h-20 rounded-full object-cover border border-accent/50">
+          <div>
+            <h3 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Meera Krishnan</h3>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Managing Partner · Emerald Peak</p>
+          </div>
+          <a href="../investor-profile/InvestorProfile.html" class="px-4 py-1.5 rounded bg-surface-container border border-outline font-label text-label-md text-on-surface hover:border-primary" data-design-text-token="label-md">View Investor Profile</a>
+        </div>
+
+        <dl class="flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <dt class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Check Size</dt>
+            <dd class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">$500K – $3.0M</dd>
+          </div>
+          <div class="flex items-center justify-between">
+            <dt class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Data Room</dt>
+            <dd class="font-label text-label-sm text-on-primary-container" data-design-text-token="label-sm">Access Granted</dd>
+          </div>
+        </dl>
+
+        <div class="flex flex-col gap-2.5 pt-4 border-t border-outline-variant">
+          <h4 class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Shared Documents</h4>
+          <div class="p-3 rounded-lg bg-surface-container border border-outline flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-accent text-[18px]" aria-hidden="true">description</span>
+            <span class="font-mono text-mono-sm text-on-surface truncate" data-design-text-token="mono-sm">Kinetix_Seed_Deck_v4.pdf</span>
+          </div>
+          <div class="p-3 rounded-lg bg-surface-container border border-outline flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-accent text-[18px]" aria-hidden="true">description</span>
+            <span class="font-mono text-mono-sm text-on-surface truncate" data-design-text-token="mono-sm">Kinetix_Q4_Unit_Economics.pdf</span>
+          </div>
+        </div>
+      </aside>
+
+    </main>
+
+  </div>
+
+
+</body></html>

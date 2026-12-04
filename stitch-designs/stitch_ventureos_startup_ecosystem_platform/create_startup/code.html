@@ -1,0 +1,346 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Startup — VentureOS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-green': '#0B1210',
+        'deep-forest': '#12372A',
+        'emerald': '#1D7554',
+        'champagne-gold': '#C9A96E',
+        'warm-ivory': '#EDE9DF',
+        'muted-sage': '#A8B9AD',
+        'card-surface': '#14231C',
+        'primary': '#1D7554',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#248B65',
+        'primary-container': '#12372A',
+        'on-primary-container': '#A0F4CA',
+        'secondary': '#12372A',
+        'on-secondary': '#EDE9DF',
+        'accent': '#C9A96E',
+        'on-accent': '#0B1210',
+        'accent-container': '#2A2418',
+        'on-accent-container': '#E4C285',
+        'surface': '#0B1210',
+        'on-surface': '#EDE9DF',
+        'on-surface-variant': '#A8B9AD',
+        'surface-container-low': '#0F1A16',
+        'surface-container': '#14231C',
+        'surface-container-high': '#12372A',
+        'surface-container-highest': '#1A3026',
+        'outline': '#2A3A32',
+        'outline-variant': '#1D2C25',
+        'success': '#328563',
+        'on-success': '#060606',
+        'warning': '#C9A96E',
+        'on-warning': '#0B1210',
+        'error': '#FF897D',
+        'on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['60px', { lineHeight: '66px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Focused Task Flow Header -->
+    <header class="sticky top-0 z-40 border-b border-outline bg-surface/85 backdrop-blur-md">
+      <div class="max-w-[1280px] mx-auto px-4 md:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <a href="../founder-dashboard/FounderDashboard.html" class="inline-flex items-center gap-1.5 font-label text-label-md text-on-surface-variant hover:text-on-surface" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            <span class="hidden sm:inline">Back to Dashboard</span>
+          </a>
+          <span class="text-outline">|</span>
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-accent text-[20px]" aria-hidden="true">change_history</span>
+            <span class="font-display text-title-lg text-on-surface" data-design-text-token="title-lg">Launch Startup Profile</span>
+          </div>
+        </div>
+
+        <button type="button" class="px-4 py-2 rounded bg-surface-container border border-outline text-on-surface font-label text-label-md hover:border-primary">
+          <span data-design-text-token="label-md">Save draft</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-[1040px] w-full mx-auto px-4 md:px-6 lg:px-8 py-10 lg:py-12 flex flex-col gap-8">
+
+      <!-- Step Progress Bar -->
+      <nav aria-label="Startup creation steps" class="bg-surface-container border border-outline rounded-xl p-4">
+        <ol class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <li>
+            <button type="button" onclick="setStep(1)" id="tab-step-1" class="w-full px-3 py-2 rounded-md bg-primary-container border border-primary text-on-primary-container text-left flex items-center gap-2">
+              <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">01</span>
+              <span class="font-label text-label-md truncate" data-design-text-token="label-md">Company</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" onclick="setStep(2)" id="tab-step-2" class="w-full px-3 py-2 rounded-md bg-surface-container-low border border-outline-variant text-on-surface-variant hover:text-on-surface text-left flex items-center gap-2">
+              <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">02</span>
+              <span class="font-label text-label-md truncate" data-design-text-token="label-md">Model</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" onclick="setStep(3)" id="tab-step-3" class="w-full px-3 py-2 rounded-md bg-surface-container-low border border-outline-variant text-on-surface-variant hover:text-on-surface text-left flex items-center gap-2">
+              <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">03</span>
+              <span class="font-label text-label-md truncate" data-design-text-token="label-md">Team</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" onclick="setStep(4)" id="tab-step-4" class="w-full px-3 py-2 rounded-md bg-surface-container-low border border-outline-variant text-on-surface-variant hover:text-on-surface text-left flex items-center gap-2">
+              <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">04</span>
+              <span class="font-label text-label-md truncate" data-design-text-token="label-md">Funding</span>
+            </button>
+          </li>
+          <li class="col-span-2 sm:col-span-1">
+            <button type="button" onclick="setStep(5)" id="tab-step-5" class="w-full px-3 py-2 rounded-md bg-surface-container-low border border-outline-variant text-on-surface-variant hover:text-on-surface text-left flex items-center gap-2">
+              <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">05</span>
+              <span class="font-label text-label-md truncate" data-design-text-token="label-md">Assets</span>
+            </button>
+          </li>
+        </ol>
+      </nav>
+
+      <!-- Form Container -->
+      <form class="bg-surface-container border border-outline rounded-xl p-6 lg:p-8 flex flex-col gap-8">
+
+        <!-- STEP 1: Company Info & Industry (Visible by default) -->
+        <section id="panel-step-1" class="flex flex-col gap-6">
+          <div class="border-b border-outline-variant pb-4">
+            <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Company information &amp; sector</h1>
+            <p class="font-body text-body-md text-on-surface-variant mt-1" data-design-text-token="body-md">Core identity details displayed on your public VentureOS profile and investor directory.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Startup name</span>
+              <input type="text" placeholder="e.g., AetherGrid Energy" class="w-full px-3.5 py-2.5 rounded bg-surface-container-low border border-outline text-on-surface placeholder-on-surface-variant/60 font-body text-body-md focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+            </label>
+
+            <label class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Website URL</span>
+              <input type="url" placeholder="https://aethergrid.io" class="w-full px-3.5 py-2.5 rounded bg-surface-container-low border border-outline text-on-surface placeholder-on-surface-variant/60 font-body text-body-md focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+            </label>
+
+            <label class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Primary industry</span>
+              <select class="w-full px-3.5 py-2.5 rounded bg-surface-container-low border border-outline text-on-surface font-body text-body-md focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+                <option>CleanTech &amp; Energy</option>
+                <option>AI &amp; Infrastructure</option>
+                <option>FinTech</option>
+                <option>HealthTech &amp; Bio</option>
+                <option>EdTech</option>
+              </select>
+            </label>
+
+            <label class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Headquarters location</span>
+              <input type="text" placeholder="e.g., Bengaluru, India" class="w-full px-3.5 py-2.5 rounded bg-surface-container-low border border-outline text-on-surface placeholder-on-surface-variant/60 font-body text-body-md focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+            </label>
+          </div>
+
+          <label class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">One-line pitch</span>
+            <input type="text" placeholder="Autonomous microgrid orchestration reducing commercial energy waste by 34%." class="w-full px-3.5 py-2.5 rounded bg-surface-container-low border border-outline text-on-surface placeholder-on-surface-variant/60 font-body text-body-md focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+          </label>
+        </section>
+
+        <!-- STEP 2: Business Model -->
+        <section id="panel-step-2" class="hidden flex-col gap-6">
+          <div class="border-b border-outline-variant pb-4">
+            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Problem, solution &amp; business model</h2>
+            <p class="font-body text-body-md text-on-surface-variant mt-1" data-design-text-token="body-md">Explain the market gap and how your company captures value.</p>
+          </div>
+          <label class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Problem statement</span>
+            <textarea rows="3" placeholder="Describe the core customer pain point..." class="w-full px-3.5 py-2.5 rounded bg-surface-container-low border border-outline text-on-surface placeholder-on-surface-variant/60 font-body text-body-md focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary"></textarea>
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Revenue &amp; pricing model</span>
+            <textarea rows="3" placeholder="e.g., Annual B2B SaaS subscription + shared-savings fee..." class="w-full px-3.5 py-2.5 rounded bg-surface-container-low border border-outline text-on-surface placeholder-on-surface-variant/60 font-body text-body-md focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary"></textarea>
+          </label>
+        </section>
+
+        <!-- STEP 3: Team -->
+        <section id="panel-step-3" class="hidden flex-col gap-6">
+          <div class="border-b border-outline-variant pb-4">
+            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Founders &amp; team size</h2>
+            <p class="font-body text-body-md text-on-surface-variant mt-1" data-design-text-token="body-md">Add co-founders and key leadership members.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <label class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Co-founder email</span>
+              <input type="email" placeholder="cofounder@company.com" class="w-full px-3.5 py-2.5 rounded bg-surface-container-low border border-outline text-on-surface placeholder-on-surface-variant/60 font-body text-body-md focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Current team size</span>
+              <input type="number" placeholder="12" class="w-full px-3.5 py-2.5 rounded bg-surface-container-low border border-outline text-on-surface placeholder-on-surface-variant/60 font-mono text-body-md focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+            </label>
+          </div>
+        </section>
+
+        <!-- STEP 4: Funding Requirements -->
+        <section id="panel-step-4" class="hidden flex-col gap-6">
+          <div class="border-b border-outline-variant pb-4">
+            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Funding requirements</h2>
+            <p class="font-body text-body-md text-on-surface-variant mt-1" data-design-text-token="body-md">Specify your active round, target raise, and capital allocation.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <label class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Current funding stage</span>
+              <select class="w-full px-3.5 py-2.5 rounded bg-surface-container-low border border-outline text-on-surface font-body text-body-md focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+                <option>Pre-Seed</option>
+                <option>Seed</option>
+                <option>Series A</option>
+                <option>Series B+</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Target funding goal (USD)</span>
+              <input type="text" placeholder="$2,500,000" class="w-full px-3.5 py-2.5 rounded bg-surface-container-low border border-outline text-on-surface placeholder-on-surface-variant/60 font-mono text-body-md focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+            </label>
+          </div>
+        </section>
+
+        <!-- STEP 5: Logo & Pitch Deck Upload -->
+        <section id="panel-step-5" class="hidden flex-col gap-6">
+          <div class="border-b border-outline-variant pb-4">
+            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Logo &amp; pitch deck upload</h2>
+            <p class="font-body text-body-md text-on-surface-variant mt-1" data-design-text-token="body-md">Pitch decks are stored privately and shared only when you approve an investor request.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="border border-dashed border-outline rounded-lg p-6 bg-surface-container-low flex flex-col items-center text-center gap-3">
+              <span class="material-symbols-outlined text-accent text-[28px]" aria-hidden="true">image</span>
+              <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Company Logo</p>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">SVG or PNG, minimum 512x512px</p>
+              <button type="button" class="px-4 py-2 rounded bg-surface-container border border-outline text-on-surface font-label text-label-md hover:border-primary">
+                <span data-design-text-token="label-md">Upload logo</span>
+              </button>
+            </div>
+            <div class="border border-dashed border-outline rounded-lg p-6 bg-surface-container-low flex flex-col items-center text-center gap-3">
+              <span class="material-symbols-outlined text-on-primary-container text-[28px]" aria-hidden="true">upload_file</span>
+              <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Pitch Deck (PDF)</p>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Max 25 MB · Encrypted access control</p>
+              <button type="button" class="px-4 py-2 rounded bg-surface-container border border-outline text-on-surface font-label text-label-md hover:border-primary">
+                <span data-design-text-token="label-md">Select PDF deck</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Form Footer Actions -->
+        <div class="flex items-center justify-between pt-6 border-t border-outline-variant">
+          <button type="button" id="btn-prev" onclick="prevStep()" class="px-5 py-2.5 rounded bg-surface-container-low border border-outline text-on-surface font-label text-label-lg hover:border-primary">
+            <span data-design-text-token="label-lg">Previous</span>
+          </button>
+          <!-- COMPONENT: button-primary -->
+          <button id="btn-next" onclick="nextStep()" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-state-change ease-state-change">
+            <span id="btn-next-label" data-design-text-token="label-lg">Continue to Model</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </button>
+        </div>
+
+      </form>
+    </main>
+
+  </div>
+
+  <script>
+    let currentStep = 1;
+    const stepLabels = ['Model', 'Team', 'Funding', 'Assets', 'Publish Startup'];
+    function setStep(step) {
+      currentStep = step;
+      for (let i = 1; i <= 5; i++) {
+        const panel = document.getElementById('panel-step-' + i);
+        const tab = document.getElementById('tab-step-' + i);
+        if (i === step) {
+          panel.classList.remove('hidden');
+          panel.classList.add('flex');
+          tab.className = 'w-full px-3 py-2 rounded-md bg-primary-container border border-primary text-on-primary-container text-left flex items-center gap-2';
+        } else {
+          panel.classList.add('hidden');
+          panel.classList.remove('flex');
+          tab.className = 'w-full px-3 py-2 rounded-md bg-surface-container-low border border-outline-variant text-on-surface-variant hover:text-on-surface text-left flex items-center gap-2';
+        }
+      }
+      document.getElementById('btn-next-label').textContent = step < 5 ? 'Continue to ' + stepLabels[step - 1] : 'Publish Startup';
+    }
+    function nextStep() { if (currentStep < 5) setStep(currentStep + 1); }
+    function prevStep() { if (currentStep > 1) setStep(currentStep - 1); }
+  </script>
+
+
+</body></html>

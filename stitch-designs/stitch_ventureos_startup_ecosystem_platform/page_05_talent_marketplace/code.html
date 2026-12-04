@@ -1,0 +1,403 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Talent Marketplace — VentureOS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-green': '#0B1210',
+        'deep-forest': '#12372A',
+        'emerald': '#1D7554',
+        'champagne-gold': '#C9A96E',
+        'warm-ivory': '#EDE9DF',
+        'muted-sage': '#A8B9AD',
+        'card-surface': '#14231C',
+        'primary': '#1D7554',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#248B65',
+        'primary-container': '#12372A',
+        'on-primary-container': '#A0F4CA',
+        'secondary': '#12372A',
+        'on-secondary': '#EDE9DF',
+        'accent': '#C9A96E',
+        'on-accent': '#0B1210',
+        'accent-container': '#2A2418',
+        'on-accent-container': '#E4C285',
+        'surface': '#0B1210',
+        'on-surface': '#EDE9DF',
+        'on-surface-variant': '#A8B9AD',
+        'surface-container-low': '#0F1A16',
+        'surface-container': '#14231C',
+        'surface-container-high': '#12372A',
+        'surface-container-highest': '#1A3026',
+        'outline': '#2A3A32',
+        'outline-variant': '#1D2C25',
+        'success': '#328563',
+        'on-success': '#060606',
+        'warning': '#C9A96E',
+        'on-warning': '#0B1210',
+        'error': '#FF897D',
+        'on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['60px', { lineHeight: '66px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Shared Public Navigation -->
+    <header class="sticky top-0 z-40 border-b border-outline bg-surface/85 backdrop-blur-md">
+      <div class="max-w-[1440px] mx-auto px-4 md:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-6">
+        <a href="../landing-page/VentureOSLanding.html" class="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded">
+          <div class="w-9 h-9 rounded-md bg-primary-container border border-primary/50 flex items-center justify-center">
+            <span class="material-symbols-outlined text-accent text-[20px]" aria-hidden="true">change_history</span>
+          </div>
+          <span class="font-display text-headline-sm text-on-surface tracking-tight" data-design-text-token="headline-sm">VentureOS</span>
+        </a>
+
+        <nav aria-label="Primary" class="hidden lg:flex items-center gap-7">
+          <a href="../explore-startups/ExploreStartups.html" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Explore Startups</a>
+          <a href="../investor-discovery/InvestorDiscovery.html" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Investors</a>
+          <a href="#" class="font-label text-label-lg text-on-surface border-b-2 border-primary pb-0.5" data-design-text-token="label-lg">Talent</a>
+          <a href="../mentorship-directory/MentorshipDirectory.html" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Mentorship</a>
+          <a href="../funding-opportunities/FundingOpportunities.html" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Funding</a>
+        </nav>
+
+        <div class="flex items-center gap-3">
+          <a href="#signin" class="hidden sm:inline-flex items-center justify-center px-4 py-2 rounded font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Sign In</a>
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">Get Started</span>
+          </button>
+          <button type="button" aria-label="Open menu" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container border border-outline text-on-surface">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 md:px-6 lg:px-8 py-10 lg:py-14 flex flex-col gap-10">
+
+      <!-- Header + Search & Filters -->
+      <section class="flex flex-col gap-6">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div>
+            <h1 class="font-display text-display-lg-mobile lg:text-display-lg text-on-surface mb-2" data-design-text-token="display-lg">Build something meaningful.</h1>
+            <p class="font-body text-body-lg text-on-surface-variant" data-design-text-token="body-lg">Explore 640+ engineering, product, internship, and co-founder roles at verified startups.</p>
+          </div>
+          <span class="font-mono text-mono-sm text-on-primary-container tabular-nums" data-design-text-token="mono-sm">642 Open Roles</span>
+        </div>
+
+        <div class="bg-surface-container border border-outline rounded-xl p-4 lg:p-5 flex flex-col gap-4">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+            <div class="md:col-span-4 relative flex items-center">
+              <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3.5 pointer-events-none">search</span>
+              <input type="search" placeholder="Search role, skill (Rust, PyTorch, Figma), or startup..." class="w-full pl-10 pr-3.5 py-2.5 rounded bg-surface-container-low border border-outline text-on-surface placeholder-on-surface-variant/60 font-body text-body-md focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+            </div>
+            <div class="md:col-span-2">
+              <select aria-label="Filter by work mode" class="w-full px-3.5 py-2.5 rounded bg-surface-container-low border border-outline text-on-surface font-body text-body-md focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+                <option>Any Work Mode</option>
+                <option>Remote</option>
+                <option>Hybrid</option>
+                <option>On-site</option>
+              </select>
+            </div>
+            <div class="md:col-span-2">
+              <select aria-label="Filter by employment type" class="w-full px-3.5 py-2.5 rounded bg-surface-container-low border border-outline text-on-surface font-body text-body-md focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+                <option>All Types</option>
+                <option>Full-time</option>
+                <option>Internship</option>
+                <option>Co-Founder</option>
+              </select>
+            </div>
+            <div class="md:col-span-2">
+              <select aria-label="Filter by salary range" class="w-full px-3.5 py-2.5 rounded bg-surface-container-low border border-outline text-on-surface font-body text-body-md focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+                <option>Any Salary</option>
+                <option>$80K – $120K</option>
+                <option>$120K – $180K</option>
+                <option>$180K+</option>
+              </select>
+            </div>
+            <div class="md:col-span-2">
+              <select aria-label="Filter by skills" class="w-full px-3.5 py-2.5 rounded bg-surface-container-low border border-outline text-on-surface font-body text-body-md focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+                <option>All Skills</option>
+                <option>TypeScript / Next.js</option>
+                <option>Python / PyTorch</option>
+                <option>Rust / Systems</option>
+                <option>Product Design</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button data-component-id="chip-filter-selected" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary-container border border-primary text-on-primary-container font-label text-label-md">
+              <span data-design-text-token="label-md">Full-time</span>
+            </button>
+            <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-container-low border border-outline text-on-surface-variant font-label text-label-md hover:border-primary hover:text-on-surface">
+              <span data-design-text-token="label-md">Co-Founder Roles</span>
+            </button>
+            <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-container-low border border-outline text-on-surface-variant font-label text-label-md hover:border-primary hover:text-on-surface">
+              <span data-design-text-token="label-md">Internships</span>
+            </button>
+            <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-accent-container border border-accent/40 text-on-accent-container font-label text-label-md">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">star</span>
+              <span data-design-text-token="label-md">Equity Included</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Job Listings Grid -->
+      <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+
+        <!-- Job 1 -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container border border-outline rounded-lg p-6 flex flex-col justify-between gap-5 hover:border-primary/60 transition-colors duration-state-change">
+          <header class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-md bg-primary-container border border-primary/40 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-on-primary-container text-[22px]" aria-hidden="true">bolt</span>
+              </div>
+              <div>
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Staff Systems Engineer</h2>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">AetherGrid Energy · Bengaluru</p>
+              </div>
+            </div>
+            <button type="button" aria-label="Save job" class="text-on-surface-variant hover:text-accent">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bookmark</span>
+            </button>
+          </header>
+          <div class="flex flex-col gap-3">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="px-2.5 py-0.5 rounded-full bg-surface-container-low border border-outline font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Rust</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-surface-container-low border border-outline font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Kafka</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-surface-container-low border border-outline font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Kubernetes</span>
+            </div>
+            <div class="flex items-center justify-between text-on-surface-variant">
+              <span class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">$160K–$210K + 0.4%</span>
+              <span class="font-label text-label-sm text-on-primary-container" data-design-text-token="label-sm">Hybrid · Full-time</span>
+            </div>
+          </div>
+          <footer class="flex items-center justify-between pt-4 border-t border-outline-variant gap-3">
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Posted 2d ago</span>
+            <a href="../job-details/JobDetails.html" class="px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover">
+              <span data-design-text-token="label-md">Apply</span>
+            </a>
+          </footer>
+        </article>
+
+        <!-- Job 2 -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container border border-outline rounded-lg p-6 flex flex-col justify-between gap-5 hover:border-primary/60 transition-colors duration-state-change">
+          <header class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-md bg-accent-container border border-accent/40 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-accent text-[22px]" aria-hidden="true">biotech</span>
+              </div>
+              <div>
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Founding ML Research Scientist</h2>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Kinetix BioLabs · San Francisco</p>
+              </div>
+            </div>
+            <button type="button" aria-label="Save job" class="text-accent">
+              <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">bookmark</span>
+            </button>
+          </header>
+          <div class="flex flex-col gap-3">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="px-2.5 py-0.5 rounded-full bg-surface-container-low border border-outline font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">PyTorch</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-surface-container-low border border-outline font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Protein Folding</span>
+            </div>
+            <div class="flex items-center justify-between text-on-surface-variant">
+              <span class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">$185K–$230K + 0.8%</span>
+              <span class="font-label text-label-sm text-on-primary-container" data-design-text-token="label-sm">On-site · Full-time</span>
+            </div>
+          </div>
+          <footer class="flex items-center justify-between pt-4 border-t border-outline-variant gap-3">
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Posted 4d ago</span>
+            <a href="../job-details/JobDetails.html" class="px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover">
+              <span data-design-text-token="label-md">Apply</span>
+            </a>
+          </footer>
+        </article>
+
+        <!-- Job 3 (Co-founder Opportunity) -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container border border-outline rounded-lg p-6 flex flex-col justify-between gap-5 hover:border-primary/60 transition-colors duration-state-change">
+          <header class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-md bg-accent-container border border-accent/40 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-accent text-[22px]" aria-hidden="true">shield</span>
+              </div>
+              <div>
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Technical Co-Founder (CTO)</h2>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Bastion Zero · New York</p>
+              </div>
+            </div>
+            <button type="button" aria-label="Save job" class="text-on-surface-variant hover:text-accent">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bookmark</span>
+            </button>
+          </header>
+          <div class="flex flex-col gap-3">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="px-2.5 py-0.5 rounded-full bg-accent-container text-on-accent-container font-label text-label-sm" data-design-text-token="label-sm">Co-Founder</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-surface-container-low border border-outline font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">AppSec</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-surface-container-low border border-outline font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Go</span>
+            </div>
+            <div class="flex items-center justify-between text-on-surface-variant">
+              <span class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">$120K + 15–25% Equity</span>
+              <span class="font-label text-label-sm text-on-primary-container" data-design-text-token="label-sm">Hybrid · Co-Founder</span>
+            </div>
+          </div>
+          <footer class="flex items-center justify-between pt-4 border-t border-outline-variant gap-3">
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Posted 1d ago</span>
+            <a href="../job-details/JobDetails.html" class="px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover">
+              <span data-design-text-token="label-md">Apply</span>
+            </a>
+          </footer>
+        </article>
+
+        <!-- Job 4 (Internship) -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container border border-outline rounded-lg p-6 flex flex-col justify-between gap-5 hover:border-primary/60 transition-colors duration-state-change">
+          <header class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-md bg-primary-container border border-primary/40 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-on-primary-container text-[22px]" aria-hidden="true">payments</span>
+              </div>
+              <div>
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Product Engineering Intern</h2>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Veloce Treasury · Remote</p>
+              </div>
+            </div>
+            <button type="button" aria-label="Save job" class="text-on-surface-variant hover:text-accent">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bookmark</span>
+            </button>
+          </header>
+          <div class="flex flex-col gap-3">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Internship</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-surface-container-low border border-outline font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">TypeScript</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-surface-container-low border border-outline font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Next.js</span>
+            </div>
+            <div class="flex items-center justify-between text-on-surface-variant">
+              <span class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">$3,500 / month</span>
+              <span class="font-label text-label-sm text-on-primary-container" data-design-text-token="label-sm">Remote · 12 Weeks</span>
+            </div>
+          </div>
+          <footer class="flex items-center justify-between pt-4 border-t border-outline-variant gap-3">
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Posted 3d ago</span>
+            <a href="../job-details/JobDetails.html" class="px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover">
+              <span data-design-text-token="label-md">Apply</span>
+            </a>
+          </footer>
+        </article>
+
+      </section>
+
+    </main>
+
+    <!-- SHARED PUBLIC FOOTER -->
+    <footer class="border-t border-outline bg-surface-container-low py-14">
+      <div class="max-w-[1440px] mx-auto px-4 md:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8">
+        <div class="col-span-2 lg:col-span-2 flex flex-col gap-3">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-accent text-[22px]" aria-hidden="true">change_history</span>
+            <span class="font-display text-headline-sm text-on-surface" data-design-text-token="headline-sm">VentureOS</span>
+          </div>
+          <p class="font-body text-body-sm text-on-surface-variant max-w-xs" data-design-text-token="body-sm">
+            Where ambition meets opportunity. The unified platform for startup discovery, capital, mentorship, and talent.
+          </p>
+        </div>
+        <div class="flex flex-col gap-2.5">
+          <h4 class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Ecosystem</h4>
+          <a href="../explore-startups/ExploreStartups.html" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface" data-design-text-token="body-sm">Explore Startups</a>
+          <a href="../investor-discovery/InvestorDiscovery.html" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface" data-design-text-token="body-sm">Investors</a>
+          <a href="#" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface" data-design-text-token="body-sm">Talent Marketplace</a>
+          <a href="../mentorship-directory/MentorshipDirectory.html" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface" data-design-text-token="body-sm">Mentorship</a>
+        </div>
+        <div class="flex flex-col gap-2.5">
+          <h4 class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Workspace</h4>
+          <a href="../founder-dashboard/FounderDashboard.html" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface" data-design-text-token="body-sm">Founder Dashboard</a>
+          <a href="#copilot" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface" data-design-text-token="body-sm">Venture Copilot</a>
+          <a href="../funding-opportunities/FundingOpportunities.html" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface" data-design-text-token="body-sm">Funding &amp; Grants</a>
+        </div>
+        <div class="flex flex-col gap-2.5">
+          <h4 class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Company</h4>
+          <a href="#about" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface" data-design-text-token="body-sm">About</a>
+          <a href="#privacy" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface" data-design-text-token="body-sm">Privacy &amp; Security</a>
+          <a href="#terms" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface" data-design-text-token="body-sm">Terms</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+
+</body></html>

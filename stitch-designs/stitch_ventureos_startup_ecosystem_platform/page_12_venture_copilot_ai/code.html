@@ -1,0 +1,290 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Venture Copilot — VentureOS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-green': '#0B1210',
+        'deep-forest': '#12372A',
+        'emerald': '#1D7554',
+        'champagne-gold': '#C9A96E',
+        'warm-ivory': '#EDE9DF',
+        'muted-sage': '#A8B9AD',
+        'card-surface': '#14231C',
+        'primary': '#1D7554',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#248B65',
+        'primary-container': '#12372A',
+        'on-primary-container': '#A0F4CA',
+        'secondary': '#12372A',
+        'on-secondary': '#EDE9DF',
+        'accent': '#C9A96E',
+        'on-accent': '#0B1210',
+        'accent-container': '#2A2418',
+        'on-accent-container': '#E4C285',
+        'surface': '#0B1210',
+        'on-surface': '#EDE9DF',
+        'on-surface-variant': '#A8B9AD',
+        'surface-container-low': '#0F1A16',
+        'surface-container': '#14231C',
+        'surface-container-high': '#12372A',
+        'surface-container-highest': '#1A3026',
+        'outline': '#2A3A32',
+        'outline-variant': '#1D2C25',
+        'success': '#328563',
+        'on-success': '#060606',
+        'warning': '#C9A96E',
+        'on-warning': '#0B1210',
+        'error': '#FF897D',
+        'on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['60px', { lineHeight: '66px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Chat History Sidebar -->
+    <aside class="hidden lg:flex flex-col w-64 shrink-0 border-r border-outline bg-surface-container-low min-h-[1024px] justify-between p-4" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-5">
+        <div class="flex items-center justify-between px-1">
+          <a href="../founder-dashboard/FounderDashboard.html" class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-accent text-[20px]" aria-hidden="true">auto_awesome</span>
+            <span class="font-display text-title-lg text-on-surface" data-design-text-token="title-lg">Venture Copilot</span>
+          </a>
+        </div>
+
+        <button type="button" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+          <span data-design-text-token="label-md">New conversation</span>
+        </button>
+
+        <div class="flex flex-col gap-1">
+          <span class="px-2 py-1 font-label text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Recent Chats</span>
+          <a href="#" class="px-3 py-2 rounded bg-primary-container text-on-primary-container font-body text-body-sm truncate" data-design-text-token="body-sm">DPIIT &amp; SISFS Grant Eligibility</a>
+          <a href="#" class="px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm truncate" data-design-text-token="body-sm">Series A Pitch Deck Structure</a>
+          <a href="#" class="px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm truncate" data-design-text-token="body-sm">Summarize Q4 Business Plan</a>
+          <a href="#" class="px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body text-body-sm truncate" data-design-text-token="body-sm">YC W27 Accelerator Criteria</a>
+        </div>
+      </div>
+
+      <a href="../founder-dashboard/FounderDashboard.html" class="flex items-center gap-2 px-3 py-2 rounded bg-surface-container border border-outline text-on-surface-variant hover:text-on-surface font-label text-label-md">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+        <span data-design-text-token="label-md">Back to Dashboard</span>
+      </a>
+    </aside>
+
+    <!-- Center Chat + Right Knowledge Source Panel -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-30 border-b border-outline bg-surface/85 backdrop-blur-md px-4 md:px-6 py-3 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button type="button" aria-label="Toggle history" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container border border-outline text-on-surface">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+          <div>
+            <h1 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Your startup knowledge partner.</h1>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <select aria-label="Knowledge source" class="px-3 py-1.5 rounded bg-surface-container border border-outline text-on-surface font-label text-label-md focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+            <option>All Knowledge + Private Docs</option>
+            <option>Public Grants &amp; Legal Only</option>
+            <option>Private Pitch Docs Only</option>
+          </select>
+        </div>
+      </header>
+
+      <div class="flex-1 grid grid-cols-1 xl:grid-cols-12 min-h-[760px]">
+
+        <!-- Main AI Conversation Area -->
+        <section class="xl:col-span-8 flex flex-col justify-between p-4 md:p-6 lg:p-8 gap-6">
+
+          <!-- Suggested Questions Row -->
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="px-3 py-1.5 rounded-full bg-surface-container border border-outline text-on-surface-variant hover:border-primary hover:text-on-surface font-label text-label-sm" data-design-text-token="label-sm">How can I register my startup in India?</button>
+            <button type="button" class="px-3 py-1.5 rounded-full bg-surface-container border border-outline text-on-surface-variant hover:border-primary hover:text-on-surface font-label text-label-sm" data-design-text-token="label-sm">What should I include in my pitch deck?</button>
+            <button type="button" class="px-3 py-1.5 rounded-full bg-surface-container border border-outline text-on-surface-variant hover:border-primary hover:text-on-surface font-label text-label-sm" data-design-text-token="label-sm">Summarize this business plan</button>
+          </div>
+
+          <!-- Chat Messages -->
+          <div class="flex-1 flex flex-col gap-6">
+            <!-- User Prompt -->
+            <div class="flex items-start gap-3 justify-end">
+              <div class="bg-surface-container border border-outline rounded-xl px-5 py-3.5 max-w-xl">
+                <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+                  Which funding schemes am I eligible for based on our Kinetix BioLabs Seed profile and DPIIT status?
+                </p>
+              </div>
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAECKx9Aobsp7gUOJhrrAX_lzU7OUsVcWnxh58PtO-hmWD0Q6W5Dn0wtZ194tmBNAUsAEQj7Kj1bdBO3PmecDQiI4w1LjIBawv2jgTtIXY3J-D-tJxG1KIW0h1S79iOknVw8mm8AboKohfKByhj3oGMz3dBG3Dg7o7iwWQsDYN3mz9X6N19zKtnc5jMnLk8A7cFT1ScdGKw9aZPZgBwUSAMH_AH8mY0iRMUBT_mklk8qED29W2mt7xu2vG_" alt="Ananya Rao" class="w-9 h-9 rounded-full object-cover shrink-0">
+            </div>
+
+            <!-- AI Grounded Response -->
+            <div class="flex items-start gap-3.5">
+              <div class="w-9 h-9 rounded-full bg-primary-container border border-primary/50 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-on-primary-container text-[18px]" aria-hidden="true">auto_awesome</span>
+              </div>
+              <div class="flex-1 bg-surface-container-low border border-outline rounded-xl p-5 flex flex-col gap-4">
+                <div class="flex flex-col gap-2.5">
+                  <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+                    Based on your private incorporation profile and DPIIT recognition, Kinetix BioLabs qualifies for three active non-dilutive &amp; seed programs:
+                  </p>
+                  <ul class="flex flex-col gap-2 font-body text-body-md text-on-surface-variant list-disc pl-5">
+                    <li><strong class="text-on-surface">Startup India Seed Fund Scheme (SISFS):</strong> Up to ₹50L via approved incubators for proof-of-concept and clinical validation <span class="font-mono text-mono-sm text-accent">[1]</span>.</li>
+                    <li><strong class="text-on-surface">BIRAC Biotechnology Ignition Grant (BIG):</strong> Up to ₹50L non-dilutive grant for early-stage biotech assay prototyping <span class="font-mono text-mono-sm text-accent">[2]</span>.</li>
+                    <li><strong class="text-on-surface">Private Profile Match:</strong> Your Q4 runway &amp; TRL-4 lab milestone in <span class="font-mono text-mono-sm text-on-primary-container">[3]</span> meets the 24-month commercialization window.</li>
+                  </ul>
+                </div>
+
+                <!-- Citations Pills -->
+                <div class="flex flex-wrap gap-2 pt-2 border-t border-outline-variant">
+                  <span class="px-2.5 py-1 rounded bg-surface-container border border-outline font-mono text-mono-sm text-accent" data-design-text-token="mono-sm">[1] DPIIT_SISFS_Guidelines_2026.pdf</span>
+                  <span class="px-2.5 py-1 rounded bg-surface-container border border-outline font-mono text-mono-sm text-accent" data-design-text-token="mono-sm">[2] BIRAC_BIG_Eligibility.pdf</span>
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-primary-container/60 border border-primary/40 font-mono text-mono-sm text-on-primary-container" data-design-text-token="mono-sm">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">lock</span>
+                    [3] Private: Kinetix_Business_Plan.pdf
+                  </span>
+                </div>
+
+                <!-- Response Controls -->
+                <div class="flex items-center justify-between pt-2 text-on-surface-variant">
+                  <div class="flex items-center gap-3">
+                    <button type="button" class="inline-flex items-center gap-1 font-label text-label-sm hover:text-on-surface" data-design-text-token="label-sm">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span>
+                      <span>Copy</span>
+                    </button>
+                    <button type="button" class="inline-flex items-center gap-1 font-label text-label-sm hover:text-on-surface" data-design-text-token="label-sm">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">refresh</span>
+                      <span>Regenerate</span>
+                    </button>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button type="button" aria-label="Helpful" class="hover:text-on-primary-container"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">thumb_up</span></button>
+                    <button type="button" aria-label="Not helpful" class="hover:text-error"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">thumb_down</span></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Prompt Input Composer -->
+          <div class="bg-surface-container border border-outline rounded-xl p-3 flex items-center gap-3">
+            <button type="button" aria-label="Upload PDF document" class="inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container-low border border-outline text-on-surface-variant hover:text-on-surface shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">upload_file</span>
+            </button>
+            <input type="text" placeholder="Ask Venture Copilot about grants, pitch decks, or legal setup..." class="flex-1 bg-transparent border-0 text-on-surface placeholder-on-surface-variant/60 font-body text-body-md focus:outline-none focus:ring-0 focus-visible:ring-2 focus-visible:ring-primary rounded px-2">
+            <button type="button" class="px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover shrink-0">
+              <span data-design-text-token="label-md">Ask</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Right Knowledge Source Panel -->
+        <aside class="hidden xl:flex xl:col-span-4 border-l border-outline bg-surface-container-low p-6 flex-col gap-5">
+          <div class="flex items-center justify-between">
+            <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Retrieved Sources (3)</h2>
+            <span class="font-mono text-mono-sm text-on-primary-container" data-design-text-token="mono-sm">RAG Active</span>
+          </div>
+
+          <div class="flex flex-col gap-3">
+            <div class="p-4 rounded-lg bg-surface-container border border-outline flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-mono-sm text-accent" data-design-text-token="mono-sm">Public · p.14</span>
+                <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">94% match</span>
+              </div>
+              <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">DPIIT_SISFS_Guidelines_2026.pdf</p>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">&#34;Eligible startups must be incorporated not more than 2 years ago at the time of application...&#34;</p>
+            </div>
+
+            <div class="p-4 rounded-lg bg-surface-container border border-primary/50 flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-1 font-mono text-mono-sm text-on-primary-container" data-design-text-token="mono-sm">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">lock</span>
+                  Private Vault
+                </span>
+                <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">91% match</span>
+              </div>
+              <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Kinetix_Business_Plan.pdf</p>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">&#34;TRL-4 metabolic assay validation scheduled for Q1 2027 with 24-month commercialization runway.&#34;</p>
+            </div>
+          </div>
+        </aside>
+
+      </div>
+    </div>
+
+  </div>
+
+
+</body></html>

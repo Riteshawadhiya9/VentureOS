@@ -1,0 +1,263 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Error &amp; Empty States — VentureOS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-green': '#0B1210',
+        'deep-forest': '#12372A',
+        'emerald': '#1D7554',
+        'champagne-gold': '#C9A96E',
+        'warm-ivory': '#EDE9DF',
+        'muted-sage': '#A8B9AD',
+        'card-surface': '#14231C',
+        'primary': '#1D7554',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#248B65',
+        'primary-container': '#12372A',
+        'on-primary-container': '#A0F4CA',
+        'secondary': '#12372A',
+        'on-secondary': '#EDE9DF',
+        'accent': '#C9A96E',
+        'on-accent': '#0B1210',
+        'accent-container': '#2A2418',
+        'on-accent-container': '#E4C285',
+        'surface': '#0B1210',
+        'on-surface': '#EDE9DF',
+        'on-surface-variant': '#A8B9AD',
+        'surface-container-low': '#0F1A16',
+        'surface-container': '#14231C',
+        'surface-container-high': '#12372A',
+        'surface-container-highest': '#1A3026',
+        'outline': '#2A3A32',
+        'outline-variant': '#1D2C25',
+        'success': '#328563',
+        'on-success': '#060606',
+        'warning': '#C9A96E',
+        'on-warning': '#0B1210',
+        'error': '#FF897D',
+        'on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['60px', { lineHeight: '66px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Shared Public Navigation -->
+    <header class="sticky top-0 z-40 border-b border-outline bg-surface/85 backdrop-blur-md">
+      <div class="max-w-[1440px] mx-auto px-4 md:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-6">
+        <a href="../landing-page/VentureOSLanding.html" class="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded">
+          <div class="w-9 h-9 rounded-md bg-primary-container border border-primary/50 flex items-center justify-center">
+            <span class="material-symbols-outlined text-accent text-[20px]" aria-hidden="true">change_history</span>
+          </div>
+          <span class="font-display text-headline-sm text-on-surface tracking-tight" data-design-text-token="headline-sm">VentureOS</span>
+        </a>
+
+        <nav aria-label="Primary" class="hidden lg:flex items-center gap-7">
+          <a href="../explore-startups/ExploreStartups.html" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Explore Startups</a>
+          <a href="../investor-discovery/InvestorDiscovery.html" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Investors</a>
+          <a href="../talent-marketplace/TalentMarketplace.html" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Talent</a>
+          <a href="../mentorship-directory/MentorshipDirectory.html" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Mentorship</a>
+          <a href="../funding-opportunities/FundingOpportunities.html" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Funding</a>
+        </nav>
+
+        <div class="flex items-center gap-3">
+          <a href="../auth/SignIn.html" class="hidden sm:inline-flex items-center justify-center px-4 py-2 rounded font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Sign In</a>
+          <a href="../auth/CreateAccount.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">Get Started</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-[1280px] w-full mx-auto px-4 md:px-6 lg:px-8 py-10 flex flex-col gap-8">
+      <!-- State Switcher -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-outline pb-4">
+        <div>
+          <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">System &amp; Empty States</h1>
+          <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Preview recovery, permission, loading, and zero-result states.</p>
+        </div>
+        <div class="flex flex-wrap gap-2" role="tablist" aria-label="State selector">
+          <button type="button" data-state="404" class="state-tab px-3.5 py-1.5 rounded-full bg-primary-container border border-primary text-on-primary-container font-label text-label-md">404 Page</button>
+          <button type="button" data-state="403" class="state-tab px-3.5 py-1.5 rounded-full bg-surface-container border border-outline text-on-surface-variant font-label text-label-md">Access Denied</button>
+          <button type="button" data-state="500" class="state-tab px-3.5 py-1.5 rounded-full bg-surface-container border border-outline text-on-surface-variant font-label text-label-md">Server Error</button>
+          <button type="button" data-state="loading" class="state-tab px-3.5 py-1.5 rounded-full bg-surface-container border border-outline text-on-surface-variant font-label text-label-md">Loading Skeletons</button>
+          <button type="button" data-state="empty" class="state-tab px-3.5 py-1.5 rounded-full bg-surface-container border border-outline text-on-surface-variant font-label text-label-md">Empty Search</button>
+        </div>
+      </div>
+
+      <!-- State 1: 404 Not Found (Visible by default) -->
+      <section id="panel-404" class="state-panel bg-surface-container border border-outline rounded-xl p-10 lg:p-16 flex flex-col items-center text-center gap-5">
+        <span class="px-3 py-1 rounded-full bg-accent-container text-on-accent-container font-mono text-mono-sm tabular-nums">ERROR 404</span>
+        <h2 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">This venture page could not be found</h2>
+        <p class="font-body text-body-md text-on-surface-variant max-w-md text-pretty" data-design-text-token="body-md">
+          The startup profile or data room link may have been archived or moved to a private vault.
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <a href="../explore-startups/ExploreStartups.html" class="px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover">Explore Startups</a>
+          <a href="../landing-page/VentureOSLanding.html" class="px-5 py-2.5 rounded bg-surface-container-low border border-outline text-on-surface font-label text-label-lg">Return Home</a>
+        </div>
+      </section>
+
+      <!-- State 2: 403 Access Denied -->
+      <section id="panel-403" class="state-panel hidden bg-surface-container border border-outline rounded-xl p-10 lg:p-16 flex-col items-center text-center gap-5">
+        <div class="w-12 h-12 rounded-lg bg-accent-container border border-accent/30 flex items-center justify-center">
+          <span class="material-symbols-outlined text-[24px] text-accent" aria-hidden="true">lock</span>
+        </div>
+        <h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Investor Data Room Restricted</h2>
+        <p class="font-body text-body-md text-on-surface-variant max-w-md text-pretty" data-design-text-token="body-md">
+          You need founder approval or an active NDA signature to view Kinetix BioLabs&#39; financial model.
+        </p>
+        <a href="../pitch-deck-manager/PitchDeckManager.html" class="px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover">Request Deck Access</a>
+      </section>
+
+      <!-- State 3: 500 Server Error -->
+      <section id="panel-500" class="state-panel hidden bg-surface-container border border-outline rounded-xl p-10 lg:p-16 flex-col items-center text-center gap-5">
+        <div class="w-12 h-12 rounded-lg bg-surface-container-highest border border-error/40 flex items-center justify-center">
+          <span class="material-symbols-outlined text-[24px] text-error" aria-hidden="true">cloud_off</span>
+        </div>
+        <h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Temporary Connection Issue</h2>
+        <p class="font-body text-body-md text-on-surface-variant max-w-md text-pretty" data-design-text-token="body-md">
+          Our vector search cluster is momentarily unavailable. Your workspace data is safe.
+        </p>
+        <button type="button" class="px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover">Retry Request</button>
+      </section>
+
+      <!-- State 4: Loading Skeletons -->
+      <section id="panel-loading" class="state-panel hidden grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="p-5 rounded-lg bg-surface-container border border-outline flex flex-col gap-4">
+          <div class="h-4 w-24 rounded bg-surface-container-highest"></div>
+          <div class="h-6 w-3/4 rounded bg-surface-container-highest"></div>
+          <div class="h-16 w-full rounded bg-surface-container-low"></div>
+        </div>
+        <div class="p-5 rounded-lg bg-surface-container border border-outline flex flex-col gap-4">
+          <div class="h-4 w-24 rounded bg-surface-container-highest"></div>
+          <div class="h-6 w-3/4 rounded bg-surface-container-highest"></div>
+          <div class="h-16 w-full rounded bg-surface-container-low"></div>
+        </div>
+        <div class="p-5 rounded-lg bg-surface-container border border-outline flex flex-col gap-4">
+          <div class="h-4 w-24 rounded bg-surface-container-highest"></div>
+          <div class="h-6 w-3/4 rounded bg-surface-container-highest"></div>
+          <div class="h-16 w-full rounded bg-surface-container-low"></div>
+        </div>
+      </section>
+
+      <!-- State 5: Empty Search Results -->
+      <section id="panel-empty" class="state-panel hidden bg-surface-container border border-outline rounded-xl p-10 lg:p-16 flex-col items-center text-center gap-5">
+        <div class="w-12 h-12 rounded-lg bg-surface-container-highest border border-outline flex items-center justify-center">
+          <span class="material-symbols-outlined text-[24px] text-on-surface-variant" aria-hidden="true">search_off</span>
+        </div>
+        <h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">No matching ventures found</h2>
+        <p class="font-body text-body-md text-on-surface-variant max-w-md text-pretty" data-design-text-token="body-md">
+          No startups matched &#34;Quantum Robotics · Series C&#34;. Clear one or more filters to broaden your search.
+        </p>
+        <button type="button" class="px-5 py-2.5 rounded bg-surface-container-highest border border-outline text-on-surface font-label text-label-lg">Reset All Filters</button>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const tabs = document.querySelectorAll('.state-tab');
+    const panels = {
+      '404': document.getElementById('panel-404'),
+      '403': document.getElementById('panel-403'),
+      '500': document.getElementById('panel-500'),
+      'loading': document.getElementById('panel-loading'),
+      'empty': document.getElementById('panel-empty'),
+    };
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const key = tab.dataset.state;
+        tabs.forEach(t => {
+          const active = t.dataset.state === key;
+          t.classList.toggle('bg-primary-container', active);
+          t.classList.toggle('border-primary', active);
+          t.classList.toggle('text-on-primary-container', active);
+          t.classList.toggle('bg-surface-container', !active);
+          t.classList.toggle('border-outline', !active);
+          t.classList.toggle('text-on-surface-variant', !active);
+        });
+        Object.entries(panels).forEach(([k, p]) => {
+          const show = k === key;
+          p.classList.toggle('hidden', !show);
+          if (k === 'loading') p.classList.toggle('grid', show);
+          else p.classList.toggle('flex', show);
+        });
+      });
+    });
+  </script>
+
+
+</body></html>

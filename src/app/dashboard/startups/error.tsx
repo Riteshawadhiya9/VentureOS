@@ -1,0 +1,3 @@
+"use client";
+import Link from "next/link";
+export default function ManagedStartupError({reset}:{reset:()=>void}) { return <main className="min-h-screen bg-surface px-4 py-20 text-on-surface"><div className="mx-auto max-w-lg rounded-xl border border-outline bg-surface-container p-8"><h1 className="font-headline text-2xl">Startup workspace unavailable</h1><p className="mt-3 text-sm text-on-surface-variant">Your changes were not affected. Retry loading this page.</p><div className="mt-6 flex gap-3"><button type="button" onClick={reset} className="rounded bg-primary px-5 py-2.5 text-sm text-on-primary">Retry</button><Link href="/dashboard/founder" className="rounded border border-outline px-5 py-2.5 text-sm">Dashboard</Link></div></div></main>; }

@@ -1,0 +1,38 @@
+# Dependencies and build output
+node_modules/
+.next/
+.next-build/
+out/
+dist/
+
+# Local environment files
+.env*
+!.env.example
+.npmrc
+*.pem
+*.p12
+*.pfx
+*.key
+
+# Test and tooling output
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+supabase/.temp/
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+*.swp
+
+# Local logs
+.runtime/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+.next-dev/
+.next-build-phase4c/

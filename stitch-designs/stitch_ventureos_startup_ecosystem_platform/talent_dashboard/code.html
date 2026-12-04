@@ -1,0 +1,330 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Talent Dashboard — VentureOS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-green': '#0B1210',
+        'deep-forest': '#12372A',
+        'emerald': '#1D7554',
+        'champagne-gold': '#C9A96E',
+        'warm-ivory': '#EDE9DF',
+        'muted-sage': '#A8B9AD',
+        'card-surface': '#14231C',
+        'primary': '#1D7554',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#248B65',
+        'primary-container': '#12372A',
+        'on-primary-container': '#A0F4CA',
+        'secondary': '#12372A',
+        'on-secondary': '#EDE9DF',
+        'accent': '#C9A96E',
+        'on-accent': '#0B1210',
+        'accent-container': '#2A2418',
+        'on-accent-container': '#E4C285',
+        'surface': '#0B1210',
+        'on-surface': '#EDE9DF',
+        'on-surface-variant': '#A8B9AD',
+        'surface-container-low': '#0F1A16',
+        'surface-container': '#14231C',
+        'surface-container-high': '#12372A',
+        'surface-container-highest': '#1A3026',
+        'outline': '#2A3A32',
+        'outline-variant': '#1D2C25',
+        'success': '#328563',
+        'on-success': '#060606',
+        'warning': '#C9A96E',
+        'on-warning': '#0B1210',
+        'error': '#FF897D',
+        'on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['60px', { lineHeight: '66px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Persistent Authenticated Sidebar -->
+    <aside class="hidden lg:flex flex-col w-64 shrink-0 border-r border-outline bg-surface-container-low min-h-[1024px] justify-between p-4" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6">
+        <a href="../landing-page/VentureOSLanding.html" class="flex items-center gap-2.5 px-2.5 py-1.5">
+          <div class="w-8 h-8 rounded-md bg-primary-container border border-primary/50 flex items-center justify-center">
+            <span class="material-symbols-outlined text-accent text-[18px]" aria-hidden="true">change_history</span>
+          </div>
+          <span class="font-display text-headline-sm text-on-surface" data-design-text-token="headline-sm">VentureOS</span>
+        </a>
+
+        <nav aria-label="Talent workspace" class="flex flex-col gap-1">
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded bg-primary-container text-on-primary-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Overview</span>
+          </a>
+          <a href="#" class="flex items-center justify-between px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-lg">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">work</span>
+              <span data-design-text-token="label-lg">Applications</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">5</span>
+          </a>
+          <a href="#" class="flex items-center justify-between px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-lg">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bookmark</span>
+              <span data-design-text-token="label-lg">Saved Jobs</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">9</span>
+          </a>
+          <a href="../explore-startups/ExploreStartups.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">rocket_launch</span>
+            <span data-design-text-token="label-lg">Recommended Startups</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">description</span>
+            <span data-design-text-token="label-lg">Resume &amp; Skills</span>
+          </a>
+          <a href="#" class="flex items-center justify-between px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-lg">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">group_add</span>
+              <span data-design-text-token="label-lg">Connections</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-accent-container text-on-accent-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">4</span>
+          </a>
+          <a href="#" class="flex items-center justify-between px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-lg">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat_bubble</span>
+              <span data-design-text-token="label-lg">Messages</span>
+            </span>
+            <span class="w-2 h-2 rounded-full bg-primary"></span>
+          </a>
+          <a href="../account-settings/AccountSettings.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-3 rounded-lg bg-surface-container border border-outline flex items-center gap-3">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrBS8sjUtu-BLKOR51-cbVwWHyMc-HF3J_bgti0uon3DkbiLtO9Jxdw5FHvX7s0vJRM4Xasyase4Etkk5Uj_fgmxRYbnKlPIHbRZ6qVfa9grg0yUb9akIugFbONf9kJGu3NZAV9PaxLTpsiixI1OM6YkaOR-Z6jefdSbh8H09smPd6_RUrdnFbrTATCn2HYkR1Vr7Mu9GKAOBCtuSuaPfAW1kxy4v0rKrS73vBKXK3996a8kz9v1PTXoacbP" alt="Siddharth Kulkarni" class="w-9 h-9 rounded-full object-cover shrink-0">
+        <div class="min-w-0">
+          <p class="font-label text-label-md text-on-surface truncate" data-design-text-token="label-md">Siddharth Kulkarni</p>
+          <p class="font-body text-body-sm text-on-surface-variant truncate" data-design-text-token="body-sm">Distributed Systems</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Dashboard Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-30 border-b border-outline bg-surface/85 backdrop-blur-md px-4 md:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button type="button" aria-label="Toggle sidebar" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container border border-outline text-on-surface">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+          <h1 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Talent Overview</h1>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <a href="../talent-marketplace/TalentMarketplace.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover">
+            <span data-design-text-token="label-md">Find Roles</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="flex-1 p-4 md:p-6 lg:p-8 flex flex-col gap-6 max-w-[1280px] w-full mx-auto">
+
+        <!-- Bento KPI Grid -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
+          <div class="bg-surface-container border border-outline rounded-lg p-5 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between text-on-surface-variant">
+              <span class="font-label text-label-md" data-design-text-token="label-md">Active Applications</span>
+              <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">work</span>
+            </div>
+            <div class="flex items-baseline justify-between">
+              <span class="font-display text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">5</span>
+              <span class="font-mono text-mono-sm text-on-primary-container tabular-nums" data-design-text-token="mono-sm">2 Interviews</span>
+            </div>
+          </div>
+
+          <div class="bg-surface-container border border-outline rounded-lg p-5 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between text-on-surface-variant">
+              <span class="font-label text-label-md" data-design-text-token="label-md">Saved Jobs</span>
+              <span class="material-symbols-outlined text-accent text-[18px]" aria-hidden="true">bookmark</span>
+            </div>
+            <div class="flex items-baseline justify-between">
+              <span class="font-display text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">9</span>
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">3 Closing Soon</span>
+            </div>
+          </div>
+
+          <div class="bg-surface-container border border-outline rounded-lg p-5 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between text-on-surface-variant">
+              <span class="font-label text-label-md" data-design-text-token="label-md">Founder Outreach</span>
+              <span class="material-symbols-outlined text-accent text-[18px]" aria-hidden="true">group_add</span>
+            </div>
+            <div class="flex items-baseline justify-between">
+              <span class="font-display text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">4</span>
+              <span class="font-mono text-mono-sm text-accent tabular-nums" data-design-text-token="mono-sm">2 Co-Founder</span>
+            </div>
+          </div>
+
+          <div class="bg-surface-container border border-outline rounded-lg p-5 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between text-on-surface-variant">
+              <span class="font-label text-label-md" data-design-text-token="label-md">Resume Status</span>
+              <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">check_circle</span>
+            </div>
+            <div class="flex items-baseline justify-between">
+              <span class="font-display text-headline-md text-on-primary-container" data-design-text-token="headline-md">Verified</span>
+              <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">v2.4 PDF</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Resume Management + Recommended Startups -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div class="lg:col-span-5 bg-surface-container border border-outline rounded-lg p-6 flex flex-col justify-between gap-4">
+            <div>
+              <h2 class="font-title text-title-lg text-on-surface mb-2" data-design-text-token="title-lg">Resume Management</h2>
+              <p class="font-body text-body-sm text-on-surface-variant mb-4" data-design-text-token="body-sm">Shared automatically when you apply to verified startups.</p>
+              <div class="p-4 rounded-lg bg-surface-container-low border border-outline-variant flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="material-symbols-outlined text-accent text-[22px]" aria-hidden="true">description</span>
+                  <div class="min-w-0">
+                    <p class="font-label text-label-md text-on-surface truncate" data-design-text-token="label-md">Siddharth_Kulkarni_CV.pdf</p>
+                    <p class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Updated Nov 28 · 420 KB</p>
+                  </div>
+                </div>
+                <span class="material-symbols-outlined text-on-primary-container text-[18px]" aria-hidden="true">check_circle</span>
+              </div>
+            </div>
+            <button type="button" class="w-full px-4 py-2 rounded bg-surface-container-low border border-outline text-on-surface font-label text-label-md hover:border-primary">
+              <span data-design-text-token="label-md">Upload new resume</span>
+            </button>
+          </div>
+
+          <div class="lg:col-span-7 bg-surface-container border border-outline rounded-lg p-6 flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Recommended Startups Hiring</h2>
+              <a href="../talent-marketplace/TalentMarketplace.html" class="font-label text-label-md text-accent hover:underline" data-design-text-token="label-md">View all</a>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <a href="../job-details/JobDetails.html" class="p-4 rounded-lg bg-surface-container-low border border-outline-variant hover:border-primary flex flex-col gap-1.5">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">AetherGrid Energy</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Staff Systems Engineer · Rust</span>
+                <span class="font-mono text-mono-sm text-on-primary-container tabular-nums mt-1" data-design-text-token="mono-sm">$160K–$210K + 0.4%</span>
+              </a>
+              <a href="../job-details/JobDetails.html" class="p-4 rounded-lg bg-surface-container-low border border-outline-variant hover:border-primary flex flex-col gap-1.5">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">SynthMesh AI</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Inference Kernel Lead · CUDA</span>
+                <span class="font-mono text-mono-sm text-on-primary-container tabular-nums mt-1" data-design-text-token="mono-sm">$190K–$240K + 0.6%</span>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- Job Applications Table -->
+        <section class="flex flex-col gap-3">
+          <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Recent Job Applications</h2>
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto bg-surface-container border border-outline rounded-lg">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-outline bg-surface-container-low">
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant"><span data-design-text-token="label-md">Role &amp; Startup</span></th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant"><span data-design-text-token="label-md">Work Mode</span></th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant"><span data-design-text-token="label-md">Applied</span></th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant"><span data-design-text-token="label-md">Status</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant">
+                <tr class="hover:bg-surface-container-highest/40">
+                  <td class="px-4 py-3.5 font-body text-body-md text-on-surface"><span data-design-text-token="body-md">Staff Systems Engineer · AetherGrid</span></td>
+                  <td class="px-4 py-3.5 font-body text-body-md text-on-surface-variant"><span data-design-text-token="body-md">Hybrid · Bengaluru</span></td>
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface-variant tabular-nums"><span data-design-text-token="mono-sm">Nov 29, 2026</span></td>
+                  <td class="px-4 py-3.5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Technical Interview</span></td>
+                </tr>
+                <tr class="hover:bg-surface-container-highest/40">
+                  <td class="px-4 py-3.5 font-body text-body-md text-on-surface"><span data-design-text-token="body-md">Technical Co-Founder · Bastion Zero</span></td>
+                  <td class="px-4 py-3.5 font-body text-body-md text-on-surface-variant"><span data-design-text-token="body-md">Hybrid · New York</span></td>
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface-variant tabular-nums"><span data-design-text-token="mono-sm">Nov 25, 2026</span></td>
+                  <td class="px-4 py-3.5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-accent-container text-on-accent-container font-label text-label-sm" data-design-text-token="label-sm">Founder Review</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+  </div>
+
+
+</body></html>
