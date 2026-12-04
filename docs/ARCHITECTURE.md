@@ -1,6 +1,6 @@
 # VentureOS Architecture
 
-Status: Approved baseline; Phase 6 investor discovery and networking in live verification.
+Status: Approved baseline through Phase 6; Phase 7 secure pitch decks in implementation.
 
 ## Goals and boundaries
 
@@ -31,6 +31,12 @@ The browser never receives provider secrets or an unrestricted service-role endp
 - Background work: asynchronous document extraction/embedding/indexing with visible status and retry behavior; no RAG dependency in P0.
 
 ## Authorization model
+
+### Phase 7 private pitch decks
+
+FR-06 and the `pitch_deck_manager` Stitch screen define this milestone. Founder-owned startups may hold private PDF decks in the existing `documents` table and `pitch-decks` bucket. Uploads use a path scoped to the authenticated founder and owned startup, validate PDF content and size, and create document metadata only after Storage accepts the object. Replacement creates a new document and revokes the old one; removal revokes the document and removes its object. Previous grants never transfer to a replacement. Do not render Stitch's sample view counts, slide analytics, auto-unlock modes, NDA claims, or non-PDF data-room files as live features.
+
+Investors may request the current active deck only for a published startup. A narrow authenticated database function exposes only requestable deck ID and request status; storage keys remain hidden until an approved grant permits the document row. Owner decisions and request transitions are constrained by RLS and a database guard. Unpublishing, revocation, expiry, and document replacement stop new viewer access. The signed-view route verifies the current user, role, startup publication, document state, grant and expiry, then asks private Storage for a 60-second URL. A URL already issued can work until its short TTL ends because signing checks permission at creation. No service-role client or unrestricted PDF endpoint is used.
 
 ### Phase 6 discovery and networking
 

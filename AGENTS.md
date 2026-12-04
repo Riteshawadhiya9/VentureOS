@@ -4,7 +4,7 @@
 
 VentureOS is a full-stack startup ecosystem for founders, investors, mentors, and talent. The canonical product requirements are in [`prd.md`](./prd.md). The approved visual baseline is the Stitch export under [`stitch-designs/`](./stitch-designs/), including `ventureos_design_system.md` and the 38 supplied HTML screen designs.
 
-The planning and architecture set was approved. Phases 2 through 6 have been authorized and implemented in this conversation. Consult `docs/PROGRESS.md` for implementation and verification status before changing code.
+The planning and architecture set was approved. Phases 2 through 7 are complete; Phase 7 remains on local branch `feature/phase-7-pitch-decks` pending human review. Consult `docs/PROGRESS.md` for verification details before changing code.
 
 When documents disagree, use this precedence:
 
@@ -15,7 +15,9 @@ When documents disagree, use this precedence:
 
 ## Current status
 
-Phase 4B, Phase 4C, Phase 5, and Phase 6 are complete. Migration 012 was applied remotely with explicit hosted-mutation consent; remote history matches. Investor discovery, watchlist, nonbinding interests, and connection lifecycle have live browser and JWT security evidence. Investor B's connection to Founder A is accepted; B removed the startup from its watchlist and withdrew interest. The synthetic Phase 5 startup `e4d12242-b34a-4319-8752-82f45badd09e` is again a private draft owned by A. The detail URL shows a 404 page with `noindex` and no private content, although Next.js streaming returns HTTP 200; this is a remaining status/SEO limitation. See the top of `docs/PROGRESS.md` for test evidence and other limits. Preserve all four test accounts, existing records, and Stitch references. Keep development and build outputs separate due to prior OneDrive `readlink` errors. Do not start Phase 7 without explicit approval.
+PR #1 pre-merge concurrency fix is verified on `feature/phase-7-pitch-decks`. Migration `20261204090000_phase7_atomic_deck_replacement.sql` is applied remotely. Live Founder concurrent upload test passed (one success, one denial, one active deck); sequential replacement and cleanup passed. Investor B's direct cross-account Storage upload and replacement RPC were denied. The temporary test route was deleted. Remote reads show zero active test decks, zero test Storage objects, and the startup still draft. Final lint, typecheck, and production build passed; the production route list excludes the test route. Do not merge or start Phase 8 without approval.
+
+Phase 7 live Founder/Investor verification passed: authorized private PDF viewing, 60-second signed URL expiry, rejection and post-revocation denial, replacement, removal, and persistence. Both synthetic deck records are revoked, their Storage objects are absent, and the controlled startup is a private draft. Migrations `20261204074020` and `20261204075910` are applied remotely. Preserve all four accounts, the startup, and Stitch references. Keep dev/build output directories separate due to OneDrive readlink errors. No merge or Phase 8 without approval. See `docs/PROGRESS.md` for test limits and the prior streamed 404/HTTP 200 limitation.
 
 ## Collaboration protocol
 

@@ -1196,7 +1196,27 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      replace_pitch_deck: {
+        Args: {
+          p_startup_id: string
+          p_expected_document_id: string | null
+          p_new_document_id: string
+          p_storage_key: string
+          p_size_bytes: number
+        }
+        Returns: string | null
+      }
+      get_requestable_pitch_deck: {
+        Args: { p_startup_id: string }
+        Returns: {
+          document_id: string
+          request_status: string
+        }[]
+      }
+      request_pitch_deck_access: {
+        Args: { p_startup_id: string }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never

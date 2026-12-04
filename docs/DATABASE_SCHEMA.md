@@ -1,6 +1,6 @@
 # VentureOS Database Schema
 
-Status: Logical reference for applied migrations 001–012; migration 012 was applied to the linked remote project with explicit hosted mutation consent.
+Status: Logical reference for applied migrations 001–012; Phase 7 migration 013 is in preparation and is not yet applied.
 
 ## Phase 4A implementation decisions
 
@@ -35,6 +35,8 @@ Phase 5 adds optional `tagline` (160 characters), `website` (HTTPS URL), and `te
 `documents`: `id`, `owner_id`, nullable `startup_id`, storage key, type, visibility, status, size/content metadata, timestamps.
 
 `document_access`: `document_id`, `requester_id`, status, decision actor, `expires_at`; unique document/requester pair. Signed URL issuance is a server-side action after policy evaluation.
+
+Phase 7 uses those existing tables and the private `pitch-decks` bucket. The additive migration tightens deck insertion to a completed Founder, an owned draft/published startup, PDF metadata, and a path under the founder/startup IDs. Storage upload, owner read, and removal use the same owner path; an Investor Storage read requires an active deck, a published startup, and an approved unexpired grant. A narrow authenticated function returns only deck ID/request state for eligible Investors and another creates or reopens a request without exposing the storage key. Requests are unique by deck and requester. The guard permits Investor re-request after denial/revocation/expiry and Founder pending → approved/denied or approved → revoked decisions, while preserving immutable participants. A replacement is a new document; the former document is revoked and its grants do not transfer. Removed document metadata remains revoked for audit, while the private object is deleted. Existing 60-second signed URLs may outlive revocation until expiry.
 
 ## Connections and interest
 

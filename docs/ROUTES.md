@@ -1,6 +1,6 @@
 # VentureOS Routes
 
-Status: Implemented route contract through Phase 5; Phase 6 investor and networking routes are in verification.
+Status: Implemented through Phase 6; Phase 7 pitch deck routes are in implementation.
 
 ## Public and discovery routes
 
@@ -44,6 +44,7 @@ Status: Implemented route contract through Phase 5; Phase 6 investor and network
 | `/dashboard/startups/new` | Founder | `create_startup` |
 | `/dashboard/startups/[id]/edit` | Startup owner | `edit_startup_profile` |
 | `/dashboard/pitch-decks` | Founder | `pitch_deck_manager` |
+| `/api/pitch-decks/[id]/open` | Owner or currently approved Investor; 60-second private signed redirect | Technical viewer route |
 | `/dashboard/jobs/new` | Founder | `create_edit_job_listing` |
 | `/dashboard/jobs/[id]/edit` | Job owner | `create_edit_job_listing` |
 | `/dashboard/jobs/[id]/applications` | Job owner | `manage_job_applications` |
