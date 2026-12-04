@@ -15,7 +15,9 @@ When documents disagree, use this precedence:
 
 ## Current status
 
-Phase 7 live Founder/Investor verification passed: authorized private PDF viewing, 60-second signed URL expiry, rejection and post-revocation denial, replacement, removal, and persistence. Both synthetic deck records are revoked, their Storage objects are absent, and the controlled startup is a private draft. Migrations `20261204074020` and `20261204075910` are applied remotely. Preserve all four accounts, the startup, and Stitch references. Keep dev/build output directories separate due to OneDrive readlink errors. No push, merge, or Phase 8 without approval. See `docs/PROGRESS.md` for test limits and the prior streamed 404/HTTP 200 limitation.
+PR #1 pre-merge concurrency fix is verified on `feature/phase-7-pitch-decks`. Migration `20261204090000_phase7_atomic_deck_replacement.sql` is applied remotely. Live Founder concurrent upload test passed (one success, one denial, one active deck); sequential replacement and cleanup passed. Investor B's direct cross-account Storage upload and replacement RPC were denied. The temporary test route was deleted. Remote reads show zero active test decks, zero test Storage objects, and the startup still draft. Final lint, typecheck, and production build passed; the production route list excludes the test route. Do not merge or start Phase 8 without approval.
+
+Phase 7 live Founder/Investor verification passed: authorized private PDF viewing, 60-second signed URL expiry, rejection and post-revocation denial, replacement, removal, and persistence. Both synthetic deck records are revoked, their Storage objects are absent, and the controlled startup is a private draft. Migrations `20261204074020` and `20261204075910` are applied remotely. Preserve all four accounts, the startup, and Stitch references. Keep dev/build output directories separate due to OneDrive readlink errors. No merge or Phase 8 without approval. See `docs/PROGRESS.md` for test limits and the prior streamed 404/HTTP 200 limitation.
 
 ## Collaboration protocol
 

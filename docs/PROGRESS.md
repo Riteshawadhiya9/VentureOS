@@ -1,5 +1,17 @@
 # VentureOS Progress
 
+## Phase 7 concurrency fix verified (2026-12-05)
+
+Migration 015 is applied remotely and its partial unique index is present. Founder A submitted two authenticated replacement RPC calls concurrently after two synthetic private uploads: one succeeded, one received `Active deck changed; refresh before uploading`, and exactly one active deck existed. Sequential replacement through the application action succeeded and retained one active deck. Removal succeeded. Investor B's authenticated client was denied both direct upload into Founder A's private deck folder and the replacement RPC; its dashboard displayed zero active deck grants. The temporary `/api/phase7-race-check` route was deleted before final checks. Remote reads found the controlled startup in `draft`, zero active pitch decks, and zero matching private Storage objects. All existing accounts, profiles and prior Investor grant history were preserved. `npm run lint`, `npm run typecheck`, and `npm run build` passed. Typecheck required removing one stale generated `.next-dev/types` file that referenced the deleted test route; no source or other generated files were changed for that fix. The production route inventory excludes the test route. PR #1 is not merged.
+
+Historical checkpoint: migration 015 was applied with explicit user approval; remote history confirmed `20261204090000`. Only 015 ran.
+
+## Phase 7 pre-merge concurrency fix — pending remote migration (2026-12-04)
+
+PR #1 review found that simultaneous Founder uploads could create multiple active decks. The feature branch now contains pending migration `20261204090000_phase7_atomic_deck_replacement.sql`: it refuses to install if historical duplicate active decks exist, adds a unique partial index on active pitch decks per startup, and provides an authenticated Founder-only transactional replacement function. The function locks the owned startup, checks the expected active deck and uploaded private object, revokes the old row, and inserts the new row in one transaction. The application calls this function after upload and removes the new object if the transaction fails; old object cleanup remains retriable. Direct cross-account metadata and Storage restrictions remain in force.
+
+Before applying migration 015, remote history ended at 014 and no duplicate active decks existed. The dry run listed only 015, with no seeds or role changes.
+
 ## Phase 7 complete — secure pitch decks (2026-12-04)
 
 Founder A revoked Investor B's approval. The manager displayed `revoked` after refresh; B's dashboard grant count became 0 and a direct visit to the still-active original deck endpoint returned `Deck unavailable`. A then replaced the synthetic PDF through the UI. The new document became active, the former document was revoked, and the new deck had no inherited Investor requests; these states persisted after refresh. A removed the replacement and the manager displayed no active deck. Remote reads confirmed both document rows `revoked`, B's grant `revoked`, and no matching objects in the private `pitch-decks` bucket. A unpublished the controlled startup and its editor still showed `draft` after refresh. All four approved test accounts and their profiles remain intact.

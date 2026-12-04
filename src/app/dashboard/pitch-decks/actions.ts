@@ -42,19 +42,16 @@ export async function uploadDeck(startupId: string, replaceId: string | null, _p
     const { error: uploaded } = await client.storage.from(bucket).upload(path, file, { contentType: "application/pdf", upsert: false });
     if (uploaded) throw new Error("The private deck upload failed. Please retry.");
     const newId = crypto.randomUUID();
-    const { error: inserted } = await client.from("documents").insert({ id: newId, owner_id: user.id, startup_id: startupId, kind: "pitch_deck", storage_key: path, mime_type: "application/pdf", size_bytes: file.size, status: "active" });
-    if (inserted) {
+    const { data: oldPath, error: replaced } = await client.rpc("replace_pitch_deck", {
+      p_startup_id: startupId, p_expected_document_id: replaceId,
+      p_new_document_id: newId, p_storage_key: path, p_size_bytes: file.size,
+    });
+    if (replaced) {
       await client.storage.from(bucket).remove([path]);
-      throw new Error("Deck metadata could not be saved. Please retry.");
+      throw new Error("The active deck changed or could not be saved. Refresh and retry.");
     }
-    if (active) {
-      const { data: revoked, error } = await client.from("documents").update({ status: "revoked" }).eq("id", active.id).eq("owner_id", user.id).eq("status", "active").select("id");
-      if (error || !revoked?.length) {
-        await client.from("documents").update({ status: "revoked" }).eq("id", newId).eq("owner_id", user.id);
-        await client.storage.from(bucket).remove([path]);
-        throw new Error("The old deck changed. The new upload was cancelled; refresh and retry.");
-      }
-      const { error: removed } = await client.storage.from(bucket).remove([active.storage_key]);
+    if (oldPath) {
+      const { error: removed } = await client.storage.from(bucket).remove([oldPath]);
       refresh(startupId);
       return { ok: true, message: removed ? "New deck active. Previous file cleanup is pending; use Remove file on the old version." : "Pitch deck replaced. Previous access grants do not carry over." };
     }
