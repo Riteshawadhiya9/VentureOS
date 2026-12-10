@@ -1,5 +1,25 @@
 # VentureOS Progress
 
+## Phase 8 jobs and internship marketplace — implementation checkpoint (2026-12-05)
+
+### Final live verification (2026-12-10)
+
+Phase 8 live verification is complete. The controlled startup was temporarily published for testing and restored to `draft`. Founder A created, edited, published, reviewed, and closed the synthetic internship; publishing while its startup was private was correctly denied. Talent uploaded a private PDF, submitted an application, and saw it persist after reload. Founder opened the authorized private PDF and changed the application `submitted → reviewing → shortlisted`; the shortlist persisted after reload and Talent later saw it on its dashboard after job closure.
+
+The resume safeguard fix replaced the failing exact-count HEAD query with a limited row read. While the resume was attached, the UI correctly reported that it must be retained. After the application was removed, Talent removed the resume through the normal UI; the document became revoked, the private Storage object disappeared, and opening the endpoint returned `Resume unavailable`.
+
+Duplicate prevention passed through the database unique index on `(job_id, talent_id)`; a rollback-only duplicate insert produced zero rows. Remote role probes showed Founder/Talent access to the linked application and resume, while Investor saw zero rows and zero Storage objects. Talent access to the Founder job workspace redirected to Talent. Exact cleanup passed: the synthetic application, job, resume document and resume Storage object have zero matches; the controlled startup is `draft`; approved profiles remain. Migration 016 was not reapplied.
+
+Final `npm run lint`, `npm run typecheck`, and `VENTUREOS_BUILD_DIR=.next-build npm run build` passed. The local synthetic PDF and temporary Phase 8 routes are absent, and no credentials, private PDFs, or generated build directories are included. Remaining limitations: no separate live Investor JWT byte-download attempt was made for this now-deleted resume, and exact 390px visual measurement remains limited by browser viewport tooling. Push, merge, and Phase 9 remain unauthorized.
+
+### Earlier Phase 8 checkpoint (superseded)
+
+The initial live workflow checkpoint is retained below for history. The final verification above supersedes its temporary published-state and pending-task notes.
+
+Verified `main` and `origin/main` at Phase 7 merge `152b554`; created local branch `feature/phase-8-jobs`. PRD FR-07 requires Founder-owned job create/edit/close, one Talent application per job with a resume, owner-only applicant review, and persisted status updates. Inspected the existing Stitch marketplace, details, listing form and application manager. Replaced static job routes with Supabase-backed directory/details and added Founder listing controls, Talent private resume management, application submission, review views, and signed resume viewing. The dashboard navigation links to working routes and existing Founder/Talent metrics query real records.
+
+The user approved only migration `20261205090000_phase8_jobs_recruitment_security.sql`. The dry run listed that migration alone, with no seed or role changes. It was applied remotely; history shows version `20261205090000`. Remote inspection confirmed RLS enabled on jobs/applications, four new transition/document triggers, four resume Storage policies and a private `resumes` bucket. Preflight found zero existing jobs, applications or resumes, so new validation constraints were compatible. Initial lint and typecheck passed after running with filesystem access required by Node; final checks and authenticated workflow tests are still pending. No new account or seed data was created. Do not push, merge, or start Phase 9 without approval.
+
 ## Phase 7 concurrency fix verified (2026-12-05)
 
 Migration 015 is applied remotely and its partial unique index is present. Founder A submitted two authenticated replacement RPC calls concurrently after two synthetic private uploads: one succeeded, one received `Active deck changed; refresh before uploading`, and exactly one active deck existed. Sequential replacement through the application action succeeded and retained one active deck. Removal succeeded. Investor B's authenticated client was denied both direct upload into Founder A's private deck folder and the replacement RPC; its dashboard displayed zero active deck grants. The temporary `/api/phase7-race-check` route was deleted before final checks. Remote reads found the controlled startup in `draft`, zero active pitch decks, and zero matching private Storage objects. All existing accounts, profiles and prior Investor grant history were preserved. `npm run lint`, `npm run typecheck`, and `npm run build` passed. Typecheck required removing one stale generated `.next-dev/types` file that referenced the deleted test route; no source or other generated files were changed for that fix. The production route inventory excludes the test route. PR #1 is not merged.

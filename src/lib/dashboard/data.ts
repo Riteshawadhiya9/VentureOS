@@ -172,7 +172,7 @@ async function talent(client: Client, id: string): Promise<DashboardData> {
       metric("Active resumes", "Stored resume records · not verification", client.from("documents").select("id", countOptions).eq("owner_id", id).eq("kind", "resume").eq("status", "active")),
     ]),
     Promise.all([
-      panel({ id: "resumes", title: "Resume records", description: "Your six latest resume records. Upload and download actions are not available in this release.", empty: "No resume record yet. No resume has been marked as verified.", columns: ["Document", "Updated"] },
+      panel({ id: "resumes", title: "Resume records", description: "Your six latest private resume records. Manage them in My resumes.", empty: "No resume record yet. Upload a private PDF from My resumes.", columns: ["Document", "Updated"] },
         client.from("documents").select("id,status,updated_at,size_bytes").eq("owner_id", id).eq("kind", "resume").order("updated_at", { ascending: false }).order("id").limit(LIMIT),
         row => ({ id: row.id, cells: [`Resume ${row.id.slice(0, 8)} · ${Math.ceil(row.size_bytes / 1024)} KB`, date(row.updated_at)], status: row.status })),
       jobMatches(client, id),

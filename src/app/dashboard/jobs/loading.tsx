@@ -1,0 +1,1 @@
+export default function LoadingManagedJobs() { return <main className="min-h-screen bg-surface p-6 text-on-surface" aria-busy="true"><div className="mx-auto max-w-5xl space-y-5"><h1 className="font-headline text-2xl">Loading job workspace…</h1><div className="h-40 animate-pulse rounded-xl border border-outline bg-surface-container motion-reduce:animate-none" /></div></main>; }

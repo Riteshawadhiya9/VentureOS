@@ -1,6 +1,6 @@
 # VentureOS Routes
 
-Status: Implemented through Phase 6; Phase 7 pitch deck routes are in implementation.
+Status: Implemented through Phase 7; Phase 8 recruitment routes are in verification.
 
 ## Public and discovery routes
 
@@ -45,9 +45,12 @@ Status: Implemented through Phase 6; Phase 7 pitch deck routes are in implementa
 | `/dashboard/startups/[id]/edit` | Startup owner | `edit_startup_profile` |
 | `/dashboard/pitch-decks` | Founder | `pitch_deck_manager` |
 | `/api/pitch-decks/[id]/open` | Owner or currently approved Investor; 60-second private signed redirect | Technical viewer route |
+| `/dashboard/jobs` | Founder; owned listings | Founder management list |
 | `/dashboard/jobs/new` | Founder | `create_edit_job_listing` |
 | `/dashboard/jobs/[id]/edit` | Job owner | `create_edit_job_listing` |
 | `/dashboard/jobs/[id]/applications` | Job owner | `manage_job_applications` |
+| `/dashboard/resumes` | Talent; owned private PDFs | Resume manager |
+| `/api/resumes/[id]/open` | Talent owner or Founder with a linked application; 60-second private signed redirect | Technical viewer route |
 | `/connections` | Authenticated; own received/sent/accepted requests | `connections_requests` |
 | `/messages` | Accepted participants | `page_11_real_time_messaging` |
 | `/notifications` | Authenticated recipient | `notifications_centre` |
