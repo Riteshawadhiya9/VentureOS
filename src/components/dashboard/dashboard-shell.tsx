@@ -9,10 +9,10 @@ import type { DashboardRole } from "@/lib/dashboard/types";
 
 type NavItem = { label: string; section: string; icon: typeof LayoutDashboard; href?: string };
 const roleLinks: Record<DashboardRole, NavItem[]> = {
-  founder: [{ label: "My startups", section: "startups", icon: Compass, href:"/dashboard/startups" }, { label: "Pitch decks", section: "decks", icon: FileText, href:"/dashboard/pitch-decks" }, { label: "Investor activity", section: "interests", icon: Activity }, { label: "Funding", section: "funding", icon: Bookmark }, { label: "Applications", section: "applications", icon: BriefcaseBusiness }, { label: "Mentorship", section: "sessions", icon: CalendarDays }],
+  founder: [{ label: "My startups", section: "startups", icon: Compass, href:"/dashboard/startups" }, { label: "Pitch decks", section: "decks", icon: FileText, href:"/dashboard/pitch-decks" }, { label: "Job listings", section: "jobs", icon: BriefcaseBusiness, href: "/dashboard/jobs" }, { label: "Investor activity", section: "interests", icon: Activity }, { label: "Funding", section: "funding", icon: Bookmark }, { label: "Applications", section: "applications", icon: BriefcaseBusiness }, { label: "Mentorship", section: "sessions", icon: CalendarDays }],
   investor: [{ label: "Discover startups", section: "discovery", icon: Compass, href:"/startups" }, { label: "Startup interests", section: "interests", icon: Activity }, { label: "Watchlist", section: "watchlist", icon: Bookmark, href:"/saved" }, { label: "Mentorship", section: "sessions", icon: CalendarDays }],
   mentor: [{ label: "Sessions", section: "sessions", icon: CalendarDays }, { label: "Booking requests", section: "requests", icon: FileText }, { label: "Availability", section: "availability", icon: Clock }],
-  talent: [{ label: "Applications", section: "applications", icon: BriefcaseBusiness }, { label: "Resume records", section: "resumes", icon: FileText }, { label: "Job matches", section: "jobs", icon: Compass }, { label: "Saved opportunities", section: "saved", icon: Bookmark }],
+  talent: [{ label: "Applications", section: "applications", icon: BriefcaseBusiness }, { label: "My resumes", section: "resumes", icon: FileText, href: "/dashboard/resumes" }, { label: "Browse jobs", section: "jobs", icon: Compass, href: "/jobs" }, { label: "Saved opportunities", section: "saved", icon: Bookmark }],
 };
 
 // Shared with /settings; keep this interface stable across both owners.
@@ -62,7 +62,7 @@ export function DashboardShell({ role, name, avatarUrl, children }: { role: Dash
     </div>
     <p className="px-6 py-3 text-xs capitalize tracking-wide text-on-surface-variant">{role} workspace</p>
     <nav aria-label={`${role} workspace`} className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 py-2">
-      {links.map(({ label, href, icon: Icon }) => { const active = pathname === href || (href === "/dashboard/startups" && pathname.startsWith("/dashboard/startups")); return <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={active ? "page" : undefined} className={`flex items-center gap-3 rounded px-3 py-3 text-sm ${active ? "bg-primary-container font-semibold text-on-primary-container" : "text-on-surface-variant hover:bg-surface-container hover:text-on-surface"}`}><Icon size={18} aria-hidden="true" />{label}</Link>; })}
+      {links.map(({ label, href, icon: Icon }) => { const active = pathname === href || (["/dashboard/startups", "/dashboard/jobs"].includes(href) && pathname.startsWith(`${href}/`)); return <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={active ? "page" : undefined} className={`flex items-center gap-3 rounded px-3 py-3 text-sm ${active ? "bg-primary-container font-semibold text-on-primary-container" : "text-on-surface-variant hover:bg-surface-container hover:text-on-surface"}`}><Icon size={18} aria-hidden="true" />{label}</Link>; })}
     </nav>
     <div className="shrink-0 border-t border-outline p-4">
       <div className="mb-3 flex items-center gap-3 rounded-lg border border-outline bg-surface-container p-3"><Avatar name={name} url={avatarUrl} /><div className="min-w-0"><p className="truncate text-sm font-semibold">{name}</p><p className="text-xs capitalize text-on-surface-variant">{role}</p></div></div>

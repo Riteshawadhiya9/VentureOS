@@ -1,6 +1,6 @@
 # VentureOS Database Schema
 
-Status: Logical reference for applied migrations 001–012; Phase 7 migration 013 is in preparation and is not yet applied.
+Status: Logical reference through the approved, remotely applied Phase 8 migration 016.
 
 ## Phase 4A implementation decisions
 
@@ -51,6 +51,8 @@ Phase 6 migration 012 tightens existing RLS and adds transition guards without c
 `jobs`: `id`, startup ID, owner/creator context, title, description, skills, type, location, compensation metadata, status, timestamps.
 
 `applications`: job ID, talent ID, resume document ID, status, cover note, timestamps; unique job/talent pair. Authorization restricts applicants to their own records and founders to jobs they own.
+
+Phase 8 migration 016 constrains listing fields, permits only completed Founders to draft owned startup roles, and requires a published startup for public job reads/publication. Closed jobs cannot reopen. Applications require a completed Talent account, an owned active PDF resume, and a published job at a published startup; an insert trigger locks the job and startup while accepting an application. The existing unique job/talent key prevents concurrent duplicates. Only the startup owner may update application review status; rejected and withdrawn states are final. Resume documents are private to the Talent owner and Founders with a linked application. Removal is blocked while any application references the resume. The `resumes` bucket remains private; owner upload/read/cleanup and linked Founder read are explicit RLS policies. Viewing routes issue 60-second signed URLs after checking the authenticated relationship.
 
 ## Mentorship
 

@@ -32,6 +32,10 @@ The browser never receives provider secrets or an unrestricted service-role endp
 
 ## Authorization model
 
+### Phase 8 jobs and applications
+
+FR-07 uses the existing `jobs`, `applications`, and `documents` tables and private `resumes` bucket. A completed Founder creates draft listings for owned startups, publishes them only while the startup is public, and closes them without deleting application history. Public discovery reads only published listings attached to published startups. A completed Talent uploads a validated PDF to their own private prefix, records it as an active resume, and may submit one application per published job with that resume. The database unique job/talent key is the concurrency boundary. Founder review is limited to applications for owned jobs; status transitions are checked in the database. Talent reads their own applications and tracks updates. A Founder receives access to an active resume only through an application to an owned job; signed URLs are issued by a server route after authorization. Resume removal is denied while an application references the document, preserving applicant evidence. Jobs and applications use server actions with authenticated clients and RLS as the authoritative boundary. No synthetic counts or candidate identities appear in production views.
+
 ### Phase 7 private pitch decks
 
 FR-06 and the `pitch_deck_manager` Stitch screen define this milestone. Founder-owned startups may hold private PDF decks in the existing `documents` table and `pitch-decks` bucket. Uploads use a path scoped to the authenticated founder and owned startup, validate PDF content and size, and create document metadata only after Storage accepts the object. Replacement creates a new document and revokes the old one; removal revokes the document and removes its object. Previous grants never transfer to a replacement. Do not render Stitch's sample view counts, slide analytics, auto-unlock modes, NDA claims, or non-PDF data-room files as live features.

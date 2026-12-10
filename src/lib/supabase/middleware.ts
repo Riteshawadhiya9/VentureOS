@@ -38,8 +38,10 @@ export async function refreshSupabaseSession(request: NextRequest) {
       const { data: profile } = await client.from("profiles").select("role,onboarding_status").eq("user_id", user.id).maybeSingle();
       if (!profile || profile.onboarding_status !== "complete") return go(new URL("/onboarding/role", request.url));
       if (path.startsWith("/admin") && profile.role !== "admin") return go(new URL("/startups", request.url));
-      if (path.startsWith("/dashboard/startups") || path === "/dashboard/pitch-decks") {
+      if (path.startsWith("/dashboard/startups") || path.startsWith("/dashboard/jobs") || path === "/dashboard/pitch-decks") {
         if (profile.role !== "founder") return go(new URL(destination(profile), request.url));
+      } else if (path.startsWith("/dashboard/resumes")) {
+        if (profile.role !== "talent") return go(new URL(destination(profile), request.url));
       } else if (path.startsWith("/dashboard") && !path.startsWith(`/dashboard/${profile.role}`)) return go(new URL(destination(profile), request.url));
     }
   }

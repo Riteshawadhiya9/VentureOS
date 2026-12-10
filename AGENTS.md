@@ -4,7 +4,7 @@
 
 VentureOS is a full-stack startup ecosystem for founders, investors, mentors, and talent. The canonical product requirements are in [`prd.md`](./prd.md). The approved visual baseline is the Stitch export under [`stitch-designs/`](./stitch-designs/), including `ventureos_design_system.md` and the 38 supplied HTML screen designs.
 
-The planning and architecture set was approved. Phases 2 through 7 are complete; Phase 7 remains on local branch `feature/phase-7-pitch-decks` pending human review. Consult `docs/PROGRESS.md` for verification details before changing code.
+The planning and architecture set was approved. Phases 2 through 7 are complete and Phase 7 is merged on `main`. Phase 8 jobs and applications is authorized on `feature/phase-8-jobs`. Consult `docs/PROGRESS.md` for verification details before changing code.
 
 When documents disagree, use this precedence:
 
@@ -15,9 +15,7 @@ When documents disagree, use this precedence:
 
 ## Current status
 
-PR #1 pre-merge concurrency fix is verified on `feature/phase-7-pitch-decks`. Migration `20261204090000_phase7_atomic_deck_replacement.sql` is applied remotely. Live Founder concurrent upload test passed (one success, one denial, one active deck); sequential replacement and cleanup passed. Investor B's direct cross-account Storage upload and replacement RPC were denied. The temporary test route was deleted. Remote reads show zero active test decks, zero test Storage objects, and the startup still draft. Final lint, typecheck, and production build passed; the production route list excludes the test route. Do not merge or start Phase 8 without approval.
-
-Phase 7 live Founder/Investor verification passed: authorized private PDF viewing, 60-second signed URL expiry, rejection and post-revocation denial, replacement, removal, and persistence. Both synthetic deck records are revoked, their Storage objects are absent, and the controlled startup is a private draft. Migrations `20261204074020` and `20261204075910` are applied remotely. Preserve all four accounts, the startup, and Stitch references. Keep dev/build output directories separate due to OneDrive readlink errors. No merge or Phase 8 without approval. See `docs/PROGRESS.md` for test limits and the prior streamed 404/HTTP 200 limitation.
+Phase 8 FR-07 implementation is complete on local branch `feature/phase-8-jobs`; it has not been pushed or merged. Migration `20261205090000_phase8_jobs_recruitment_security.sql` is applied remotely. Founder job creation/edit/publication, Talent private resume upload/application/persistence, duplicate prevention, Founder review/status changes, Talent status tracking, job closure, private resume viewing, resume retention/removal, and cross-role access checks passed. Synthetic job/application/resume rows and Storage object were removed; the controlled startup is restored to `draft`; all approved profiles remain. Final lint, typecheck, and isolated production build passed. The dev server uses `.next-dev` on port 3000; keep build output in `.next-build` due OneDrive readlink errors. Do not push, merge or start Phase 9 without approval. Preserve all four accounts, completed Phase 7 records, and Stitch references.
 
 ## Collaboration protocol
 
