@@ -56,9 +56,9 @@ Phase 8 migration 016 constrains listing fields, permits only completed Founders
 
 ## Mentorship
 
-`mentor_slots`: `id`, mentor ID, start/end timestamps, status; check start < end and enforce no overlap for active slots.
+`mentor_slots`: `id`, mentor ID, start/end timestamps, status; check start < end and enforce no overlap for published slots. A slot remains published while requested/accepted so the mentor can manage it; public discovery uses a read-only RPC that excludes active reservations.
 
-`bookings`: `id`, slot ID, requester ID, status, meeting metadata, timestamps; unique active booking per slot. Allocation/cancellation is transactional and releases a slot only through a valid transition.
+`bookings`: `id`, slot ID, requester ID, status, meeting metadata, timestamps; unique active booking per slot. Authenticated direct writes are revoked. `manage_mentorship` serializes slot creation, requests, decisions, cancellation, and completion in a transaction; it checks completed role onboarding, participant ownership, role-specific transitions, and participant overlap before confirming a session. Cancellation and decline release the active-slot constraint. Keep public booking reads denied; `get_open_mentor_slots` returns only future, unreserved slots for completed public mentor profiles.
 
 ## Funding, community, and saves
 

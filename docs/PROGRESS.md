@@ -1,5 +1,31 @@
 # VentureOS Progress
 
+## Phase 9 — Mentorship and booking (complete locally; 2026-12-11)
+
+Implemented on local branch `feature/phase-9-mentorship`; no push or merge performed. The user-approved isolated target was VentureOS-Testing (`pfqiqtftlzzotprljjin`, Singapore). Project identity and healthy status were verified before mutations. All 17 existing repository migrations and both Phase 9 migrations applied there; remote history contains all 18 in order. The original VentureOS project was not modified. Synthetic fixtures were removed after testing and final counts are zero for Phase 9 synthetic users, slots, and bookings.
+
+### Database and authorization
+
+- `20261211090000_phase9_secure_mentorship_bookings.sql` revokes authenticated direct writes to `bookings` and `mentor_slots`, routing lifecycle changes through `public.manage_mentorship`, a fixed-search-path SECURITY DEFINER RPC executable only by authenticated users. It enforces completed onboarding, eligible roles, mentor ownership, slot validity, participant authorization, role-specific status transitions, and cancellation/decline release behavior.
+- A transaction advisory lock serializes booking and slot mutations. Existing unique active-booking and mentor-slot overlap constraints remain independent safeguards. Concurrent same-slot requests yielded exactly one success; concurrent overlapping acceptances yielded exactly one success; cancellation racing a new request serialized without duplicate active reservations.
+- `20261211090100_phase9_public_open_mentor_slots.sql` adds a bounded, read-only RPC for public discovery. It returns future slots belonging to completed mentor profiles and excludes requested/accepted reservations without exposing booking rows. Applied only to VentureOS-Testing after explicit user approval.
+- RLS remained enabled on every public table. The rollback-only `phase9_secure_mentorship.sql` and `phase9_open_slots.sql` checks passed against PostgreSQL on the isolated project, covering grants, role/onboarding gates, duplicate requests, participant visibility, cross-account denial, status transitions, overlap handling, cancellation/rebooking, slot withdrawal, and public availability filtering.
+
+### Application and UI
+
+- Added live mentor discovery with search, expertise/industry-keyword and availability filters, pagination, dynamic profiles, open-slot selection, booking requests, and mentor availability management.
+- Added an authenticated booking workspace with role-specific controls, status tracking, and action feedback. Dashboard navigation, quick actions, and existing mentor metrics link into the workflows.
+- Inputs require explicit time-zone offsets; timestamps are stored in UTC and displayed with timezone context. Loading, empty, error, success, validation, and permission-denied states are included. Existing Stitch dark emerald styles and responsive patterns are retained.
+- Browser inspection with synthetic profiles verified directory filters, profile rendering, and empty availability state. At the tested mobile/tablet/desktop settings, document widths were 374/743/1414px with no horizontal overflow. The in-app browser reported a 400px mobile viewport rather than the requested 390px because of viewport scaling. Browser console inspection showed no errors.
+
+### Verification and limitations
+
+- `npm run lint`: passed.
+- `npm run typecheck`: passed.
+- `node --test src/lib/dashboard/data.test.mjs`: 7/7 passed.
+- `npm run build` with `VENTUREOS_BUILD_DIR=.next-phase9-final`: passed and generated all 22 static pages. Existing Supabase Realtime Node API-in-Edge-Runtime warnings remain. Reusing stale `.next-build` first failed with the known OneDrive `EINVAL` readlink issue; a fresh output directory succeeded.
+- Authenticated RPC authorization, lifecycle, and concurrency were tested directly against PostgreSQL with synthetic role claims. An authenticated synthetic account was not used for end-to-end browser form submission; browser verification covered public discovery/profile UI. `mentor_profiles` has no structured industry field, so industry search matches public profile text and expertise tags. Payments and video meetings remain outside FR-08.
+- Both Phase 9 migrations, regression scripts, and documentation are committed locally on this branch. Production data, production credentials, accounts, and Storage files were not copied or changed. Phase 10 is not authorized.
 ## Phase 8 jobs and internship marketplace — implementation checkpoint (2026-12-05)
 
 ### Final live verification (2026-12-10)
