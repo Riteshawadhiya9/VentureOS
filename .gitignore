@@ -36,4 +36,6 @@ yarn-debug.log*
 yarn-error.log*
 
 .next-dev/
+.next-phase9-test/
+.next-phase9-*/
 .next-build-phase4c/

@@ -27,6 +27,7 @@ export function DashboardShell({ role, name, avatarUrl, children }: { role: Dash
     { label: "Overview", href: overview, icon: LayoutDashboard },
     ...roleLinks[role].map(item => ({ ...item, href: item.href ?? `${overview}#${item.section}` })),
     { label: "Connections", href: "/connections", icon: Activity },
+    { label: "Manage mentorship", href: "/bookings", icon: CalendarDays },
     { label: "Recent activity", href: `${overview}#activity`, icon: Activity },
     { label: "Account settings", href: "/settings", icon: Settings },
   ];

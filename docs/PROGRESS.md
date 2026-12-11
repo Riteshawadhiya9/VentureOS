@@ -1,5 +1,54 @@
 # VentureOS Progress
 
+## Phase 9 production deployment and merge completion (2026-12-11)
+
+The three approved Phase 9 migrations were applied sequentially to original VentureOS (`dnisflhwvnmwoqqrhxlq`) successfully. Post-deployment checks confirmed RLS, restricted table/column writes, fixed-search-path RPC grants, valid booking constraints, zero booking/slot rows, and zero accounts matching the Phase 9 email naming pattern. No testing data or credentials were transferred. Earlier statements below saying production was untouched describe the prior testing checkpoint.
+
+The migration API recorded generated timestamps. Using Supabase CLI v3.5.0 migration repair, canonical versions were marked applied and obsolete tracking entries reverted in both projects. No migration SQL was re-executed. An isolated CLI home at D:\SupabaseCLIHome with SUPABASE_TELEMETRY_DISABLED=true resolved the telemetry write failure. All 19 local versions match both remote histories. Explicit db push --dry-run calls for both refs returned upToDate=true with no migrations, seeds, or roles pending. Pre-repair history snapshots are saved under D:\SupabaseCLIHome.
+
+PR #3 was rechecked at head a2c8240, remained mergeable, and had no unresolved inline review threads. It was merged after reconciliation and successful dry runs. Local main was synchronized with origin/main, and annotated tag phase-9-complete was pushed. Phase 10 remains unauthorized.
+
+## Phase 9 — Mentorship and booking (implementation and authenticated browser verification complete; 2026-12-11)
+
+Implemented on branch `feature/phase-9-mentorship`; PR #3 targets `main`. The user-approved isolated target was VentureOS-Testing (`pfqiqtftlzzotprljjin`, Singapore). Project identity and healthy status were verified immediately before each remote migration. Sixteen pre-Phase-9 migrations and three Phase 9 migrations are applied there; remote history contains all 19 in order. The original VentureOS project was not modified. Both approved synthetic accounts are retained, as are their profiles and the Phase 9 booking records used for future testing.
+
+### Database and authorization
+
+- `20261211090000_phase9_secure_mentorship_bookings.sql` revokes authenticated direct writes to `bookings` and `mentor_slots`, routing lifecycle changes through `public.manage_mentorship`, a fixed-search-path SECURITY DEFINER RPC executable only by authenticated users. It enforces completed onboarding, eligible roles, mentor ownership, slot validity, participant authorization, role-specific status transitions, and cancellation/decline release behavior.
+- A transaction advisory lock serializes booking and slot mutations. Existing unique active-booking and mentor-slot overlap constraints remain independent safeguards. Concurrent same-slot requests yielded exactly one success; concurrent overlapping acceptances yielded exactly one success; cancellation racing a new request serialized without duplicate active reservations.
+- `20261211090100_phase9_public_open_mentor_slots.sql` adds a bounded, read-only RPC for public discovery. It returns future slots belonging to completed mentor profiles and excludes requested/accepted reservations without exposing booking rows. Applied only to VentureOS-Testing after explicit user approval.
+- `20261211090200_phase9_restrict_reserved_slot_reads.sql` closes an RLS bypass: the earlier anonymous `SELECT` grant on `mentor_slots` let clients read rows filtered out by the public RPC. It revokes anonymous raw-table SELECT and uses an `app_private` fixed-search-path SECURITY DEFINER predicate for authenticated reads, limited to open public slots, a mentor's own slots, or slots tied to the caller's booking history. Applied only to VentureOS-Testing after explicit approval; no records were changed.
+- RLS remained enabled on every public table. The rollback-only `phase9_secure_mentorship.sql` and `phase9_open_slots.sql` checks passed against PostgreSQL on the isolated project, covering grants, role/onboarding gates, duplicate requests, participant visibility, cross-account denial, status transitions, overlap handling, cancellation/rebooking, slot withdrawal, and public availability filtering.
+- The public `get_open_mentor_slots` function was reviewed in the live test database: `SECURITY DEFINER`, owner `postgres`, empty `search_path`, fully schema-qualified static SQL, no dynamic query inputs, explicit execute grants to `anon` and `authenticated`, and no `PUBLIC` execute grant. Its return contract is only slot UUID, mentor UUID, and start/end timestamps; it bounds output to 200 future open slots for completed mentors and excludes requested/accepted bookings. Anonymous execution still returns only the expected public availability. The separate private helper is not executable by `anon`; anonymous raw `mentor_slots` SELECT is now false. The broad function owner is the default migration owner, but the static function body restricts what the public RPC returns.
+
+### Application and UI
+
+- Added live mentor discovery with search, expertise/industry-keyword and availability filters, pagination, dynamic profiles, open-slot selection, booking requests, and mentor availability management.
+- Added an authenticated booking workspace with role-specific controls, status tracking, and action feedback. Dashboard navigation, quick actions, and existing mentor metrics link into the workflows.
+- Inputs require explicit time-zone offsets; timestamps are stored in UTC and displayed with timezone context. Loading, empty, error, success, validation, and permission-denied states are included. Existing Stitch dark emerald styles and responsive patterns are retained.
+- Browser inspection with synthetic profiles verified directory filters, profile rendering, and empty availability state. At the tested mobile/tablet/desktop settings, document widths were 374/743/1414px with no horizontal overflow. The in-app browser reported a 400px mobile viewport rather than the requested 390px because of viewport scaling. Browser console inspection showed no errors.
+
+### Verification and limitations
+
+- `npm run lint`: passed.
+- `npm run typecheck`: passed.
+- `npm run lint` and `npm run typecheck`: passed outside the Windows sandbox after sandboxed Node failed with `EPERM` resolving the OneDrive parent directory.
+- `node --test src/lib/dashboard/data.test.mjs`: 7/7 passed in the earlier checkpoint.
+- Final `npm run build` passed in a fresh `.next-phase9-final-retry` directory and generated all 22 static pages. The first attempt hit the known OneDrive `EINVAL readlink` issue. Existing Supabase Realtime Node API-in-Edge-Runtime warnings remain. The dev server uses separate `.next-phase9-live` output.
+- The new `supabase/tests/phase9_slot_read_security.sql` privilege regression passed against VentureOS-Testing. Live SQL checks confirmed `anon` cannot select `mentor_slots` or execute the private helper, `authenticated` can use the RLS-filtered relation, and both `anon` and `authenticated` retain the bounded public RPC. The Talent test account can still see its own slot through booking history.
+- Authenticated RPC authorization, lifecycle, and concurrency were tested directly against PostgreSQL with synthetic role claims. Authenticated browser testing now verifies Mentor availability publishing, two Talent booking requests, Mentor acceptance and decline, and both updated statuses in Talent booking history. `mentor_profiles` has no structured industry field, so industry search matches public profile text and expertise tags. Payments and video meetings remain outside FR-08.
+- All three Phase 9 migrations and the slot read-security regression are committed on the feature branch. No credentials or private production data were copied or added. Phase 10 is not authorized.
+
+### Phase 9 authenticated browser follow-up (2026-12-11)
+
+- Investigated the expired verification link against VentureOS-Testing only (`pfqiqtftlzzotprljjin`). The controlled Talent account is confirmed (`email_confirmed_at` set), has `role=talent`, and completed onboarding. No Auth Admin confirmation or email-verification setting change was needed.
+- Auth edge logs show two verification requests returned HTTP 303 and four resend requests returned HTTP 200; no 429/rate-limit response appeared in the reviewed window. The first link was consumed, but its application PKCE exchange failed after the link was opened in a different browser context. Reopening the consumed link returned the same redirect status; it was not a fresh usable token. Resend on the already-confirmed account did not produce a new usable link.
+- Earlier browser checks verified Talent sign-in, booking submission, cancellation, slot release, rebooking, and persistence; the two cancelled booking-history rows remain. The later acceptance/decline browser test is recorded below. The synthetic Talent account and profile are retained.
+- The Mentor account was created as a confirmed synthetic user in VentureOS-Testing, completed supported Mentor role/profile setup, and retained. In the app Settings form, headline and expertise were saved before publishing; the `manage_mentorship` RPC correctly rejected slot publishing until the required `mentor_profiles` row existed.
+- The authenticated Mentor published two future slots (15 and 16 Dec 2026, 04:30 UTC). Talent requested both through the public profile. Mentor accepted the 15 Dec request and declined the 16 Dec request. Talent booking history then displayed `accepted` and `declined`; read-only PostgreSQL checks confirmed the same requester, mentor, status, and slot timestamps. The two new booking rows and availability slots remain as synthetic test records; neither account was deleted.
+- A “Complete sign-in” button was reported as unresponsive during the Talent handover, but Talent nevertheless reached its authenticated dashboard and completed the normal booking workflow. Track this as a minor sign-in handoff UX issue if it recurs; it did not block authorization or persisted status updates.
+- No production migration was applied. All authentication and booking activity remained isolated to VentureOS-Testing. The local server ran on port 3002 with the test project configuration. `/sign-in` is the correct route; `/auth/sign-in` is a 404. Passwords were entered privately by the user and are not stored in source or documentation.
+- PR #3's prior review snapshot had no submitted reviews or inline threads; CodeRabbit's only comment requested review because the PR was draft. Recheck the current PR head, review threads, and mergeability before marking ready. The local `next-env.d.ts` and `tsconfig.json` were restored; generated build caches are ignored.
 ## Phase 8 jobs and internship marketplace — implementation checkpoint (2026-12-05)
 
 ### Final live verification (2026-12-10)

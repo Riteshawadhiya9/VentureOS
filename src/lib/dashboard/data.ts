@@ -37,8 +37,7 @@ function activity(client: Client, id: string) {
 }
 
 function bookings(client: Client, id: string) {
-  // A left join retains authorized bookings when RLS hides the related slot.
-  return panel({ id: "sessions", title: "Mentorship bookings", description: "Your six most recently updated bookings. All times in UTC.", empty: "No mentorship bookings yet. Your recorded sessions will appear here.", columns: ["Booking", "Scheduled for"] },
+  return panel({ id: "sessions", title: "Mentorship bookings", description: "Your six latest requests and sessions. Review or cancel them in Manage mentorship. All times in UTC.", empty: "No mentorship bookings yet. Browse mentors to request a session.", columns: ["Booking", "Scheduled for"] },
     client.from("bookings").select("id,status,mentor_slots(starts_at)").eq("requester_id", id).order("updated_at", { ascending: false }).order("id").limit(LIMIT),
     row => ({ id: row.id, cells: [`Booking ${row.id.slice(0, 8)}`, row.mentor_slots ? date(row.mentor_slots.starts_at) : "Schedule unavailable to this account"], status: row.status }));
 }
@@ -145,13 +144,13 @@ async function mentor(client: Client, id: string, now: string): Promise<Dashboar
       metric("Upcoming sessions", "Accepted · starting in the future", client.from("bookings").select("id,mentor_slots!inner(mentor_id,starts_at)", countOptions).eq("mentor_slots.mentor_id", id).gte("mentor_slots.starts_at", now).eq("status", "accepted")),
       metric("Pending requests", "Requested bookings for your slots", client.from("bookings").select("id,mentor_slots!inner(mentor_id)", countOptions).eq("mentor_slots.mentor_id", id).eq("status", "requested")),
       metric("Completed sessions", "Bookings marked completed", client.from("bookings").select("id,mentor_slots!inner(mentor_id)", countOptions).eq("mentor_slots.mentor_id", id).eq("status", "completed")),
-      metric("Published availability", "Future slots marked available", client.from("mentor_slots").select("id", countOptions).eq("mentor_id", id).eq("status", "available").gte("starts_at", now)),
+      metric("Published availability", "Future published slots, including those with active requests", client.from("mentor_slots").select("id", countOptions).eq("mentor_id", id).eq("status", "available").gte("starts_at", now)),
     ]),
     Promise.all([
-      panel({ id: "requests", title: "Booking requests", description: "Six latest requests. Booking decisions are not available in this release.", empty: "No pending booking requests. New requests for your sessions will appear here.", columns: ["Requester", "Scheduled for"] },
+      panel({ id: "requests", title: "Booking requests", description: "Six latest requests. Accept or decline pending requests in Manage mentorship.", empty: "No pending booking requests. New requests for your sessions will appear here.", columns: ["Requester", "Scheduled for"] },
         client.from("bookings").select("id,status,profiles!bookings_requester_id_fkey(name),mentor_slots!inner(mentor_id,starts_at)").eq("mentor_slots.mentor_id", id).eq("status", "requested").order("created_at", { ascending: false }).order("id").limit(LIMIT),
         row => ({ id: row.id, cells: [row.profiles?.name || "Member", date(row.mentor_slots.starts_at)], status: row.status })),
-      panel({ id: "availability", title: "Published availability", description: "Next six available slots, including slots with booking requests. All times in UTC.", empty: "No upcoming availability published. Availability editing is not available in this release.", columns: ["Starts", "Ends"] },
+      panel({ id: "availability", title: "Published availability", description: "Your next six available slots, including slots with pending requests. Publish or withdraw availability in Manage mentorship. All times in UTC.", empty: "No upcoming availability published. Add a slot from Manage mentorship.", columns: ["Starts", "Ends"] },
         client.from("mentor_slots").select("id,starts_at,ends_at,status").eq("mentor_id", id).eq("status", "available").gte("starts_at", now).order("starts_at").order("id").limit(LIMIT),
         row => ({ id: row.id, cells: [date(row.starts_at), date(row.ends_at)], status: row.status })),
       panel({ id: "sessions", title: "Confirmed upcoming sessions", description: "Next six accepted sessions. All times in UTC.", empty: "No upcoming accepted sessions. Confirmed bookings will appear here.", columns: ["Requester", "Scheduled for"] },

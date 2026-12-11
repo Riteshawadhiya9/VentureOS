@@ -1196,6 +1196,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_open_mentor_slots: {
+        Args: { p_mentor_id?: string; p_limit?: number }
+        Returns: { slot_id: string; mentor_id: string; starts_at: string; ends_at: string }[]
+      }
+      manage_mentorship: {
+        Args: { p_action: string; p_id?: string; p_start?: string; p_end?: string; p_note?: string }
+        Returns: string
+      }
       replace_pitch_deck: {
         Args: {
           p_startup_id: string

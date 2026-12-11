@@ -4,7 +4,7 @@
 
 VentureOS is a full-stack startup ecosystem for founders, investors, mentors, and talent. The canonical product requirements are in [`prd.md`](./prd.md). The approved visual baseline is the Stitch export under [`stitch-designs/`](./stitch-designs/), including `ventureos_design_system.md` and the 38 supplied HTML screen designs.
 
-The planning and architecture set was approved. Phases 2 through 7 are complete and Phase 7 is merged on `main`. Phase 8 jobs and applications is authorized on `feature/phase-8-jobs`. Consult `docs/PROGRESS.md` for verification details before changing code.
+The planning and architecture set was approved. Phases 2 through 8 are complete; Phase 8 is merged on `main`. Phase 9 mentorship is implemented on `feature/phase-9-mentorship`, pushed to PR #3, and ready for human review. Consult `docs/PROGRESS.md` for the exact verification record before changing code.
 
 When documents disagree, use this precedence:
 
@@ -15,7 +15,17 @@ When documents disagree, use this precedence:
 
 ## Current status
 
-Phase 8 FR-07 implementation is complete on local branch `feature/phase-8-jobs`; it has not been pushed or merged. Migration `20261205090000_phase8_jobs_recruitment_security.sql` is applied remotely. Founder job creation/edit/publication, Talent private resume upload/application/persistence, duplicate prevention, Founder review/status changes, Talent status tracking, job closure, private resume viewing, resume retention/removal, and cross-role access checks passed. Synthetic job/application/resume rows and Storage object were removed; the controlled startup is restored to `draft`; all approved profiles remain. Final lint, typecheck, and isolated production build passed. The dev server uses `.next-dev` on port 3000; keep build output in `.next-build` due OneDrive readlink errors. Do not push, merge or start Phase 9 without approval. Preserve all four accounts, completed Phase 7 records, and Stitch references.
+Phase 9 FR-08 is merged on `main` after production migration deployment and history reconciliation. Both VentureOS (`dnisflhwvnmwoqqrhxlq`) and VentureOS-Testing (`pfqiqtftlzzotprljjin`) have all 19 canonical migration versions; CLI dry runs report no pending SQL. Lifecycle, authorization, concurrency, public-slot filtering, and authenticated Mentor/Talent workflows passed. Synthetic accounts remain in the test project. See `docs/PROGRESS.md` for limitations and security notices. Phase 10 requires explicit approval.
+
+## Quality-first implementation
+
+- Verify the requested environment and branch before any stateful work.
+- Validate every database migration against PostgreSQL before calling it complete; use the explicitly approved isolated test project for remote PostgreSQL validation when local PostgreSQL is unavailable.
+- Recheck the exact project ID immediately before each database mutation.
+- Prefer schema constraints and narrowly granted security-definer RPCs for concurrent state transitions; keep RLS enabled and do not loosen policies to make tests pass.
+- Use synthetic identities/records only, record exact cleanup selectors, and clean them up after verification.
+- Complete independent implementation and test work while waiting at approval gates; never apply an unapproved remote migration.
+- Run lint, type checking, functional/security tests, and a production build before a local phase commit. Do not run development and production builds together in the same output directory.
 
 ## Collaboration protocol
 

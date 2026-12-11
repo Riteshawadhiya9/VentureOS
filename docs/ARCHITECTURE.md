@@ -67,7 +67,7 @@ Core authorization invariants:
 
 ## Reliability and data integrity
 
-Use transactions for connection state changes, access decisions, application uniqueness, booking allocation, notification creation, and moderation/audit mutations. Enforce unique constraints for active duplicate-sensitive records. Prevent overlapping mentor slots and double-booking at the database boundary. Use idempotency for retried mutations and Realtime reconciliation that does not duplicate messages.
+Use transactions for connection state changes, access decisions, application uniqueness, booking allocation, notification creation, and moderation/audit mutations. Enforce unique constraints for active duplicate-sensitive records. Prevent overlapping mentor slots and double-booking at the database boundary. Mentorship writes go through the authenticated `manage_mentorship` security-definer RPC with a fixed search path, completed-role checks, an advisory transaction lock, ownership checks, and serialized status transitions. Do not grant authenticated users direct booking or availability writes. Use a public, read-only open-slot RPC to omit slots with active requests from discovery without exposing booking records. Use idempotency for retried mutations and Realtime reconciliation that does not duplicate messages.
 
 ## Security and privacy
 
