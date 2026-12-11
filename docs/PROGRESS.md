@@ -1,5 +1,35 @@
 # VentureOS Progress
 
+## Phase 10 — Admin verification and moderation (2026-12-12)
+
+Implemented on `feature/phase-10-admin`, based on Phase 9-complete `main`. FR-09 scope in this milestone is verification decisions for existing startup, Investor, and Mentor verification records, reports for startup/job/post/comment targets, append-only audit events, and in-app notifications. No production migrations were applied and no permanent admin account or synthetic records were created.
+
+### Implementation
+
+- Replaced the `/admin` placeholder with the Stitch-derived dark emerald administration workspace: live platform counts, recent users/startups, pending verification queue, open report queue, decision forms with required reasons, recent audit history, responsive section navigation, and sign-out.
+- Added a server action that checks the authenticated user and admin role before calling the database RPC. The function independently checks `auth.uid()` and `private.is_admin()`.
+- Added `20261212090000_phase10_admin_moderation.sql`: startup verification timestamp; revoked direct authenticated updates to reports and verification requests; admin-only audit reads; row-locked verification/report decisions; target moderation; atomic audit insertion and notification; least-privilege RPC grants.
+- Added `20261212090100_phase10_trusted_verification_guard.sql` to permit the trusted database-owned decision RPC to set existing Mentor/Investor verification timestamps while keeping client changes blocked.
+- Added `20261212090200_phase10_respect_startup_moderation.sql` so public job reads require a published parent startup; owners and admins retain permitted access.
+- Added `/notifications` recipient-only view and linked it from role dashboards. Added verified-startup badges to public startup cards/details. The raw evidence storage path is not shown in the admin UI.
+- Updated generated database types, schema/architecture/route documentation, and agent status.
+
+### Testing and environment
+
+- Target: VentureOS-Testing (`pfqiqtftlzzotprljjin`, ACTIVE_HEALTHY). All three Phase 10 migrations were applied there only. Generated migration-history timestamps were repaired using the Supabase CLI without re-running SQL. The repository and test project now match for all 22 versions; `db push --dry-run --remote=pfqiqtftlzzotprljjin` reports up to date with no migrations, seeds, or roles pending. Original VentureOS production remains at its prior 19 migrations.
+- Rollback-only authenticated PostgreSQL workflow passed: verification approve/reject, startup verify timestamp, report resolve/dismiss, startup suspension, post removal, valid-state one-time decisions, five corresponding audit entries and notifications, and public denial for suspended startup/job records. Role and synthetic records were rolled back.
+- Security checks passed: anon cannot execute `admin_resolve_case`; authenticated can call only the protected RPC; report/verification tables deny direct authenticated UPDATE; audit table RLS is enabled and non-admin reads return no records; function is SECURITY DEFINER with empty `search_path`; non-admin RPC call returns permission denied.
+- Browser check confirmed unauthenticated `/admin` redirects to `/startups`. Authenticated visual/admin browser review was not completed because the available browser interface did not provide its required manual takeover control. The approved test-admin-account permission was not used; no account was created. Responsive CSS breakpoints were reviewed in code, but viewport-by-viewport visual inspection remains pending.
+- `npm run lint`: pass. `npx tsc --noEmit --incremental false`: pass. `npm run build`: pass; includes `/admin` and `/notifications` dynamic routes. Build may rewrite generated `next-env.d.ts`; it was restored before commit.
+
+### Remaining limits
+
+- Evidence attachments remain private references and are not previewed/downloaded in the queue; the UI states this explicitly.
+- Verification workflows are supported for startup, Investor, and Mentor records represented by the current schema. Founder/Talent general-account verification has no existing verification timestamp/contract and is not added here.
+- The admin queues load the first 50 open cases without pagination. Search, user-management actions, and knowledge-base/RAG administration are outside FR-09's minimum demonstration flow.
+- A persistent synthetic admin account was not created. Full signed-in browser review and responsive visual captures remain pending; SQL authorization and transaction tests cover privileged workflow behavior.
+- No production migration, production account, application seed data, or permanent synthetic test data was created.
+
 ## Phase 9 production deployment and merge completion (2026-12-11)
 
 The three approved Phase 9 migrations were applied sequentially to original VentureOS (`dnisflhwvnmwoqqrhxlq`) successfully. Post-deployment checks confirmed RLS, restricted table/column writes, fixed-search-path RPC grants, valid booking constraints, zero booking/slot rows, and zero accounts matching the Phase 9 email naming pattern. No testing data or credentials were transferred. Earlier statements below saying production was untouched describe the prior testing checkpoint.

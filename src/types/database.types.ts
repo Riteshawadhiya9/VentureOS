@@ -1046,6 +1046,7 @@ export type Database = {
           tagline: string | null
           team_size: number | null
           updated_at: string
+          verified_at: string | null
           website: string | null
         }
         ComputedFields: never
@@ -1066,6 +1067,7 @@ export type Database = {
           tagline?: string | null
           team_size?: number | null
           updated_at?: string
+          verified_at?: string | null
           website?: string | null
         }
         Update: {
@@ -1085,6 +1087,7 @@ export type Database = {
           tagline?: string | null
           team_size?: number | null
           updated_at?: string
+          verified_at?: string | null
           website?: string | null
         }
         Relationships: [
@@ -1196,6 +1199,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_resolve_case: {
+        Args: {
+          p_case_id: string
+          p_case_type: string
+          p_decision: string
+          p_reason: string
+        }
+        Returns: undefined
+      }
       get_open_mentor_slots: {
         Args: { p_mentor_id?: string; p_limit?: number }
         Returns: { slot_id: string; mentor_id: string; starts_at: string; ends_at: string }[]

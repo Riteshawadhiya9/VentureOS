@@ -4,7 +4,7 @@
 
 VentureOS is a full-stack startup ecosystem for founders, investors, mentors, and talent. The canonical product requirements are in [`prd.md`](./prd.md). The approved visual baseline is the Stitch export under [`stitch-designs/`](./stitch-designs/), including `ventureos_design_system.md` and the 38 supplied HTML screen designs.
 
-The planning and architecture set was approved. Phases 2 through 8 are complete; Phase 8 is merged on `main`. Phase 9 mentorship is implemented on `feature/phase-9-mentorship`, pushed to PR #3, and ready for human review. Consult `docs/PROGRESS.md` for the exact verification record before changing code.
+The planning and architecture set was approved. Phases 2 through 9 are complete and merged on `main`. Phase 10 FR-09 is being implemented on `feature/phase-10-admin`; use VentureOS-Testing only until human approval for production deployment. Consult `docs/PROGRESS.md` for the exact verification record before changing code.
 
 When documents disagree, use this precedence:
 
@@ -15,7 +15,7 @@ When documents disagree, use this precedence:
 
 ## Current status
 
-Phase 9 FR-08 is merged on `main` after production migration deployment and history reconciliation. Both VentureOS (`dnisflhwvnmwoqqrhxlq`) and VentureOS-Testing (`pfqiqtftlzzotprljjin`) have all 19 canonical migration versions; CLI dry runs report no pending SQL. Lifecycle, authorization, concurrency, public-slot filtering, and authenticated Mentor/Talent workflows passed. Synthetic accounts remain in the test project. See `docs/PROGRESS.md` for limitations and security notices. Phase 10 requires explicit approval.
+Phase 9 FR-08 is merged on `main` after production migration deployment and history reconciliation. Phase 10 FR-09 is implemented on `feature/phase-10-admin`: verification/report queues, admin-only transactional decisions, audit logging, affected-user notifications, and public verified-startup badges. Three additive Phase 10 migrations are applied only to VentureOS-Testing (`pfqiqtftlzzotprljjin`); its 22 migration versions match local and dry-run reports no pending work. Production remains unchanged at its 19 Phase 9 migrations. SQL authorization and rollback-only workflow tests pass. Authenticated browser review, queue evidence preview, and viewport screenshots remain pending; see `docs/PROGRESS.md` for details. Do not merge, deploy Phase 10 migrations to production, or start Phase 11 without approval.
 
 ## Quality-first implementation
 

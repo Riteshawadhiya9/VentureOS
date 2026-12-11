@@ -69,6 +69,8 @@ Core authorization invariants:
 
 Use transactions for connection state changes, access decisions, application uniqueness, booking allocation, notification creation, and moderation/audit mutations. Enforce unique constraints for active duplicate-sensitive records. Prevent overlapping mentor slots and double-booking at the database boundary. Mentorship writes go through the authenticated `manage_mentorship` security-definer RPC with a fixed search path, completed-role checks, an advisory transaction lock, ownership checks, and serialized status transitions. Do not grant authenticated users direct booking or availability writes. Use a public, read-only open-slot RPC to omit slots with active requests from discovery without exposing booking records. Use idempotency for retried mutations and Realtime reconciliation that does not duplicate messages.
 
+Admin verification and report decisions use `admin_resolve_case`, a fixed-empty-search-path SECURITY DEFINER function that rechecks `auth.uid()` and `private.is_admin()`. It locks each case row, enforces a single pending/open-to-final transition, updates supported target state, and writes the audit event plus recipient notification in the same transaction. Direct authenticated updates to moderation tables are revoked; audit reads are gated by an admin-only RLS policy. Public jobs are visible only while their parent startup is published.
+
 ## Security and privacy
 
 Enable RLS on every exposed table and Storage object. Keep private buckets private. Validate file type, size, and content; sanitize names/content; rate-limit auth, uploads, and chat; prevent XSS; avoid logging sensitive content. Document backup, deletion, retention, and account export decisions before production. Use synthetic demo records.
