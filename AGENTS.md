@@ -4,7 +4,7 @@
 
 VentureOS is a full-stack startup ecosystem for founders, investors, mentors, and talent. The canonical product requirements are in [`prd.md`](./prd.md). The approved visual baseline is the Stitch export under [`stitch-designs/`](./stitch-designs/), including `ventureos_design_system.md` and the 38 supplied HTML screen designs.
 
-The planning and architecture set was approved. Phases 2 through 8 are complete; Phase 8 is merged on `main`. Phase 9 mentorship is complete locally on `feature/phase-9-mentorship` and awaits human review. Consult `docs/PROGRESS.md` for verified implementation and testing details before changing code.
+The planning and architecture set was approved. Phases 2 through 8 are complete; Phase 8 is merged on `main`. Phase 9 mentorship is implemented on `feature/phase-9-mentorship`; its final authenticated Mentor browser verification is still pending. Consult `docs/PROGRESS.md` for the exact checkpoint before changing code.
 
 When documents disagree, use this precedence:
 
@@ -15,7 +15,7 @@ When documents disagree, use this precedence:
 
 ## Current status
 
-Phase 9 FR-08 is complete locally on `feature/phase-9-mentorship`; it has not been pushed or merged. Both Phase 9 migrations were applied only to the user-approved test project VentureOS-Testing (`pfqiqtftlzzotprljjin`); the production VentureOS project was not modified. Remote history contains all 18 repository migrations. PostgreSQL regression, role authorization, open-slot filtering, and three booking concurrency scenarios passed. Synthetic test users, slots, and bookings were removed and verified absent. Lint, typecheck, 7 dashboard tests, and production build passed; see `docs/PROGRESS.md` for warnings and limitations. Preserve the test-project/production boundary, existing accounts, Stitch references, and completed functionality. Do not push, merge, or start Phase 10 without approval.
+Phase 9 FR-08 is implemented locally on `feature/phase-9-mentorship`; PR #3 is open as a draft and is not merged. Three Phase 9 migrations are applied only to the user-approved test project VentureOS-Testing (`pfqiqtftlzzotprljjin`); production was not modified. Remote history contains 19 migrations (16 before Phase 9 and three Phase 9 migrations). PostgreSQL lifecycle, role authorization, concurrency, and public-slot filtering checks pass. A final SQL review found and fixed anonymous raw-table access that bypassed the public availability RPC. The approved synthetic Mentor account and its separate authenticated browser acceptance/decline flow are still pending; do not mark the PR ready until Talent status updates are verified. Lint, typecheck, 7 dashboard tests, and production build pass with documented environment warnings; see `docs/PROGRESS.md`. Preserve the test-project/production boundary, existing accounts, Stitch references, and completed functionality. Do not apply production migrations, merge, or start Phase 10 without approval.
 
 ## Quality-first implementation
 
