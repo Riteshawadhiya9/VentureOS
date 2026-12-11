@@ -15,7 +15,7 @@ When documents disagree, use this precedence:
 
 ## Current status
 
-Phase 9 FR-08 is implemented on `feature/phase-9-mentorship`; PR #3 is open and ready for review, not merged. Three Phase 9 migrations are applied only to the user-approved test project VentureOS-Testing (`pfqiqtftlzzotprljjin`); production was not modified. Remote history contains 19 migrations (16 before Phase 9 and three Phase 9 migrations). PostgreSQL lifecycle, role authorization, concurrency, and public-slot filtering checks pass. Authenticated browser tests passed for Mentor availability publishing, Talent booking requests, Mentor acceptance and decline, and persisted Talent status tracking. Both approved synthetic accounts are retained. Lint, typecheck, 7 dashboard tests, and production build pass with documented environment warnings; see `docs/PROGRESS.md`. Preserve the test-project/production boundary, existing accounts, Stitch references, and completed functionality. Do not apply production migrations, merge, or start Phase 10 without approval.
+Phase 9 FR-08 is merged on `main` after production migration deployment and history reconciliation. Both VentureOS (`dnisflhwvnmwoqqrhxlq`) and VentureOS-Testing (`pfqiqtftlzzotprljjin`) have all 19 canonical migration versions; CLI dry runs report no pending SQL. Lifecycle, authorization, concurrency, public-slot filtering, and authenticated Mentor/Talent workflows passed. Synthetic accounts remain in the test project. See `docs/PROGRESS.md` for limitations and security notices. Phase 10 requires explicit approval.
 
 ## Quality-first implementation
 

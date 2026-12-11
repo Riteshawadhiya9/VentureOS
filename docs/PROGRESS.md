@@ -1,5 +1,13 @@
 # VentureOS Progress
 
+## Phase 9 production deployment and merge completion (2026-12-11)
+
+The three approved Phase 9 migrations were applied sequentially to original VentureOS (`dnisflhwvnmwoqqrhxlq`) successfully. Post-deployment checks confirmed RLS, restricted table/column writes, fixed-search-path RPC grants, valid booking constraints, zero booking/slot rows, and zero accounts matching the Phase 9 email naming pattern. No testing data or credentials were transferred. Earlier statements below saying production was untouched describe the prior testing checkpoint.
+
+The migration API recorded generated timestamps. Using Supabase CLI v3.5.0 migration repair, canonical versions were marked applied and obsolete tracking entries reverted in both projects. No migration SQL was re-executed. An isolated CLI home at D:\SupabaseCLIHome with SUPABASE_TELEMETRY_DISABLED=true resolved the telemetry write failure. All 19 local versions match both remote histories. Explicit db push --dry-run calls for both refs returned upToDate=true with no migrations, seeds, or roles pending. Pre-repair history snapshots are saved under D:\SupabaseCLIHome.
+
+PR #3 was rechecked at head a2c8240, remained mergeable, and had no unresolved inline review threads. It was merged after reconciliation and successful dry runs. Local main was synchronized with origin/main, and annotated tag phase-9-complete was pushed. Phase 10 remains unauthorized.
+
 ## Phase 9 — Mentorship and booking (implementation and authenticated browser verification complete; 2026-12-11)
 
 Implemented on branch `feature/phase-9-mentorship`; PR #3 targets `main`. The user-approved isolated target was VentureOS-Testing (`pfqiqtftlzzotprljjin`, Singapore). Project identity and healthy status were verified immediately before each remote migration. Sixteen pre-Phase-9 migrations and three Phase 9 migrations are applied there; remote history contains all 19 in order. The original VentureOS project was not modified. Both approved synthetic accounts are retained, as are their profiles and the Phase 9 booking records used for future testing.
