@@ -2,7 +2,7 @@
 
 ## Phase 9 — Mentorship and booking (complete locally; 2026-12-11)
 
-Implemented on local branch `feature/phase-9-mentorship`; no push or merge performed. The user-approved isolated target was VentureOS-Testing (`pfqiqtftlzzotprljjin`, Singapore). Project identity and healthy status were verified before mutations. All 17 existing repository migrations and both Phase 9 migrations applied there; remote history contains all 18 in order. The original VentureOS project was not modified. Synthetic fixtures were removed after testing and final counts are zero for Phase 9 synthetic users, slots, and bookings.
+Implemented on local branch `feature/phase-9-mentorship`; no push or merge performed. The user-approved isolated target was VentureOS-Testing (`pfqiqtftlzzotprljjin`, Singapore). Project identity and healthy status were verified before mutations. All 17 existing repository migrations and both Phase 9 migrations applied there; remote history contains all 18 in order. The original VentureOS project was not modified. Automated-test fixtures were removed after the initial test run. The authenticated browser follow-up below subsequently created a retained synthetic Talent account, two cancelled bookings, and one available synthetic slot for UI verification.
 
 ### Database and authorization
 
@@ -24,8 +24,17 @@ Implemented on local branch `feature/phase-9-mentorship`; no push or merge perfo
 - `npm run typecheck`: passed.
 - `node --test src/lib/dashboard/data.test.mjs`: 7/7 passed.
 - `npm run build` with `VENTUREOS_BUILD_DIR=.next-phase9-final`: passed and generated all 22 static pages. Existing Supabase Realtime Node API-in-Edge-Runtime warnings remain. Reusing stale `.next-build` first failed with the known OneDrive `EINVAL` readlink issue; a fresh output directory succeeded.
-- Authenticated RPC authorization, lifecycle, and concurrency were tested directly against PostgreSQL with synthetic role claims. An authenticated synthetic account was not used for end-to-end browser form submission; browser verification covered public discovery/profile UI. `mentor_profiles` has no structured industry field, so industry search matches public profile text and expertise tags. Payments and video meetings remain outside FR-08.
+- Authenticated RPC authorization, lifecycle, and concurrency were tested directly against PostgreSQL with synthetic role claims. The browser follow-up below additionally tested Talent sign-in, booking submission, cancellation, slot release, rebooking, and persistence. Mentor decision controls remain unverified in a separate authenticated browser session. `mentor_profiles` has no structured industry field, so industry search matches public profile text and expertise tags. Payments and video meetings remain outside FR-08.
 - Both Phase 9 migrations, regression scripts, and documentation are committed locally on this branch. Production data, production credentials, accounts, and Storage files were not copied or changed. Phase 10 is not authorized.
+
+### Phase 9 authenticated browser follow-up (2026-12-11)
+
+- Investigated the expired verification link against VentureOS-Testing only (`pfqiqtftlzzotprljjin`). The controlled Talent account is confirmed (`email_confirmed_at` set), has `role=talent`, and completed onboarding. No Auth Admin confirmation or email-verification setting change was needed.
+- Auth edge logs show two verification requests returned HTTP 303 and four resend requests returned HTTP 200; no 429/rate-limit response appeared in the reviewed window. The first link was consumed, but its application PKCE exchange failed after the link was opened in a different browser context. Reopening the consumed link returned the same redirect status; it was not a fresh usable token. Resend on the already-confirmed account did not produce a new usable link.
+- Signed in through the normal application sign-in flow in the in-app browser. The Talent dashboard loaded with the authenticated session. Submitted a mentorship request through the mentor profile UI; the `requested` booking appeared in session history and was independently confirmed in PostgreSQL for that account, mentor, and slot. The booking RPC and authenticated database requests returned HTTP 200.
+- Cancelled the request through the Talent UI and confirmed `cancelled` persisted. The slot returned to public availability, a second request succeeded, and that request was also cancelled. The test project now contains two cancelled synthetic booking-history rows and the available test slot; no active booking remains. The synthetic Talent account and its profile are retained for future manual testing.
+- The PostgreSQL regression covers mentor acceptance, decline, participant visibility, cross-account denial, lifecycle transitions, and concurrency. Mentor decision controls have not yet been exercised through a separate authenticated browser session; this remains a non-blocking UI verification limitation.
+- No migration or production project was touched, and no test account was deleted. The test account and records are isolated to VentureOS-Testing. Remove the two exact synthetic booking rows, slot, and test mentor fixture after review; get user confirmation before deleting the retained Talent account.
 ## Phase 8 jobs and internship marketplace — implementation checkpoint (2026-12-05)
 
 ### Final live verification (2026-12-10)
