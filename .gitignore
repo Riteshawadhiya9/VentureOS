@@ -2,6 +2,8 @@
 node_modules/
 .next/
 .next-build/
+.next-phase10-test/
+.next-phase10-final/
 .phase7-test/
 out/
 dist/

@@ -15,7 +15,9 @@ When documents disagree, use this precedence:
 
 ## Current status
 
-Phase 9 FR-08 is merged on `main` after production migration deployment and history reconciliation. Phase 10 FR-09 is implemented on `feature/phase-10-admin`: verification/report queues, admin-only transactional decisions, audit logging, affected-user notifications, and public verified-startup badges. Three additive Phase 10 migrations are applied only to VentureOS-Testing (`pfqiqtftlzzotprljjin`); its 22 migration versions match local and dry-run reports no pending work. Production remains unchanged at its 19 Phase 9 migrations. SQL authorization and rollback-only workflow tests pass. Authenticated browser review, queue evidence preview, and viewport screenshots remain pending; see `docs/PROGRESS.md` for details. Do not merge, deploy Phase 10 migrations to production, or start Phase 11 without approval.
+Phase 10 admin workflows have passed authenticated testing in VentureOS-Testing: one startup verification approval, one rejection, and one report resolution with post removal. Each case has one matching audit record and recipient notification. Guest route denial and simulated Mentor/Talent RLS checks passed. Responsive width checks, final lint, non-incremental typecheck, 10 Node tests, and isolated production build pass with known Realtime Edge warnings. Founder/Investor authenticated browser testing and production migrations remain pending. Consult `docs/PROGRESS.md` for the release gates.
+
+Phase 9 FR-08 is merged on `main` after production migration deployment and history reconciliation. Phase 10 FR-09 is implemented on `feature/phase-10-admin`: verification/report queues, admin-only transactional decisions, audit logging, affected-user notifications, and public verified-startup badges. Three additive Phase 10 migrations are applied only to VentureOS-Testing (`pfqiqtftlzzotprljjin`); its 22 migration versions match local and dry-run reports no pending work. Production remains unchanged at its 19 Phase 9 migrations. SQL authorization and rollback-only workflow tests and the three authenticated synthetic decisions pass. The 390/768/1440px overflow checks pass; queue evidence preview and full non-admin browser coverage remain pending. See `docs/PROGRESS.md` for details. Do not merge, deploy Phase 10 migrations to production, or start Phase 11 without approval.
 
 ## Quality-first implementation
 
@@ -54,6 +56,7 @@ Phase 9 FR-08 is merged on `main` after production migration deployment and hist
 - Proposed stack: Next.js App Router, TypeScript, Tailwind CSS, accessible reusable components, Supabase PostgreSQL/Auth/Private Storage/Realtime, and Vercel/Supabase managed deployment.
 - Enforce authorization in the database with RLS and repeat sensitive permission checks in server-side operations.
 - Keep provider keys and service-role credentials server-side.
+- Before final production deployment or user-facing launch, custom Supabase Auth SMTP and end-to-end delivery checks for signup confirmation, resend, and password recovery are mandatory. Keep email confirmation enabled; verify sender-domain authentication, provider delivery/bounce events, callback allowlists, and Supabase Auth logs. Do not change production SMTP/Auth settings without separate explicit approval, and never put SMTP secrets or recovery tokens in chat or source control.
 - Add the optional Python/FastAPI RAG service only if the approved implementation needs it; pgvector may remain in the same PostgreSQL instance.
 - Use UTC timestamps, UUIDs, foreign keys, indexes for discovery/membership, transactions for state changes, and documented deletion/retention rules.
 
