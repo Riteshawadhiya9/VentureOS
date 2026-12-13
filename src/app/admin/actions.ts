@@ -15,6 +15,11 @@ export async function decideAdminCase(formData: FormData) {
   if (!uuid.test(caseId) || !allowed.includes(decision) || reason.length < 3 || reason.length > 1200) {
     redirect("/admin?result=invalid");
   }
+  // The queue cannot yet review private evidence. Keep this server-side gate
+  // even though the approval control is absent from the page.
+  if (caseType === "verification" && decision === "approve") {
+    redirect("/admin?result=evidence_required");
+  }
 
   const client = await createSupabaseServerClient();
   const { data: { user } } = await client.auth.getUser();
