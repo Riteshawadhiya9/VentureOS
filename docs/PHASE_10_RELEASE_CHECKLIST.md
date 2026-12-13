@@ -2,6 +2,12 @@
 
 Status: **NO-GO**. This is a review and execution checklist, not authorization to deploy. Target production project: `dnisflhwvnmwoqqrhxlq`; isolated Testing project: `pfqiqtftlzzotprljjin`. Confirm the project reference again immediately before every stateful operation. Never transfer Testing identities, fixtures, credentials, or private files to production.
 
+## Development merge policy
+
+- The project owner confirmed on 2026-12-13 that this individual final-year project has never been deployed to Vercel or another hosting platform. The repository's only GitHub Actions workflow runs `npm ci`, lint, nonincremental typecheck, unit tests, and build; it contains no deployment or migration step. Recheck hosting links and automation before each future development merge.
+- A development-only merge may proceed after a documented AI code/security review with no unresolved merge-blocking finding, green CI on the exact PR head, passing relevant rollback-only database regression and cleanup checks in Testing, and explicit project-owner acceptance of that head. An independent human review is not required for this individual project's development merge. Record the reviewer as AI, never as a human reviewer.
+- This development merge policy does not authorize production deployment, migration application, production Admin provisioning, or reopening verification approvals. All production gates below remain mandatory, including an independent human review before production release.
+
 ## Current evidence and migration order
 
 - Reviewed PR head at the release-readiness checkpoint: `1f175c247e2507d4bedc17a8ed56010afb8b3697`. Recheck the head, CI, human review, and working tree immediately before release.
@@ -38,7 +44,7 @@ Status: **NO-GO**. This is a review and execution checklist, not authorization t
 
 ## Independent review and deployment preflight
 
-- Obtain an independent **human** approval on the exact PR head. Recheck unresolved threads, CI, dependency changes, and all seven migration files. An automated review does not satisfy this gate.
+- Before **production deployment**, obtain an independent **human** security/code approval on the exact release head. Recheck unresolved threads, CI, dependency changes, and all seven migration files. An AI review does not satisfy this production gate even when it supported a development-only merge.
 - Reconfirm production project ref, healthy status, 19 existing migration versions, catalog compatibility, policies, table/column grants, inherited role privileges, function ownership and EXECUTE, enabled triggers, and relevant data constraints. Record the baseline and current Security Advisor findings. Stop on any unexpected drift.
 - Run a **dry run only** with the installed CLI after checking its `db push --help` output, for example `supabase db push --dry-run --skip-vault --remote=dnisflhwvnmwoqqrhxlq`. It must list exactly seven approved pending migrations in version order, with no seed/role changes. Never bypass a safety rejection or automatically repair migration history.
 
