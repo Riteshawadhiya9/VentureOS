@@ -92,6 +92,8 @@ Phase 8 migration 016 constrains listing fields, permits only completed Founders
 
 `audit_logs`: append-only actor, action, target, metadata, timestamp. Privileged mutations must create audit entries without exposing private content in logs.
 
+Phase 10 adds `startups.verified_at` and a narrowly granted `public.admin_resolve_case` transaction. Verification targets use the existing startup, investor-profile, and mentor-profile verification timestamps. Report resolution may suspend a published startup, close a published job, or remove a published post/comment; dismissal leaves content unchanged. The RPC locks the case row, accepts only pending/open states, updates the case and target, inserts an audit event, and notifies the requester/reporter atomically. Authenticated direct updates to reports and verification requests are revoked. Audit log reads are admin-only under RLS; clients have no write grant. The jobs public-read policy requires the parent startup to remain published, so suspension also hides its public jobs.
+
 ## RAG tables (P2)
 
 `knowledge_documents`: owner/source metadata, source URL, publication/version date, visibility/access scope, status, extraction/indexing status, deletion/revocation timestamps.

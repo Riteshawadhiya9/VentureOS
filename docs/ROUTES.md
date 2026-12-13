@@ -63,7 +63,7 @@ Status: Implemented through Phase 7; Phase 8 recruitment routes are in verificat
 | Route | Access | Stitch reference |
 |---|---|---|
 | `/copilot` | Authenticated; P2 | `page_12_venture_copilot_ai` |
-| `/admin` | Admin | `page_13_admin_dashboard` |
+| `/admin` | Server-verified admin; live verification and report queues, audit log | `page_13_admin_dashboard` |
 | `/admin/knowledge` | Admin; P2 | `rag_knowledge_base_manager` |
 
 ## Shared state routes
