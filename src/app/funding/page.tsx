@@ -1,117 +1,37 @@
+import Link from "next/link";
 import { PublicNavbar } from "@/components/public/public-navbar";
 import { PublicFooter } from "@/components/public/public-footer";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { fundingQuery } from "@/lib/funding/validation";
 
-export default function FundingOpportunitiesScreen() {
-  return (
-    <div className="min-h-screen overflow-x-hidden bg-surface font-body text-on-surface">
-      <PublicNavbar />
-      <div className="relative">{
-  <div className="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+export const dynamic = "force-dynamic";
+const PAGE_SIZE = 9;
+type Params = Promise<Record<string, string | string[] | undefined>>;
+const input = "min-h-10 w-full rounded border border-outline bg-surface-container-low px-3.5 py-2.5 text-sm text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
 
-    
-    
-
-    <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 md:px-6 lg:px-8 py-10 lg:py-14 flex flex-col gap-10">
-
-      
-      <section className="flex flex-col gap-6">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-          <div>
-            <h1 className="font-display text-display-lg-mobile lg:text-display-lg text-on-surface mb-2" data-design-text-token="display-lg">Fuel your next breakthrough.</h1>
-            <p className="font-body text-body-lg text-on-surface-variant" data-design-text-token="body-lg">Discover non-dilutive government grants, accelerators, incubators, and venture capital programs.</p>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="px-3.5 py-1.5 rounded-full bg-surface-container border border-outline font-mono text-mono-sm text-on-primary-container tabular-nums" data-design-text-token="mono-sm">3 Saved · 2 Applied</span>
-          </div>
-        </div>
-
-        <div className="bg-surface-container border border-outline rounded-xl p-4 lg:p-5 flex flex-col gap-4">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
-            <div className="md:col-span-6 relative flex items-center">
-              <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3.5 pointer-events-none">search</span>
-              <input type="search" placeholder="Search grants, accelerators, or eligibility criteria..." className="w-full pl-10 pr-3.5 py-2.5 rounded bg-surface-container-low border border-outline text-on-surface placeholder-on-surface-variant/60 font-body text-body-md focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary" />
-            </div>
-            <div className="md:col-span-3">
-              <select aria-label="Filter by program category" className="w-full px-3.5 py-2.5 rounded bg-surface-container-low border border-outline text-on-surface font-body text-body-md focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
-                <option>All Categories</option>
-                <option>Government Grant</option>
-                <option>Accelerator</option>
-                <option>Incubator</option>
-                <option>Startup Competition</option>
-                <option>Venture Capital</option>
-              </select>
-            </div>
-            <div className="md:col-span-3">
-              <select aria-label="Filter by eligibility" className="w-full px-3.5 py-2.5 rounded bg-surface-container-low border border-outline text-on-surface font-body text-body-md focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
-                <option>All Eligibility</option>
-                <option>DPIIT Recognized</option>
-                <option>Pre-Revenue / Idea</option>
-                <option>Climate / DeepTech</option>
-                <option>Women-Led Ventures</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button data-component-id="chip-filter-selected" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary-container border border-primary text-on-primary-container font-label text-label-md">
-              <span data-design-text-token="label-md">Open Deadlines</span>
-            </button>
-            <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-container-low border border-outline text-on-surface-variant font-label text-label-md hover:border-primary hover:text-on-surface">
-              <span data-design-text-token="label-md">Non-Dilutive Grants</span>
-            </button>
-            <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-container-low border border-outline text-on-surface-variant font-label text-label-md hover:border-primary hover:text-on-surface">
-              <span data-design-text-token="label-md">Accelerators</span>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      
-      <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-
-        
-        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" className="bg-surface-container border border-outline rounded-lg p-6 flex flex-col justify-between gap-5 hover:border-primary/60 transition-colors duration-state-change">
-          
-          <div className="flex flex-col gap-2.5">
-            <p className="font-mono text-title-md text-accent tabular-nums" data-design-text-token="title-md">Up to ₹50,00,000 (~$60K)</p>
-            <p className="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Eligibility: DPIIT-recognized startups incorporated &lt;2 years ago.</p>
-          </div>
-          
-        </article>
-
-        
-        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" className="bg-surface-container border border-outline rounded-lg p-6 flex flex-col justify-between gap-5 hover:border-primary/60 transition-colors duration-state-change">
-          
-          <div className="flex flex-col gap-2.5">
-            <p className="font-mono text-title-md text-accent tabular-nums" data-design-text-token="title-md">$500,000 Standard Deal</p>
-            <p className="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Eligibility: Global tech founders at idea, prototype, or early-revenue stage.</p>
-          </div>
-          
-        </article>
-
-        
-        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" className="bg-surface-container border border-outline rounded-lg p-6 flex flex-col justify-between gap-5 hover:border-primary/60 transition-colors duration-state-change">
-          
-          <div className="flex flex-col gap-2.5">
-            <p className="font-mono text-title-md text-accent tabular-nums" data-design-text-token="title-md">₹25L Grant + Lab Access</p>
-            <p className="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Eligibility: Hardware, robotics, and clean-energy IP-driven teams.</p>
-          </div>
-          
-        </article>
-
-      </section>
-
-    </main>
-
-    
-    
-
-  </div>
-
-
-}</div>
-      <PublicFooter />
-    </div>
-  );
+export default async function FundingDirectory({ searchParams }: { searchParams: Params }) {
+  const filters = fundingQuery(await searchParams);
+  const client = await createSupabaseServerClient();
+  let query = client.from("funding_opportunities").select("id,title,eligibility,deadline,source_url,source_version,created_at", { count: "exact" }).eq("status", "published");
+  if (filters.q) query = query.or(`title.ilike.%${filters.q}%,eligibility.ilike.%${filters.q}%`);
+  if (filters.deadline === "open") query = query.gte("deadline", new Date().toISOString());
+  if (filters.deadline === "undated") query = query.is("deadline", null);
+  query = filters.sort === "title" ? query.order("title").order("id") :
+    filters.sort === "deadline" ? query.order("deadline", { ascending: true, nullsFirst: false }).order("id") :
+      query.order("created_at", { ascending: false }).order("id");
+  const { data, count, error } = await query.range((filters.page - 1) * PAGE_SIZE, filters.page * PAGE_SIZE - 1);
+  const pages = Math.max(1, Math.ceil((count ?? 0) / PAGE_SIZE));
+  const pageUrl = (page: number) => `/funding?${new URLSearchParams({ ...(filters.q ? { q: filters.q } : {}), deadline: filters.deadline, sort: filters.sort, page: String(page) })}`;
+  return <div className="min-h-screen overflow-x-hidden bg-surface font-body text-on-surface"><PublicNavbar/>
+    <main className="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 py-10 md:px-6 lg:px-8 lg:py-14">
+      <header className="flex flex-wrap items-end justify-between gap-4"><div><h1 className="font-display text-display-lg-mobile lg:text-display-lg">Fuel your next breakthrough.</h1><p className="mt-2 text-body-lg text-on-surface-variant">Explore Admin-curated funding programs and apply on their official external sites.</p></div><span className="rounded-full border border-outline bg-surface-container px-3.5 py-1.5 font-mono text-sm text-on-primary-container tabular-nums">{error ? "Listings unavailable" : `${count ?? 0} published programs`}</span></header>
+      <form action="/funding" className="grid gap-3 rounded-xl border border-outline bg-surface-container p-4 md:grid-cols-12 lg:p-5">
+        <label className="md:col-span-6"><span className="sr-only">Search programs and eligibility</span><input name="q" type="search" maxLength={80} defaultValue={filters.q} placeholder="Search programs or eligibility" className={input}/></label>
+        <label className="md:col-span-3"><span className="sr-only">Deadline filter</span><select name="deadline" defaultValue={filters.deadline} className={input}><option value="all">All deadlines</option><option value="open">Open deadlines</option><option value="undated">No deadline listed</option></select></label>
+        <label className="md:col-span-3"><span className="sr-only">Sort programs</span><select name="sort" defaultValue={filters.sort} className={input}><option value="newest">Recently added</option><option value="deadline">Nearest deadline</option><option value="title">Title A–Z</option></select></label>
+        <div className="flex flex-wrap gap-3 md:col-span-12"><button className="rounded bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary focus-visible:ring-2 focus-visible:ring-accent">Apply filters</button><Link href="/funding" className="rounded border border-outline px-5 py-2.5 text-sm hover:border-primary">Reset filters</Link></div>
+      </form>
+      {error ? <p role="alert" className="rounded-xl border border-outline bg-surface-container p-6 text-error">Funding opportunities could not be loaded. Refresh to retry.</p> : !data?.length ? <p className="rounded-xl border border-dashed border-outline bg-surface-container p-8 text-on-surface-variant">No published funding programs match these filters. Try resetting them.</p> : <section aria-label="Published funding programs" className="grid items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">{data.map(item => <article key={item.id} className="flex min-w-0 flex-col gap-5 rounded-lg border border-outline bg-surface-container p-6 transition-colors hover:border-primary/60"><div className="flex-1"><p className="mb-3 text-xs font-medium uppercase tracking-wide text-accent">Funding program</p><h2 className="font-headline text-xl text-on-surface"><Link href={`/funding/${item.id}`} className="hover:text-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{item.title}</Link></h2><p className="mt-3 line-clamp-3 text-sm leading-relaxed text-on-surface-variant">{item.eligibility || "Review the official program page for eligibility."}</p></div><div className="flex flex-wrap items-center justify-between gap-3 border-t border-outline pt-4 text-xs text-on-surface-variant"><span>{item.deadline ? `Deadline ${new Date(item.deadline).toLocaleDateString("en-IN", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" })}` : "Deadline not listed"}</span><Link href={`/funding/${item.id}`} className="font-medium text-on-primary-container underline underline-offset-4">View program</Link></div></article>)}</section>}
+      {!error && pages > 1 && <nav aria-label="Funding pages" className="flex items-center justify-center gap-4 text-sm">{filters.page > 1 && <Link href={pageUrl(filters.page - 1)} className="rounded border border-outline px-4 py-2 hover:border-primary">Previous</Link>}<span>Page {filters.page} of {pages}</span>{filters.page < pages && <Link href={pageUrl(filters.page + 1)} className="rounded border border-outline px-4 py-2 hover:border-primary">Next</Link>}</nav>}
+    </main><PublicFooter/></div>;
 }
-

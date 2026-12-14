@@ -62,9 +62,9 @@ Phase 8 migration 016 constrains listing fields, permits only completed Founders
 
 ## Funding, community, and saves
 
-`funding_opportunities`: ID, title, official source URL, eligibility, deadline, status, source/version metadata.
+`funding_opportunities`: ID, title, official HTTPS source URL, eligibility/program summary, deadline, draft/published/archived status, source/version reference. Only Admin may write. Public reads include published rows only; the Phase 11 additive migration, applied only to Testing, separates anon reads from authenticated Admin draft reads, strengthens URL host format validation, and audits curation writes through a private trigger. Admins still verify that a source domain is official before publication.
 
-`funding_tracking`: user ID, opportunity ID, personal status, timestamps; unique pair. VentureOS records tracking only and does not submit external applications.
+`funding_tracking`: user ID, opportunity ID, personal status (`saved`, `planning`, `applied`, `closed`), timestamps; unique pair. The Phase 11 migration makes this the single save/status record, grants owner-scoped unsave, limits API updates to `status`, and permits new saves only for published opportunities. `applied` is a user's personal report of an external action; VentureOS does not submit applications.
 
 `posts`: author ID, body/media metadata, status, timestamps.
 

@@ -1,6 +1,6 @@
 # VentureOS Routes
 
-Status: Implemented through Phase 7; Phase 8 recruitment routes are in verification.
+Status: Phase 10 development code is merged. Phase 11 funding routes are implemented and validated on VentureOS-Testing; production deployment remains pending.
 
 ## Public and discovery routes
 
@@ -16,8 +16,8 @@ Status: Implemented through Phase 7; Phase 8 recruitment routes are in verificat
 | `/mentors` | Public | `page_06_mentorship_directory` |
 | `/mentors/[id]` | Public | `mentor_profile` |
 | `/mentors/[id]/book` | Authenticated | `book_mentorship_session` |
-| `/funding` | Public | `page_07_funding_opportunities` |
-| `/funding/[id]` | Public | `funding_opportunity_details` |
+| `/funding` | Public published opportunities; live search, deadline filter, sort, pagination | `page_07_funding_opportunities` |
+| `/funding/[id]` | Published detail; signed-in users save and track their own status | `funding_opportunity_details` |
 | `/community` | Authenticated | `page_08_community_feed` |
 
 ## Auth and onboarding
@@ -64,6 +64,7 @@ Status: Implemented through Phase 7; Phase 8 recruitment routes are in verificat
 |---|---|---|
 | `/copilot` | Authenticated; P2 | `page_12_venture_copilot_ai` |
 | `/admin` | Server-verified admin; live verification and report queues, audit log | `page_13_admin_dashboard` |
+| `/admin/funding` | Server-verified Admin; create, edit, publish, archive sourced programs | Phase 11 extension of Admin console |
 | `/admin/knowledge` | Admin; P2 | `rag_knowledge_base_manager` |
 
 ## Shared state routes
