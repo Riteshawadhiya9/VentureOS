@@ -35,6 +35,6 @@ jobs:
       - name: Typecheck without incremental cache
         run: node node_modules/typescript/bin/tsc --noEmit --incremental false
       - name: Run Node unit tests
-        run: node --test src/lib/profile/validation.test.cjs src/lib/dashboard/data.test.mjs
+        run: node --test
       - name: Build production application
         run: npm run build

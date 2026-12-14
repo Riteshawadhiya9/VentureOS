@@ -26,7 +26,7 @@ export async function refreshSupabaseSession(request: NextRequest) {
     return redirect;
   }
   const path = request.nextUrl.pathname;
-  const protectedPath = path === "/community" || path === "/settings" || path === "/messages" || path === "/connections" || path === "/notifications" || path === "/saved" || path.startsWith("/dashboard") || path.startsWith("/onboarding") || path.startsWith("/admin") || path.startsWith("/copilot") || path === "/reset-password";
+  const protectedPath = path === "/community" || path.startsWith("/community/") || path === "/settings" || path === "/messages" || path === "/connections" || path === "/notifications" || path === "/saved" || path.startsWith("/dashboard") || path.startsWith("/onboarding") || path.startsWith("/admin") || path.startsWith("/copilot") || path === "/reset-password";
   if (protectedPath && !user) {
     const target = new URL("/sign-in", request.url);
     if (path !== "/reset-password") target.searchParams.set("next", path);
