@@ -1,6 +1,6 @@
 # VentureOS Routes
 
-Status: Phase 10 development code is merged. Phase 11 funding routes are implemented and validated on VentureOS-Testing; production deployment remains pending.
+Status: Phase 10 and 11 development code is merged. Phase 12 community routes and migrations are validated on VentureOS-Testing; production deployment remains pending.
 
 ## Public and discovery routes
 
@@ -18,7 +18,8 @@ Status: Phase 10 development code is merged. Phase 11 funding routes are impleme
 | `/mentors/[id]/book` | Authenticated | `book_mentorship_session` |
 | `/funding` | Public published opportunities; live search, deadline filter, sort, pagination | `page_07_funding_opportunities` |
 | `/funding/[id]` | Published detail; signed-in users save and track their own status | `funding_opportunity_details` |
-| `/community` | Authenticated | `page_08_community_feed` |
+| `/community` | Authenticated paginated feed; member posts, likes, reports | `page_08_community_feed` |
+| `/community/[id]` | Authenticated post thread; comments, author controls, likes, reports | `page_08_community_feed` |
 
 ## Auth and onboarding
 

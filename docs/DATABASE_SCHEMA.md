@@ -66,11 +66,11 @@ Phase 8 migration 016 constrains listing fields, permits only completed Founders
 
 `funding_tracking`: user ID, opportunity ID, personal status (`saved`, `planning`, `applied`, `closed`), timestamps; unique pair. The Phase 11 migration makes this the single save/status record, grants owner-scoped unsave, limits API updates to `status`, and permits new saves only for published opportunities. `applied` is a user's personal report of an external action; VentureOS does not submit applications.
 
-`posts`: author ID, body/media metadata, status, timestamps.
+`posts`: author ID, text body, status, timestamps. Phase 12 enforces authenticated-only direct reads, owner edits and terminal soft removal, and a transition guard in Testing; Admin report moderation remains a separate audited RPC. Removed content is retained for author/Admin moderation and dispute review and has no automatic purge rule.
 
-`comments`: post ID, author ID, body, status, timestamps.
+`comments`: post ID, author ID, text body, status, timestamps. Phase 12 enforces published-parent creation, owner edits and terminal soft removal in Testing, and hides comments under removed parents from unrelated readers.
 
-`likes`: post ID, user ID; unique pair.
+`likes`: post ID, user ID; unique pair. Phase 12 enforces a published-parent insert check and authenticated-only reads for visible posts in Testing.
 
 `saved_items`: user ID, entity type, entity ID; unique combination and server validation that the target exists/is eligible.
 
