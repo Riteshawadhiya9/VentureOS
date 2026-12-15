@@ -26,7 +26,7 @@ export async function refreshSupabaseSession(request: NextRequest) {
     return redirect;
   }
   const path = request.nextUrl.pathname;
-  const protectedPath = path === "/community" || path.startsWith("/community/") || path === "/settings" || path === "/messages" || path === "/connections" || path === "/notifications" || path === "/saved" || path.startsWith("/dashboard") || path.startsWith("/onboarding") || path.startsWith("/admin") || path.startsWith("/copilot") || path === "/reset-password";
+  const protectedPath = path === "/community" || path.startsWith("/community/") || path === "/settings" || path === "/mfa" || path === "/messages" || path === "/connections" || path === "/notifications" || path === "/saved" || path.startsWith("/dashboard") || path.startsWith("/onboarding") || path.startsWith("/admin") || path.startsWith("/copilot") || path === "/reset-password";
   if (protectedPath && !user) {
     const target = new URL("/sign-in", request.url);
     if (path !== "/reset-password") target.searchParams.set("next", path);
@@ -38,6 +38,10 @@ export async function refreshSupabaseSession(request: NextRequest) {
       const { data: profile } = await client.from("profiles").select("role,onboarding_status").eq("user_id", user.id).maybeSingle();
       if (!profile || profile.onboarding_status !== "complete") return go(new URL("/onboarding/role", request.url));
       if (path.startsWith("/admin") && profile.role !== "admin") return go(new URL("/startups", request.url));
+      if (path.startsWith("/admin")) {
+        const { data: allowed, error } = await client.rpc("admin_access_status");
+        if (error || !allowed) return go(new URL("/mfa", request.url));
+      }
       if (path.startsWith("/dashboard/startups") || path.startsWith("/dashboard/jobs") || path === "/dashboard/pitch-decks") {
         if (profile.role !== "founder") return go(new URL(destination(profile), request.url));
       } else if (path.startsWith("/dashboard/resumes")) {

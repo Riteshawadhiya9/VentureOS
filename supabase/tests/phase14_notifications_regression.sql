@@ -21,6 +21,27 @@ declare
   results jsonb := '[]'; item jsonb;
 begin
   begin
+
+    -- Synthetic MFA factors and operator mapping exist only inside the rolled-back fixture.
+    if to_regclass('private.admin_mfa_factors') is not null then
+      declare f uuid; sid uuid := gen_random_uuid(); begin
+        select id into f from auth.mfa_factors where user_id='1e35f371-57e2-432e-9aaa-c5e363ad6e9f'
+          and factor_type::text='totp' and status::text='verified' limit 1;
+        if f is null then
+          f := gen_random_uuid();
+          insert into auth.mfa_factors(id,user_id,factor_type,status,created_at,updated_at)
+          values(f,'1e35f371-57e2-432e-9aaa-c5e363ad6e9f','totp','verified',now(),now());
+        end if;
+        insert into private.admin_mfa_factors(user_id,factor_id)
+          values('1e35f371-57e2-432e-9aaa-c5e363ad6e9f',f)
+          on conflict(user_id) do update set factor_id=excluded.factor_id;
+        insert into auth.sessions(id,user_id,factor_id,aal,created_at,updated_at)
+          values(sid,'1e35f371-57e2-432e-9aaa-c5e363ad6e9f',f,'aal2',now(),now());
+        perform set_config('phase15.test_session',sid::text,true);
+      end;
+    end if;
+
+    perform set_config('request.jwt.claims',jsonb_build_object('aal','aal2','session_id',current_setting('phase15.test_session',true))::text,true);
     if current_user <> 'postgres' or (select count(*) from p14_profiles)<>3
        or not exists(select 1 from public.profiles where user_id=a and role='mentor' and onboarding_status='complete')
        or not exists(select 1 from public.profiles where user_id=b and role='talent' and onboarding_status='complete')

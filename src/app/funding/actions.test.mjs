@@ -35,6 +35,7 @@ function load({ user = { id: member, email_confirmed_at: "2026-12-13T00:00:00Z" 
   const require = (name) => {
     if (name === "next/cache") return { revalidatePath() {} };
     if (name === "@/lib/supabase/server") return { createSupabaseServerClient: async () => client };
+    if (name === "@/lib/auth/admin") return { hasAdminAccess: async () => false };
     if (name === "@/lib/funding/validation") return { fundingStatuses: ["saved", "planning", "applied", "closed"], officialFundingUrl: value => value, fundingFields: () => ({}) };
     throw new Error(`Unexpected module ${name}`);
   };

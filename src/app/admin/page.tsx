@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { hasAdminAccess } from "@/lib/auth/admin";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { decideAdminCase, signOutAdmin } from "./actions";
 
@@ -36,6 +37,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
   if (!user) redirect("/sign-in?next=%2Fadmin");
   const { data: profile } = await client.from("profiles").select("role,name").eq("user_id", user.id).maybeSingle();
   if (profile?.role !== "admin") redirect("/startups");
+  if (!await hasAdminAccess(client)) redirect("/mfa");
 
   const [params, profiles, startups, profileCount, startupCount, pending, openReports, audits] = await Promise.all([
     searchParams,

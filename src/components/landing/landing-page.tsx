@@ -86,7 +86,7 @@ export function LandingPage(){return (
         <div className="flex flex-col gap-2.5">
           <h4 className="font-label text-label-md text-on-surface" data-design-text-token="label-md">Workspace</h4>
           <Link href="/dashboard/founder" className="font-body text-body-sm text-on-surface-variant hover:text-on-surface" data-design-text-token="body-sm">Founder Dashboard</Link>
-          <Link href="/copilot" className="font-body text-body-sm text-on-surface-variant hover:text-on-surface" data-design-text-token="body-sm">Venture Copilot</Link>
+          <span className="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Venture Copilot · planned</span>
           <Link href="/funding" className="font-body text-body-sm text-on-surface-variant hover:text-on-surface" data-design-text-token="body-sm">Funding &amp; Grants</Link>
         </div>
         <div className="flex flex-col gap-2.5">
@@ -452,10 +452,7 @@ export function LandingSection6(){return (<section className="max-w-[1440px] mx-
               Query verified regulatory guides, government grant eligibility, and your own private pitch documents with grounded citations.
             </p>
             <div className="pt-2">
-              <Link href="/copilot" className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover transition-colors duration-state-change">
-                <span data-design-text-token="label-lg">Open Venture Copilot</span>
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
-              </Link>
+              <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded border border-outline text-on-surface-variant font-label text-label-lg">Planned capability</span>
             </div>
           </div>
 

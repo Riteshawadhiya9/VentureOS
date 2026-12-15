@@ -22,7 +22,7 @@ export default async function SettingsPage() {
     }
   }
   const avatarUrl = profile.avatar_path?.startsWith(`${user.id}/`) ? client.storage.from("avatars").getPublicUrl(profile.avatar_path).data.publicUrl : null;
-  const content = <SettingsForms values={{name:profile.name,bio:profile.bio,location:profile.location,role:profile.role,email:user.email ?? "",avatarUrl,details}}/>;
+  const content = <><p className="mb-4"><Link href="/mfa" className="text-on-primary-container underline">Authenticator security</Link></p><SettingsForms values={{name:profile.name,bio:profile.bio,location:profile.location,role:profile.role,email:user.email ?? "",avatarUrl,details}}/></>;
   if (profile.role === "admin") return <main className="min-h-screen bg-surface p-6 text-on-surface"><Link href="/admin">Back to admin</Link>{content}</main>;
   if (!AUTH_ROLES.includes(profile.role as typeof AUTH_ROLES[number])) return <main className="p-8">You do not have permission to access these settings.</main>;
   return <DashboardShell role={profile.role as typeof AUTH_ROLES[number]} name={profile.name} avatarUrl={avatarUrl}>{content}</DashboardShell>;

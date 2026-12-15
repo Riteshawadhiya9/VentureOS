@@ -1211,6 +1211,26 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_access_status: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      reserve_phase15_upload: {
+        Args: { p_user: string; p_kind: string; p_name: string }
+        Returns: undefined
+      }
+      finish_phase15_upload: {
+        Args: { p_user: string; p_bucket: string; p_name: string; p_success: boolean }
+        Returns: boolean
+      }
+      complete_phase15_cleanup: {
+        Args: { p_user: string; p_bucket: string; p_name: string }
+        Returns: undefined
+      }
+      consume_password_quota: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       admin_resolve_case: {
         Args: {
           p_case_id: string

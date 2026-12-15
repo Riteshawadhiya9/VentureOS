@@ -38,6 +38,7 @@ declare
   v_open_def text;
   v_send_def text;
   v_read_def text;
+  v_batch integer;
 begin
   begin
     if current_user<>'postgres' then raise exception 'Run as postgres'; end if;
@@ -268,11 +269,18 @@ begin
     update public.conversation_members set last_read_at=null
       where conversation_id=v_conversation and user_id=v_b;
     perform set_config('request.jwt.claim.sub',v_a::text,true);
-    execute 'set local role authenticated';
-    insert into public.messages(conversation_id,sender_id,body,client_key)
-      select v_conversation,v_a,'synthetic unread '||g,gen_random_uuid()
-      from generate_series(1,501) g;
-    reset role;
+    -- Seed in bounded batches so the Phase 15 message quota remains enforced.
+    -- Counter resets are operator-only fixture setup and roll back with this block.
+    for v_batch in 0..10 loop
+      if to_regclass('private.phase15_rate_limits') is not null then
+        delete from private.phase15_rate_limits where user_id=v_a and operation='message';
+      end if;
+      execute 'set local role authenticated';
+      insert into public.messages(conversation_id,sender_id,body,client_key)
+        select v_conversation,v_a,'synthetic unread '||g,gen_random_uuid()
+        from generate_series(v_batch*50+1,least(v_batch*50+50,501)) g;
+      reset role;
+    end loop;
     perform set_config('request.jwt.claim.sub',v_b::text,true);
     execute 'set local role authenticated';
     v_unread:=public.unread_message_count(v_conversation);
