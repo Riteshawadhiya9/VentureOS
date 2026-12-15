@@ -114,3 +114,6 @@ At minimum test: guest vs published/draft startup; owner vs other founder edit; 
 
 Migrations are sequential, reviewed artifacts. Never rewrite an applied migration. Destructive changes require human approval, backup/rollback reasoning, and an updated schema document. Seed data must be clearly synthetic and separate from production migrations.
 
+## Phase 14 notification controls
+
+The additive migration adds a unique recipient/event key, a stable paging index and an unread index. Direct API writes are revoked. `mark_notification_read` and `mark_all_notifications_read` derive the recipient from `auth.uid()`. Workflow triggers cover connections, bookings, applications, pitch-deck access and messages. Existing admin decisions remain the sole moderation producer, with free-text reasons excluded from notification payloads. The migration is applied and validated on Testing only. Production remains at 19 migrations.

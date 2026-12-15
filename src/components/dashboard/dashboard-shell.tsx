@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, LayoutDashboard, Compass, BriefcaseBusiness, Bookmark, CalendarDays, FileText, Settings, LogOut, Triangle, Activity, Clock, ChevronDown } from "lucide-react";
 import type { DashboardRole } from "@/lib/dashboard/types";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 
 type NavItem = { label: string; section: string; icon: typeof LayoutDashboard; href?: string };
 const roleLinks: Record<DashboardRole, NavItem[]> = {
@@ -28,6 +29,7 @@ export function DashboardShell({ role, name, avatarUrl, children }: { role: Dash
     ...roleLinks[role].map(item => ({ ...item, href: item.href ?? `${overview}#${item.section}` })),
     { label: "Connections", href: "/connections", icon: Activity },
     { label: "Manage mentorship", href: "/bookings", icon: CalendarDays },
+    { label: "Messages", href: "/messages", icon: Activity },
     { label: "Notifications", href: "/notifications", icon: Activity },
     { label: "Recent activity", href: `${overview}#activity`, icon: Activity },
     { label: "Account settings", href: "/settings", icon: Settings },
@@ -80,10 +82,11 @@ export function DashboardShell({ role, name, avatarUrl, children }: { role: Dash
     </dialog>
     <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-3 border-b border-outline bg-surface/95 px-4 py-3 backdrop-blur md:px-6 lg:px-8">
       <div className="flex min-w-0 items-center gap-3"><button ref={trigger} type="button" className="rounded border border-outline bg-surface-container p-2 lg:hidden" onClick={() => setOpen(true)} aria-label="Open navigation" aria-expanded={open} aria-controls="workspace-navigation"><Menu size={22} aria-hidden="true" /></button><p className="font-headline text-lg capitalize">{pathname === "/settings" ? "Account settings" : pathname === "/dashboard/pitch-decks" ? "Pitch Deck & Data Room" : `${role} overview`}</p></div>
+      <div className="flex shrink-0 items-center gap-3"><NotificationBell />
       <details ref={account} className="relative shrink-0" onKeyDown={event => { if (event.key === "Escape" && account.current) { account.current.open = false; account.current.querySelector("summary")?.focus(); } }} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false; }}>
         <summary className="flex cursor-pointer list-none items-center gap-2 rounded-full border border-outline p-1 pr-2 [&::-webkit-details-marker]:hidden" aria-label="Account menu"><Avatar name={name} url={avatarUrl} /><span className="hidden max-w-40 truncate text-sm sm:inline">{name}</span><ChevronDown size={16} aria-hidden="true" /></summary>
         <div className="absolute right-0 mt-2 w-56 rounded-lg border border-outline bg-surface-container p-2 shadow-lg"><p className="truncate px-3 py-2 text-sm text-on-surface-variant">{name}</p><Link href="/settings" onClick={() => { if (account.current) account.current.open = false; }} className="block rounded px-3 py-3 text-sm hover:bg-surface-container-highest">Account settings</Link><form action="/auth/sign-out" method="post"><button className="w-full rounded px-3 py-3 text-left text-sm hover:bg-surface-container-highest" type="submit">Sign out</button></form></div>
-      </details>
+      </details></div>
     </header>
     <main id="workspace-content" tabIndex={-1} className="mx-auto max-w-[1440px] p-4 md:p-6 lg:p-8">{children}</main>
   </div>;
