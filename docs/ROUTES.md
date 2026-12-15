@@ -1,6 +1,6 @@
 # VentureOS Routes
 
-Status: Phase 10 and 11 development code is merged. Phase 12 community routes and migrations are validated on VentureOS-Testing; production deployment remains pending.
+Status: Phases 10–12 development code is merged. Phase 13 messaging is on `feature/phase-13-messaging` and validated in Testing. Production deployment remains pending.
 
 ## Public and discovery routes
 
