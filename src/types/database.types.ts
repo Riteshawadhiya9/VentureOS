@@ -1252,6 +1252,8 @@ export type Database = {
       open_connection_conversation: { Args: { p_connection_id: string }; Returns: string }
       mark_conversation_read: { Args: { p_conversation_id: string; p_message_ids: string[] }; Returns: string }
       unread_message_count: { Args: { p_conversation_id: string }; Returns: number }
+      mark_notification_read: { Args: { p_id: string }; Returns: boolean }
+      mark_all_notifications_read: { Args: Record<PropertyKey, never>; Returns: number }
     }
     Enums: {
       [_ in never]: never

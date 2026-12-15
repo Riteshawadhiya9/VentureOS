@@ -79,3 +79,9 @@ Every core route needs loading, empty, error, success, and permission-denied sta
 - Preserve the supplied navigation hierarchy, but replace static HTML links with approved route contracts.
 - Record any route mismatch with Stitch in `docs/PROGRESS.md` and seek approval before a major visual change.
 
+## Phase 14 additions
+
+| Route | Access | Purpose |
+| --- | --- | --- |
+| `/applications` | Authenticated Talent | Own job applications and statuses |
+| `/notifications` | Authenticated recipient | Paginated private inbox and read controls |

@@ -95,3 +95,6 @@ Measure ordinary CRUD p95 latency in a defined demo environment with a target be
 
 The proposed deployment is Next.js on Vercel with Supabase managed Auth/Postgres/Storage/Realtime. Environment variables are server-side and documented in `.env.example`. A separate Python/FastAPI service is optional and should be introduced only if the approved RAG implementation requires it.
 
+## Phase 14 notification integration
+
+The notification inbox reads recipient-scoped rows under RLS. Narrow authenticated RPCs mark the caller's own notifications read. Fixed-search-path trigger functions derive recipients from workflow records and insert notifications in the same transaction. Admin decision audit reasons remain in protected case and audit records. Private Realtime Broadcast sends an empty invalidation signal to an authorized recipient topic, with periodic refresh for missed events.

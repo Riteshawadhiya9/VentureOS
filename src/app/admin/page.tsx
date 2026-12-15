@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import { decideAdminCase, signOutAdmin } from "./actions";
 
 type SearchParams = Promise<{ result?: string }>;
@@ -75,9 +76,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
       <div className="flex items-center gap-3 rounded-lg border border-outline bg-surface-container p-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-container text-sm font-semibold text-on-accent-container">{initials}</span><div className="min-w-0"><p className="truncate text-sm font-medium">{profile.name || "Platform Admin"}</p><p className="text-xs text-on-surface-variant">Trust &amp; Safety</p></div></div>
     </aside>
     <div className="min-w-0 flex-1">
-      <header className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-outline bg-surface/95 px-4 py-3 backdrop-blur md:px-6 lg:px-8">
+      <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-4 border-b border-outline bg-surface/95 px-4 py-3 backdrop-blur md:px-6 lg:px-8">
         <div><p className="text-xs text-on-surface-variant">VentureOS / Admin</p><h1 className="font-headline text-xl font-semibold md:text-2xl">Platform Administration</h1></div>
-        <div className="flex items-center gap-3"><Link href="/admin/funding" className="rounded-md border border-outline px-3 py-2 text-sm hover:border-primary focus-visible:ring-2 focus-visible:ring-primary">Manage funding</Link><span className="hidden rounded-full border border-outline bg-surface-container px-3 py-1 text-xs text-on-primary-container sm:inline">Admin access verified</span><form action={signOutAdmin}><button className="rounded-md border border-outline px-3 py-2 text-sm hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">Sign out</button></form></div>
+        <div className="flex flex-wrap items-center gap-3"><NotificationBell /><Link href="/admin/funding" className="rounded-md border border-outline px-3 py-2 text-sm hover:border-primary focus-visible:ring-2 focus-visible:ring-primary">Manage funding</Link><span className="hidden rounded-full border border-outline bg-surface-container px-3 py-1 text-xs text-on-primary-container sm:inline">Admin access verified</span><form action={signOutAdmin}><button className="rounded-md border border-outline px-3 py-2 text-sm hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">Sign out</button></form></div>
       </header>
       <nav aria-label="Admin sections" className="flex gap-2 overflow-x-auto border-b border-outline px-4 py-2 lg:hidden">{[["#overview","Overview"],["#verifications","Verifications"],["#moderation","Moderation"],["#audit","Audit logs"]].map(([href,label])=><a key={href} href={href} className="shrink-0 rounded-md px-3 py-2 text-sm text-on-surface-variant hover:bg-surface-container">{label}</a>)}</nav>
       <main className="mx-auto grid min-w-0 max-w-[1440px] grid-cols-1 gap-6 p-4 md:p-6 lg:p-8">
