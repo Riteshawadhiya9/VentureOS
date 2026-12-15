@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { founderContext } from "@/lib/startups/server";
+import { safeStartupWebsite } from "@/lib/startups/website";
+import { uploadReserved } from "@/lib/auth/upload-quota";
 import { avatarType, textField, numberField, type Result } from "@/lib/profile/validation";
 
 function fields(form: FormData) {
@@ -18,7 +20,7 @@ function fields(form: FormData) {
   const currency = textField(form,"currency",3,true).toUpperCase();
   if (team_size === 0) throw new Error("Team size must be at least one.");
   if (!/^[A-Z]{3}$/.test(currency)) throw new Error("Choose a three-letter currency.");
-  if (website && (!/^https:\/\/[^\s]+$/i.test(website) || !URL.canParse(website))) throw new Error("Website must be a valid HTTPS URL.");
+  if (website && !safeStartupWebsite(website)) throw new Error("Website must be a valid HTTPS URL without credentials.");
   return { name,tagline:tagline||null,description:description||null,industry:industry||null,stage:stage||null,location:location||null,website:website||null,team_size,funding_goal,currency };
 }
 
@@ -74,8 +76,7 @@ export async function saveLogo(id: string, _: Result, form: FormData): Promise<R
     if (!(file instanceof File)) throw new Error("Choose a logo image.");
     const type = await avatarType(file);
     const path = `${user.id}/${id}/${crypto.randomUUID()}.${type}`;
-    const { error: upload } = await client.storage.from("startup-logos").upload(path,file,{contentType:`image/${type}`,upsert:false});
-    if (upload) throw new Error("Logo upload failed. Please retry.");
+    await uploadReserved(client,user.id,"logo","startup-logos",path,file,`image/${type}`);
     let update = client.from("startups").update({logo_path:path}).eq("id",id).eq("owner_id",user.id);
     update = startup.logo_path ? update.eq("logo_path",startup.logo_path) : update.is("logo_path",null);
     const { data: rows,error } = await update.select("id");

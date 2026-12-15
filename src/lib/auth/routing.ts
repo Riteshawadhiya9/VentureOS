@@ -5,7 +5,8 @@ export function safeNext(value: string | null | undefined): string | null {
   if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\") || /[\r\n]/.test(value)) return null;
   try {
     const url = new URL(value, "http://ventureos.local");
-    return url.origin === "http://ventureos.local" ? url.pathname + url.search : null;
+    if (url.origin !== "http://ventureos.local" || url.pathname.startsWith("//")) return null;
+    return url.pathname + url.search;
   } catch { return null; }
 }
 

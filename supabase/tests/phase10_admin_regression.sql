@@ -337,7 +337,33 @@ declare
  captured jsonb := '[]'::jsonb;
 begin
  begin
+
+    -- Synthetic MFA factors and operator mapping exist only inside the rolled-back fixture.
+    if to_regclass('private.admin_mfa_factors') is not null then
+      declare f uuid; sid uuid := gen_random_uuid(); begin
+        select id into f from auth.mfa_factors where user_id='1e35f371-57e2-432e-9aaa-c5e363ad6e9f'
+          and factor_type::text='totp' and status::text='verified' limit 1;
+        if f is null then
+          f := gen_random_uuid();
+          insert into auth.mfa_factors(id,user_id,factor_type,status,created_at,updated_at)
+          values(f,'1e35f371-57e2-432e-9aaa-c5e363ad6e9f','totp','verified',now(),now());
+        end if;
+        insert into private.admin_mfa_factors(user_id,factor_id)
+          values('1e35f371-57e2-432e-9aaa-c5e363ad6e9f',f)
+          on conflict(user_id) do update set factor_id=excluded.factor_id;
+        insert into auth.sessions(id,user_id,factor_id,aal,created_at,updated_at)
+          values(sid,'1e35f371-57e2-432e-9aaa-c5e363ad6e9f',f,'aal2',now(),now());
+        perform set_config('phase15.test_session',sid::text,true);
+      end;
+    end if;
+
   -- All application fixtures are created inside this exception subtransaction.
+  if to_regclass('private.admin_mfa_factors') is not null and not exists(
+    select 1 from auth.mfa_factors where user_id='9eb7f3fb-f133-4a37-83dd-2382b93741f5' and status::text='verified'
+  ) then
+    insert into auth.mfa_factors(id,user_id,factor_type,status,created_at,updated_at)
+    values(gen_random_uuid(),'9eb7f3fb-f133-4a37-83dd-2382b93741f5','totp','verified',now(),now());
+  end if;
   update public.profiles set role='investor',onboarding_status='complete' where user_id='90000000-0000-4000-8000-000000000003';
   update public.profiles set role='founder',onboarding_status='complete' where user_id='9eb7f3fb-f133-4a37-83dd-2382b93741f5';
   insert into public.investor_profiles(user_id,verified_at) values('90000000-0000-4000-8000-000000000003',null)
@@ -374,7 +400,7 @@ begin
    perform set_config('request.jwt.claim.sub', case when c.execution_role='anon' then '' else c.actor::text end, true);
    perform set_config('request.jwt.claim.role', c.execution_role, true);
    perform set_config('request.jwt.claims',
-     jsonb_build_object('sub',case when c.execution_role='anon' then null else c.actor end,'role',c.execution_role)::text,true);
+     jsonb_build_object('sub',case when c.execution_role='anon' then null else c.actor end,'role',c.execution_role,'aal','aal2','session_id',current_setting('phase15.test_session',true))::text,true);
    execute format('set local role %I',c.execution_role);
    if current_user <> c.execution_role or auth.uid() is distinct from (case when c.execution_role='anon' then null else c.actor end) then
      raise exception 'Authenticated execution context mismatch';

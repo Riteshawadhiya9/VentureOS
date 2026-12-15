@@ -1,4 +1,5 @@
 "use server";
+import { uploadReserved } from "@/lib/auth/upload-quota";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -118,8 +119,7 @@ export async function uploadResume(_: Result, form: FormData): Promise<Result> {
     const file = form.get("resume");
     if (!(file instanceof File)) throw new Error("Choose a PDF resume.");
     const path = `${user.id}/${await pdfName(file)}`;
-    const { error: uploadError } = await client.storage.from("resumes").upload(path, file, { contentType: "application/pdf", upsert: false });
-    if (uploadError) throw new Error("Private resume upload failed.");
+    await uploadReserved(client,user.id,"resume","resumes",path,file,"application/pdf");
     const { error } = await client.from("documents").insert({ owner_id: user.id, kind: "resume", storage_key: path, mime_type: "application/pdf", size_bytes: file.size, status: "active" });
     if (error) { await client.storage.from("resumes").remove([path]); throw new Error("Resume record could not be saved."); }
     revalidatePath("/dashboard/resumes"); revalidatePath("/dashboard/talent");

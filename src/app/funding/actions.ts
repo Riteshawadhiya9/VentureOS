@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { hasAdminAccess } from "@/lib/auth/admin";
 import { fundingFields, fundingStatuses, officialFundingUrl, type FundingStatus } from "@/lib/funding/validation";
 
 export type FundingResult = { ok: boolean; message: string; saved?: boolean; status?: FundingStatus };
@@ -14,6 +15,7 @@ async function context(admin = false) {
   if (!user?.email_confirmed_at) return null;
   const { data: profile, error } = await client.from("profiles").select("role,onboarding_status").eq("user_id", user.id).maybeSingle();
   if (error || !profile || profile.onboarding_status !== "complete" || (admin && profile.role !== "admin")) return null;
+  if (admin && !await hasAdminAccess(client)) return null;
   return { client, user };
 }
 

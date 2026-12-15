@@ -1,5 +1,5 @@
 "use server";
-import { limitSettings } from "@/lib/profile/rate-limit";
+import { checkPasswordQuota, uploadReserved } from "@/lib/auth/upload-quota";
 import { persistDetails } from "@/lib/profile/persist";
 import { createClient } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
@@ -48,15 +48,13 @@ export async function saveRoleProfile(_: Result, data: FormData) {
 export async function saveAvatar(_: Result, data: FormData) {
   return run(async () => {
     const { client, user, profile } = await context();
-    limitSettings(user.id,"avatar",10);
     let path: string | null = null;
     if (data.get("remove") !== "true") {
       const file = data.get("avatar");
       if (!(file instanceof File)) throw new Error("Choose an image.");
       const type = await avatarType(file);
       path = `${user.id}/${crypto.randomUUID()}.${type}`;
-      const { error } = await client.storage.from("avatars").upload(path,file,{ contentType:`image/${type}`,upsert:false });
-      if (error) throw new Error("Image upload failed. Please retry.");
+      await uploadReserved(client,user.id,"avatar","avatars",path,file,`image/${type}`);
     }
     const { data: rows, error } = await client.from("profiles").update({ avatar_path:path }).eq("user_id",user.id).eq("updated_at",profile.updated_at).select("user_id");
     if (error || !rows?.length) {
@@ -73,7 +71,7 @@ export async function saveAvatar(_: Result, data: FormData) {
 export async function changePassword(_: Result, data: FormData) {
   return run(async () => {
     const { client, user } = await context();
-    limitSettings(user.id,"password",5);
+    await checkPasswordQuota(client);
     const current = data.get("current_password"), password = data.get("password"), confirm = data.get("confirm_password");
     if (typeof current !== "string" || !current || current.length > 128 || typeof password !== "string" || password.length < 12 || password.length > 128 || password !== confirm || current === password) throw new Error("Provide your current password and a different, matching new password of 12–128 characters.");
     if (!user.email) throw new Error("Password authentication is unavailable for this account.");

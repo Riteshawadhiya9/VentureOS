@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { founderContext } from "@/lib/startups/server";
+import { uploadReserved } from "@/lib/auth/upload-quota";
 import type { Result } from "@/lib/profile/validation";
 
 const idPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -39,8 +40,7 @@ export async function uploadDeck(startupId: string, replaceId: string | null, _p
     if (!(file instanceof File)) throw new Error("Choose a PDF deck.");
     const name = await pdfName(file);
     const path = `${user.id}/${startupId}/${name}`;
-    const { error: uploaded } = await client.storage.from(bucket).upload(path, file, { contentType: "application/pdf", upsert: false });
-    if (uploaded) throw new Error("The private deck upload failed. Please retry.");
+    await uploadReserved(client,user.id,"pitch_deck",bucket,path,file,"application/pdf");
     const newId = crypto.randomUUID();
     const { data: oldPath, error: replaced } = await client.rpc("replace_pitch_deck", {
       p_startup_id: startupId, p_expected_document_id: replaceId,

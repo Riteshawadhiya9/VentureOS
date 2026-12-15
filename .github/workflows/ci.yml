@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   checks:
-    # package-lock.json contains a required Windows x64 SWC dependency.
+    # Keep the existing Windows CI baseline. Next.js selects its platform compiler.
     runs-on: windows-latest
     timeout-minutes: 20
     env:

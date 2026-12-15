@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { hasAdminAccess } from "@/lib/auth/admin";
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -26,6 +27,7 @@ export async function decideAdminCase(formData: FormData) {
   if (!user) redirect("/sign-in");
   const { data: profile } = await client.from("profiles").select("role").eq("user_id", user.id).maybeSingle();
   if (profile?.role !== "admin") redirect("/startups");
+  if (!await hasAdminAccess(client)) redirect("/mfa");
 
   const { error } = await client.rpc("admin_resolve_case", {
     p_case_type: caseType,
