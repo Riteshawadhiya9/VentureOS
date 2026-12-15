@@ -76,11 +76,13 @@ Phase 8 migration 016 constrains listing fields, permits only completed Founders
 
 ## Messaging and notifications
 
-`conversations`: ID, type, timestamps.
+`conversations`: ID, unique accepted `connection_id`, created timestamp. Phase 13 opens a one-to-one conversation through an authenticated locking RPC and creates both members atomically; duplicate opens return the same row.
 
-`conversation_members`: conversation ID, user ID; unique pair. Policies use membership for reads and sends.
+`conversation_members`: conversation ID, user ID; unique pair and `last_read_at` cursor. Members alone can read membership. Direct API writes and reassignment are denied; a member-only RPC updates the cursor.
 
-`messages`: conversation ID, sender ID, content, optional attachment reference, timestamps, client idempotency key; indexes conversation/time.
+`messages`: conversation ID, sender ID, text body (1–10,000 trimmed characters), client idempotency UUID required for new API inserts, timestamp. A unique conversation/sender/client-key index handles retry duplicates. Inserts require an accepted connection, current membership, and caller-owned sender ID. Participant-only RLS protects reads, messages cannot be edited/deleted by API users, and Realtime publication is limited to this table with the same SELECT RLS check.
+
+`message_read_receipts`: message ID and recipient user ID form the primary key, with a read timestamp. Only the recipient can read their receipts. The authenticated read RPC creates receipts for explicitly supplied message IDs.
 
 `notifications`: recipient ID, type, entity ID, read timestamp, payload, timestamps. Only the recipient can read/update read state.
 

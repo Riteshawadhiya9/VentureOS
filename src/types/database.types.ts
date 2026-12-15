@@ -254,17 +254,20 @@ export type Database = {
         Row: {
           conversation_id: string
           created_at: string
+          last_read_at: string | null
           user_id: string
         }
         ComputedFields: never
         Insert: {
           conversation_id: string
           created_at?: string
+          last_read_at?: string | null
           user_id: string
         }
         Update: {
           conversation_id?: string
           created_at?: string
+          last_read_at?: string | null
           user_id?: string
         }
         Relationships: [
@@ -794,6 +797,15 @@ export type Database = {
           },
         ]
       }
+      message_read_receipts: {
+        Row: { message_id: string; user_id: string; read_at: string }
+        Insert: { message_id: string; user_id: string; read_at?: string }
+        Update: { message_id?: string; user_id?: string; read_at?: string }
+        Relationships: [
+          { foreignKeyName: "message_read_receipts_message_id_fkey"; columns: ["message_id"]; isOneToOne: false; referencedRelation: "messages"; referencedColumns: ["id"] },
+          { foreignKeyName: "message_read_receipts_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["user_id"] },
+        ]
+      }
       notifications: {
         Row: {
           created_at: string
@@ -1237,6 +1249,9 @@ export type Database = {
         Args: { p_startup_id: string }
         Returns: string
       }
+      open_connection_conversation: { Args: { p_connection_id: string }; Returns: string }
+      mark_conversation_read: { Args: { p_conversation_id: string; p_message_ids: string[] }; Returns: string }
+      unread_message_count: { Args: { p_conversation_id: string }; Returns: number }
     }
     Enums: {
       [_ in never]: never
