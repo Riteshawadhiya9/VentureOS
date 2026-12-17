@@ -1206,6 +1206,30 @@ export type Database = {
           },
         ]
       }
+      knowledge_sources: {
+        Row: { id: string; title: string; source_kind: string; visibility: string; owner_id: string | null; document_id: string | null; source_url: string | null; status: string; ingestion_status: string; source_version: number; content_sha256: string | null; embedding_model: string; external_processing_approved_at: string | null; external_processing_approved_by: string | null; created_by: string; created_at: string; updated_at: string }
+        Insert: { id?: string; title: string; source_kind: string; visibility: string; owner_id?: string | null; document_id?: string | null; source_url?: string | null; status?: string; ingestion_status?: string; source_version?: number; content_sha256?: string | null; embedding_model?: string; external_processing_approved_at?: string | null; external_processing_approved_by?: string | null; created_by: string; created_at?: string; updated_at?: string }
+        Update: { id?: string; title?: string; source_kind?: string; visibility?: string; owner_id?: string | null; document_id?: string | null; source_url?: string | null; status?: string; ingestion_status?: string; source_version?: number; content_sha256?: string | null; embedding_model?: string; external_processing_approved_at?: string | null; external_processing_approved_by?: string | null; created_by?: string; created_at?: string; updated_at?: string }
+        Relationships: []
+      }
+      knowledge_chunks: {
+        Row: { id: string; source_id: string; source_version: number; chunk_index: number; page_number: number | null; start_offset: number; end_offset: number; content: string; embedding: string; embedding_model: string; created_at: string }
+        Insert: { id?: string; source_id: string; source_version: number; chunk_index: number; page_number?: number | null; start_offset: number; end_offset: number; content: string; embedding: string; embedding_model?: string; created_at?: string }
+        Update: { id?: string; source_id?: string; source_version?: number; chunk_index?: number; page_number?: number | null; start_offset?: number; end_offset?: number; content?: string; embedding?: string; embedding_model?: string; created_at?: string }
+        Relationships: [{ foreignKeyName: "knowledge_chunks_source_id_fkey"; columns: ["source_id"]; isOneToOne: false; referencedRelation: "knowledge_sources"; referencedColumns: ["id"] }]
+      }
+      copilot_conversations: {
+        Row: { id: string; owner_id: string; title: string; created_at: string; updated_at: string }
+        Insert: { id?: string; owner_id: string; title?: string; created_at?: string; updated_at?: string }
+        Update: { id?: string; owner_id?: string; title?: string; created_at?: string; updated_at?: string }
+        Relationships: [{ foreignKeyName: "copilot_conversations_owner_id_fkey"; columns: ["owner_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["user_id"] }]
+      }
+      copilot_messages: {
+        Row: { id: string; conversation_id: string; author_id: string; role: string; content: string; citations: Json; request_key: string | null; provider: string | null; model: string | null; input_tokens: number | null; output_tokens: number | null; latency_ms: number | null; created_at: string }
+        Insert: { id?: string; conversation_id: string; author_id: string; role: string; content: string; citations?: Json; request_key?: string | null; provider?: string | null; model?: string | null; input_tokens?: number | null; output_tokens?: number | null; latency_ms?: number | null; created_at?: string }
+        Update: { id?: string; conversation_id?: string; author_id?: string; role?: string; content?: string; citations?: Json; request_key?: string | null; provider?: string | null; model?: string | null; input_tokens?: number | null; output_tokens?: number | null; latency_ms?: number | null; created_at?: string }
+        Relationships: [{ foreignKeyName: "copilot_messages_conversation_id_fkey"; columns: ["conversation_id"]; isOneToOne: false; referencedRelation: "copilot_conversations"; referencedColumns: ["id"] }]
+      }
     }
     Views: {
       [_ in never]: never
@@ -1274,6 +1298,12 @@ export type Database = {
       unread_message_count: { Args: { p_conversation_id: string }; Returns: number }
       mark_notification_read: { Args: { p_id: string }; Returns: boolean }
       mark_all_notifications_read: { Args: Record<PropertyKey, never>; Returns: number }
+      copilot_retrieve: { Args: { p_embedding: number[]; p_limit?: number }; Returns: { chunk_id: string; source_id: string; source_title: string; source_version: number; page_number: number | null; content: string; visibility: string; external_processing_approved: boolean; source_url: string | null; source_document_id: string | null; source_kind: string; document_kind: string | null; similarity: number }[] }
+      copilot_store_answer: { Args: { p_conversation_id: string; p_owner_id: string; p_content: string; p_citations: Json; p_evidence: Json; p_provider: string; p_model: string; p_input_tokens: number | null; p_output_tokens: number | null; p_latency_ms: number | null }; Returns: string }
+      copilot_set_private_source_consent: { Args: { p_source_id: string; p_approved: boolean }; Returns: boolean }
+      copilot_revoke_private_source: { Args: { p_source_id: string }; Returns: boolean }
+      replace_knowledge_source_index: { Args: { p_source_id: string; p_expected_version: number; p_sha256: string; p_chunks: Json }; Returns: number }
+      consume_copilot_quota: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

@@ -21,7 +21,7 @@ export function PublicFooter() {
         <div className="flex flex-col gap-2.5">
           <h2 className="font-label text-label-md text-on-surface">Workspace</h2>
           <Link href="/dashboard/founder" className="font-body text-body-sm text-on-surface-variant hover:text-on-surface">Founder Dashboard</Link>
-          <span className="font-body text-body-sm text-on-surface-variant">Venture Copilot · planned</span>
+          <Link href="/copilot" className="font-body text-body-sm text-on-surface-variant hover:text-on-surface">Venture Copilot</Link>
           <Link href="/funding" className="font-body text-body-sm text-on-surface-variant hover:text-on-surface">Funding &amp; Grants</Link>
         </div>
         <div className="flex flex-col gap-2.5">
