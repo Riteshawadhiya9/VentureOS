@@ -112,7 +112,7 @@ export async function createPrivateDocumentSource(documentId: string) {
   });
   if (error) return { ok: false as const, message: "A private source could not be added. It may already be registered." };
   revalidatePath("/copilot/sources");
-  return { ok: true as const, message: "Private source created. It will not be shared with an AI provider until you approve external processing." };
+  return { ok: true as const, message: "Private source registered. External processing is disabled." };
 }
 
 export async function setPrivateSourceConsent(sourceId: string, approved: boolean) {
