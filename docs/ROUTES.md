@@ -63,10 +63,13 @@ Status: Phases 10–12 development code is merged. Phase 13 messaging is on `fea
 
 | Route | Access | Stitch reference |
 |---|---|---|
-| `/copilot` | Authenticated; P2 | `page_12_venture_copilot_ai` |
+| `/copilot` | Confirmed, completed member; owner-only saved history | `page_12_venture_copilot_ai` |
+| `/copilot/sources` | Confirmed Founder/Talent; own active deck/resume only | Private source consent/revocation |
 | `/admin` | Server-verified admin; live verification and report queues, audit log | `page_13_admin_dashboard` |
 | `/admin/funding` | Server-verified Admin; create, edit, publish, archive sourced programs | Phase 11 extension of Admin console |
-| `/admin/knowledge` | Admin; P2 | `rag_knowledge_base_manager` |
+| `/admin/knowledge` | MFA-verified Admin | `rag_knowledge_base_manager` |
+
+Phase 16 routes are implemented locally. The associated database migration is still proposed and unapplied; Copilot requires the approved schema and explicitly configured server-only providers before it can answer requests.
 
 ## Shared state routes
 

@@ -1,6 +1,6 @@
 # VentureOS Architecture
 
-Status: Approved baseline through Phase 6; Phase 7 secure pitch decks in implementation.
+Status: MVP phases through Phase 15 are integrated on main. Phase 16 Venture Copilot is under local implementation on `feature/phase-16-venture-copilot`; its database migration is proposed and unapplied.
 
 ## Goals and boundaries
 
@@ -83,9 +83,11 @@ Admin verification and report decisions use `admin_resolve_case`, a fixed-empty-
 
 Enable RLS on every exposed table and Storage object. Keep private buckets private. Validate file type, size, and content; sanitize names/content; rate-limit auth, uploads, and chat; prevent XSS; avoid logging sensitive content. Document backup, deletion, retention, and account export decisions before production. Use synthetic demo records.
 
-## RAG boundary (P2)
+## Phase 16 RAG boundary
 
-The RAG service accepts an authenticated request, rechecks permissions, retrieves only permitted page-aware chunks, and returns an answer with verifiable document/page citations. Evidence is untrusted data, not instructions. The assistant must abstain when evidence is insufficient, disclose source conflict, and never invent official requirements. Deleted/revoked documents and cached results must stop being retrievable.
+`/copilot` accepts only confirmed, completed members. PostgreSQL RLS isolates conversation history; authenticated clients cannot read chunks or create assistant messages. A narrowly granted service-role RPC stores an answer only after checking conversation ownership and current citation source/version/permission. Retrieval applies current owner/deck grant/resume application rules before ranking. Saved messages with citations become unreadable if a cited source is revoked, reindexed, or no longer authorized. No provider prompt or document body is logged.
+
+Public sources are admin-curated or fetched from exact HTTPS allowlists. Private pitch decks/resumes require owner registration and explicit, revocable external-processing consent; private indexing is disabled unless both the owner's decision and a server feature flag permit it. Current free-tier policies may allow provider product-improvement use, so external processing remains disabled by default and must be reviewed before enabling. Chat question disclosure is required. Fixed model identifiers prevent silent paid/dynamic fallback. If the explicitly configured no-cost providers are unavailable, Copilot fails closed. SQL migration `20261216024848_phase16_secure_copilot_rag_foundation.sql` is a local proposal only; do not apply until independent review and separate Testing approval.
 
 ## Operational requirements
 

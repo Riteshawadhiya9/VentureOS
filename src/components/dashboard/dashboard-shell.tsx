@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, LayoutDashboard, Compass, BriefcaseBusiness, Bookmark, CalendarDays, FileText, Settings, LogOut, Triangle, Activity, Clock, ChevronDown } from "lucide-react";
+import { Menu, X, LayoutDashboard, Compass, BriefcaseBusiness, Bookmark, CalendarDays, FileText, Settings, LogOut, Triangle, Activity, Clock, ChevronDown, Sparkles } from "lucide-react";
 import type { DashboardRole } from "@/lib/dashboard/types";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 
@@ -30,6 +30,7 @@ export function DashboardShell({ role, name, avatarUrl, children }: { role: Dash
     { label: "Connections", href: "/connections", icon: Activity },
     { label: "Manage mentorship", href: "/bookings", icon: CalendarDays },
     { label: "Messages", href: "/messages", icon: Activity },
+    { label: "Venture Copilot", href: "/copilot", icon: Sparkles },
     { label: "Notifications", href: "/notifications", icon: Activity },
     { label: "Recent activity", href: `${overview}#activity`, icon: Activity },
     { label: "Account settings", href: "/settings", icon: Settings },

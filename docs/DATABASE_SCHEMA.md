@@ -1,6 +1,6 @@
 # VentureOS Database Schema
 
-Status: Logical reference through the approved, remotely applied Phase 8 migration 016.
+Status: Logical reference through Phase 15 Testing validation. Phase 16 schema below is proposed in unapplied migration `20261216024848_phase16_secure_copilot_rag_foundation.sql`.
 
 ## Phase 4A implementation decisions
 
@@ -96,15 +96,17 @@ Phase 8 migration 016 constrains listing fields, permits only completed Founders
 
 Phase 10 adds `startups.verified_at` and a narrowly granted `public.admin_resolve_case` transaction. Verification targets use the existing startup, investor-profile, and mentor-profile verification timestamps. Report resolution may suspend a published startup, close a published job, or remove a published post/comment; dismissal leaves content unchanged. The RPC locks the case row, accepts only pending/open states, updates the case and target, inserts an audit event, and notifies the requester/reporter atomically. Authenticated direct updates to reports and verification requests are revoked. Audit log reads are admin-only under RLS; clients have no write grant. The jobs public-read policy requires the parent startup to remain published, so suspension also hides its public jobs.
 
-## RAG tables (P2)
+## Phase 16 Copilot schema proposal (unapplied)
 
-`knowledge_documents`: owner/source metadata, source URL, publication/version date, visibility/access scope, status, extraction/indexing status, deletion/revocation timestamps.
+`knowledge_sources`: source kind, visibility, owner/document/source URL, publication and ingestion state, version/hash, embedding model, creation actor, and private-source external-processing consent actor/time. Source identity is immutable; revoked/deleted sources cannot be reactivated. Owner revocation deletes indexed chunks. The proposal supports public curated text/PDF and private active pitch decks/resumes only.
 
-`document_chunks`: document ID, page, chunk text, embedding/vector, version, indexing status, access scope, timestamps. Retrieval always applies current authorization before ranking.
+`knowledge_chunks`: source/version, stable chunk order, page and character offsets, text, `extensions.vector(768)`, and fixed `gemini-embedding-001` model. HNSW cosine index is used for bounded retrieval. Direct API access is denied. A service-only atomic index replacement validates source version, owner consent, chunk limits and dimensions.
 
-`ai_threads`: owner ID, title, timestamps.
+`copilot_conversations` and `copilot_messages`: owner-scoped history; authenticated users may insert only their own user messages. Assistant output is saved by a service-role-only RPC that rechecks conversation owner and current citation access/version. RLS also hides messages whose cited evidence is no longer available. Messages are immutable to API roles. A database trigger applies atomic per-user message quotas, including direct API inserts. The proposal excludes Copilot tables from Realtime publication.
 
-`ai_messages`: thread ID, author/role, content, citation metadata, timestamps. Cached answers must be invalidated or permission-rechecked when source access changes.
+`private.copilot_request_quotas`: private per-user rolling minute and UTC-day counters. API roles have no direct privileges; a SECURITY DEFINER quota function derives the actor from `auth.uid()` and locks the user row. Limits are MVP abuse controls, not a distributed provider billing guarantee.
+
+The migration requires the Supabase `vector` extension in the `extensions` schema and 768-dimensional Gemini embeddings. It is not applied to Testing or Production. SQL regression coverage is draft only and has not been run against PostgreSQL. Fresh environment compatibility and RLS behavior require review and Testing validation before use.
 
 ## RLS test matrix
 
