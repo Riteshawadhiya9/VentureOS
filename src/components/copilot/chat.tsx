@@ -110,7 +110,7 @@ export default function CopilotChat({ initialConversations, selectedConversation
         {!conversations.length && <p className="py-4 text-sm text-on-surface-variant">No saved conversations yet.</p>}
       </nav>
       {hasMoreConversations && <button type="button" disabled={busy} onClick={loadMoreConversations} className="mt-3 w-full rounded-md border border-outline px-3 py-2 text-xs text-on-primary-container hover:border-primary disabled:opacity-50">Load older conversations</button>}
-          <p className="mt-5 text-xs leading-5 text-on-surface-variant">Private evidence is not sent to AI providers unless its owner has approved external processing and the feature is enabled.</p><Link href="/copilot/sources" className="mt-2 inline-block text-xs text-on-primary-container underline">Manage my private sources</Link>
+          <p className="mt-5 text-xs leading-5 text-on-surface-variant">Private evidence is excluded from external AI processing.</p><Link href="/copilot/sources" className="mt-2 inline-block text-xs text-on-primary-container underline">Manage my private sources</Link>
     </aside>
 
     <section className="flex min-h-[68vh] min-w-0 flex-col">
@@ -131,7 +131,7 @@ export default function CopilotChat({ initialConversations, selectedConversation
           className="min-h-12 flex-1 resize-y rounded-lg border border-outline bg-surface px-3 py-3 text-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40 disabled:opacity-50" />
           <button type="submit" disabled={!active || busy || !draft.trim() || !consent} className="min-h-12 rounded-lg bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50">Send</button></div>
         <div className="mt-3 flex flex-wrap items-start justify-between gap-2 text-xs text-on-surface-variant">
-          <label className="flex max-w-3xl items-start gap-2 leading-5"><input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)} disabled={busy} className="mt-0.5 accent-primary" />I understand my question and approved public-source excerpts will be sent to the configured external AI provider. Provider free-tier data policies may allow product improvement use. Private excerpts are excluded unless their owner approved them.</label>
+          <label className="flex max-w-3xl items-start gap-2 leading-5"><input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)} disabled={busy} className="mt-0.5 accent-primary" />I understand my question and approved public-source excerpts will be sent to the configured external AI provider. Provider free-tier data policies may allow product improvement use. Private excerpts are excluded.</label>
           <span className="font-mono">{draft.length}/4000</span>
         </div>
       </form>

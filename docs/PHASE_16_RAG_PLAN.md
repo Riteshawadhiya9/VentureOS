@@ -129,3 +129,14 @@ The independent-session checks require an approved run before results can be
 claimed. The modeled Supabase schemas do not validate live Supabase APIs.
 See the [validation README](../scripts/phase16-local-validation/README.md) for
 billing precautions and the dispatch gate. No hosted database is contacted.
+## Phase 16D provider validation
+
+Use the Testing project only. Gemini remains pinned to `gemini-embedding-001` at 768 dimensions for both documents and queries. Verify the Google project has no linked billing account or prepaid credits and Groq remains on Free before live inference. Model listings alone cannot establish billing status.
+
+OpenRouter supports the fixed `google/gemma-4-31b-it:free` and `openrouter/free` routes with a zero-price ceiling. The automatic route varies its model, so prefer the fixed route for repeatable evaluation. A synthetic fixed-route request returned 429; honor the provider's reset and avoid retries through alternate routes to evade limits.
+
+Mistral Free mode does not include API usage. Hugging Face included credits can be followed by paid usage. Both remain disabled as fallbacks. Keep `COPILOT_PRIVATE_CONTEXT_ENABLED=false` and use only synthetic or approved public content. See [Mistral limits](https://docs.mistral.ai/admin/billing-usage/usage-limits) and [Hugging Face pricing](https://huggingface.co/docs/inference-providers/en/pricing).
+
+### Final Testing verification
+
+The public-source admin workflow successfully indexed a synthetic reference and displayed a grounded citation after correcting the RPC chunk field mapping. The source and test conversation were removed. OpenRouter returned HTTP 200 with zero reported key spend and 1/50 daily requests used. Gemini generation timed out on the bounded retry; availability remains unverified. Private external processing stayed disabled. See PROGRESS.md for evaluation results and release status.

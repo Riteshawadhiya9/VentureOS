@@ -1,0 +1,29 @@
+{
+  "requests": {
+    "api.groq.com": 1
+  },
+  "lastResponse": {
+    "host": "api.groq.com",
+    "status": 200
+  },
+  "completed": 0,
+  "total": 35,
+  "stopped": null,
+  "liveCases": 0,
+  "heuristicPass": 0,
+  "answerableCitationSupport": {
+    "pass": 0,
+    "total": 0
+  },
+  "citationValidity": {
+    "pass": 0,
+    "total": 0
+  },
+  "medianLatencyMs": null,
+  "cases": [],
+  "missingDate": {
+    "abstained": true,
+    "citationCount": 0,
+    "latencyMs": 904
+  }
+}

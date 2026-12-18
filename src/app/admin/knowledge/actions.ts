@@ -42,7 +42,11 @@ async function indexPages(sourceId: string, expectedVersion: number, pages: { pa
   const admin = createSupabaseAdminClient();
   const { data, error } = await admin.rpc("replace_knowledge_source_index", {
     p_source_id: sourceId, p_expected_version: expectedVersion, p_sha256: sha256,
-    p_chunks: indexed as unknown as import("@/types/database.types").Json,
+    p_chunks: indexed.map(chunk => ({
+      chunk_index: chunk.chunkIndex, page_number: chunk.pageNumber,
+      start_offset: chunk.startOffset, end_offset: chunk.endOffset,
+      content: chunk.content, embedding: chunk.embedding,
+    })) as unknown as import("@/types/database.types").Json,
   });
   if (error || typeof data !== "number") return { ok: false as const, message: "The source index was not saved. The previous version remains intact." };
   revalidatePath("/admin/knowledge"); revalidatePath("/copilot"); revalidatePath("/copilot/sources");
@@ -113,6 +117,7 @@ export async function createPrivateDocumentSource(documentId: string) {
 
 export async function setPrivateSourceConsent(sourceId: string, approved: boolean) {
   if (!UUID.test(sourceId) || typeof approved !== "boolean") return { ok: false as const, message: "Source unavailable." };
+  if (approved) return { ok: false as const, message: "Private external processing is disabled." };
   const client = await createSupabaseServerClient();
   const { data: { user } } = await client.auth.getUser();
   if (!user?.email_confirmed_at) return { ok: false as const, message: "Sign in to manage your source." };
@@ -135,26 +140,5 @@ export async function revokePrivateSource(sourceId: string) {
 
 export async function ingestPrivateDocumentSource(sourceId: string) {
   if (!UUID.test(sourceId)) return { ok: false as const, message: "Source unavailable." };
-  const client = await createSupabaseServerClient();
-  const { data: { user } } = await client.auth.getUser();
-  if (!user?.email_confirmed_at) return { ok: false as const, message: "Sign in to index your source." };
-  if (process.env.COPILOT_PRIVATE_CONTEXT_ENABLED !== "true") return { ok: false as const, message: "Private document indexing is disabled until its data-processing gate is approved." };
-  const { data: source } = await client.from("knowledge_sources").select("id,document_id,source_version,owner_id,external_processing_approved_at,external_processing_approved_by,status").eq("id", sourceId).eq("owner_id", user.id).maybeSingle();
-  if (!source || source.status === "revoked" || !source.document_id || !source.external_processing_approved_at || source.external_processing_approved_by !== user.id) {
-    return { ok: false as const, message: "Owner approval for external embedding is required before indexing." };
-  }
-  const { data: doc } = await client.from("documents").select("id,kind,storage_key,status").eq("id", source.document_id).eq("owner_id", user.id).eq("status", "active").maybeSingle();
-  if (!doc) return { ok: false as const, message: "The document is no longer available to you." };
-  const bucket = doc.kind === "pitch_deck" ? "pitch-decks" : "resumes";
-  const { data: blob, error } = await client.storage.from(bucket).download(doc.storage_key);
-  if (error || !blob || blob.size > 10 * 1024 * 1024) return { ok: false as const, message: "The private PDF could not be read." };
-  try {
-    const bytes = new Uint8Array(await blob.arrayBuffer());
-    const pages = await extractPdfPages(bytes);
-    const result = await indexPages(source.id, source.source_version, pages, bytes);
-    revalidatePath("/copilot/sources"); revalidatePath("/copilot");
-    return result;
-  } catch {
-    return { ok: false as const, message: "Indexing failed safely. No partial source version was published." };
-  }
+  return { ok: false as const, message: "Private external processing is disabled." };
 }

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { safeNext } from "@/lib/auth/routing";
+import { signInWithPassword } from "@/app/sign-in/actions";
 
 type Mode = "sign-in" | "sign-up" | "forgot" | "reset" | "verify";
 const inputClass = "w-full rounded border border-outline bg-surface-container-low px-4 py-3 text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary";
@@ -47,8 +48,11 @@ export function AuthForm({ mode, next, initialEmail = "" }: { mode: Mode; next?:
         if (authError) throw authError;
         router.push(`/verify-email?email=${encodeURIComponent(email)}`);
       } else if (mode === "sign-in") {
-        const { error: authError } = await client.auth.signInWithPassword({ email, password });
-        if (authError) throw authError;
+        const result = await signInWithPassword(email, password);
+        if (!result.ok) {
+          setError(result.message ?? "Sign-in is temporarily unavailable. Please try again.");
+          return;
+        }
         router.replace(safeNext(next) || "/auth/continue"); router.refresh();
       } else if (mode === "forgot") {
         const { error: authError } = await client.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/auth/callback?next=/reset-password&type=recovery` });

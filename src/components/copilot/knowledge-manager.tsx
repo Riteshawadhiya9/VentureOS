@@ -13,11 +13,13 @@ export default function KnowledgeManager({ sources }: { sources: Source[] }) {
   const [error, setError] = useState(false);
 
   async function create(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setBusyId("create"); setNotice(""); setError(false);
+    event.preventDefault();
+    const form = event.currentTarget;
+    setBusyId("create"); setNotice(""); setError(false);
     try {
-      const result = await createPublicKnowledgeSource(new FormData(event.currentTarget));
+      const result = await createPublicKnowledgeSource(new FormData(form));
       setNotice(result.message); setError(!result.ok);
-      if (result.ok) { event.currentTarget.reset(); router.refresh(); }
+      if (result.ok) { form.reset(); router.refresh(); }
     } catch { setNotice("Source could not be created."); setError(true); }
     finally { setBusyId(""); }
   }

@@ -57,11 +57,11 @@ export async function sendCopilotMessage(conversationId: string, content: string
   if (!user) return { ok: false as const, message };
   const { data: conversation, error: conversationError } = await client.from("copilot_conversations").select("id,title").eq("id", conversationId).maybeSingle();
   if (conversationError || !conversation) return { ok: false as const, message: "Conversation unavailable." };
-  const { data: inserted, error: insertError } = await client.from("copilot_messages").insert({
+  const { error: insertError } = await client.from("copilot_messages").insert({
     conversation_id: conversationId, author_id: user.id, role: "user", content: question, request_key: requestKey,
-  }).select("id,created_at").single();
+  });
   if (insertError?.code === "23505") return { ok: false as const, message: "This request was already submitted." };
-  if (insertError || !inserted) return { ok: false as const, message: "Your message could not be saved." };
+  if (insertError) return { ok: false as const, message: "Your message could not be saved." };
 
   try {
     const embedding = await embedText(question, true);
@@ -71,7 +71,7 @@ export async function sendCopilotMessage(conversationId: string, content: string
       chunkId: row.chunk_id, title: row.source_title, content: row.content, pageNumber: row.page_number,
       visibility: row.visibility, externalProcessingApproved: row.external_processing_approved,
     }));
-    const externalEvidence = evidence.filter(item => item.visibility === "public" || (process.env.COPILOT_PRIVATE_CONTEXT_ENABLED === "true" && item.externalProcessingApproved));
+    const externalEvidence = evidence.filter(item => item.visibility === "public");
     if (!externalEvidence.length) {
       const admin = createSupabaseAdminClient();
       const saved = await admin.rpc("copilot_store_answer", {
@@ -100,7 +100,7 @@ export async function sendCopilotMessage(conversationId: string, content: string
     const freshEvidence = new Map(freshRows.map(row => [row.chunk_id, row]));
     if (fresh.error || generated.citations.some(id => {
       const row = freshEvidence.get(id);
-      return !row || (row.visibility === "private" && (process.env.COPILOT_PRIVATE_CONTEXT_ENABLED !== "true" || !row.external_processing_approved));
+      return !row || row.visibility !== "public";
     })) {
       return { ok: false as const, message: "Source access changed while the answer was being prepared. Please try again." };
     }
