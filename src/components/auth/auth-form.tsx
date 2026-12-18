@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { safeNext } from "@/lib/auth/routing";
+import { googleCallbackUrl } from "@/lib/auth/google-oauth";
 import { signInWithPassword } from "@/app/sign-in/actions";
 
 type Mode = "sign-in" | "sign-up" | "forgot" | "reset" | "verify";
@@ -86,7 +87,28 @@ export function AuthForm({ mode, next, initialEmail = "" }: { mode: Mode; next?:
     finally { lock.current = false; setBusy(false); }
   }
 
+  async function signInWithGoogle() {
+    if (lock.current) return;
+    lock.current = true; setBusy(true); setError(""); setMessage("");
+    try {
+      const { error: authError } = await client.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: googleCallbackUrl(window.location.origin) },
+      });
+      if (authError) throw authError;
+    } catch {
+      setError("Google sign-in could not be started. Please try again or use your email and password.");
+    } finally { lock.current = false; setBusy(false); }
+  }
+
   return <div>
+    {(mode === "sign-in" || mode === "sign-up") && <>
+      <button type="button" disabled={busy} onClick={signInWithGoogle} className="flex w-full items-center justify-center gap-3 rounded border border-outline bg-surface-container px-5 py-3 font-semibold text-on-surface hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60">
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" xmlns="http://www.w3.org/2000/svg"><path fill="#4285F4" d="M21.6 12.23c0-.71-.06-1.39-.18-2.05H12v3.88h5.38a4.6 4.6 0 0 1-2 3.02v2.52h3.24c1.9-1.75 2.98-4.33 2.98-7.37Z"/><path fill="#34A853" d="M12 22c2.7 0 4.96-.89 6.61-2.4l-3.24-2.52c-.9.6-2.05.96-3.37.96-2.6 0-4.8-1.76-5.59-4.12H3.07v2.6A9.99 9.99 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.41 13.92a6 6 0 0 1 0-3.84v-2.6H3.07a10 10 0 0 0 0 9.04l3.34-2.6Z"/><path fill="#EA4335" d="M12 5.96c1.47 0 2.78.5 3.82 1.5l2.87-2.87A9.6 9.6 0 0 0 12 2a9.99 9.99 0 0 0-8.93 5.48l3.34 2.6C7.2 7.72 9.4 5.96 12 5.96Z"/></svg>
+        Continue with Google
+      </button>
+      <div className="my-5 flex items-center gap-3 text-xs text-on-surface-variant" aria-hidden="true"><span className="h-px flex-1 bg-outline" />or use email<span className="h-px flex-1 bg-outline" /></div>
+    </>}
     <form onSubmit={submit} className="flex flex-col gap-4">
       {mode === "sign-up" && <label className="text-sm font-medium">Full name<input className={`${inputClass} mt-2`} autoComplete="name" value={name} onChange={e => setName(e.target.value)} maxLength={160} required placeholder="Your name" /></label>}
       {mode !== "reset" && <label className="text-sm font-medium">Email address<input className={`${inputClass} mt-2`} type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} required placeholder="name@company.com" /></label>}
