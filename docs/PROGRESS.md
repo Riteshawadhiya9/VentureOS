@@ -770,3 +770,24 @@ When implementation begins, append an entry with:
 - PR #10 was squash-merged into main at d928e1117903e2469eebf85300679edb8db9d393. Main CI passed in [run 50267353339](https://github.com/Riteshawadhiya9/VentureOS/actions/runs/50267353339). The local annotated tag is phase-16-complete.
 - Development integration is complete. Gemini generation remains unverified after a timeout; fallback and public-source validation passed. Private external processing remains disabled.
 - Production deployment and migration approval remain separate. No production or billing settings were changed.
+
+### Phase 17A — Google OAuth
+
+- Added Google entry points to sign-in and sign-up using the existing Supabase Auth PKCE callback. Email/password and database-backed onboarding, role checks and Admin MFA remain in place.
+- Callback cancellation and exchange failures return fixed public messages. Existing Supabase identity-linking rules apply. No database migration or new credentials are required in the application.
+- Testing-only configuration and manual verification steps are in [the Google OAuth setup guide](PHASE_17_GOOGLE_OAUTH.md). Production was not changed.
+
+### Phase 17B — Live Google OAuth verification
+
+- The Testing project metadata identified VentureOS-Testing as healthy. Its public Auth settings returned HTTP 200 with Google and email enabled. The local server on port 3000 was launched with an isolated Testing environment and the sign-in page returned HTTP 200 with the Google button.
+- The configured callback is `http://localhost:3000/auth/callback`. The exact dashboard allowlist entry could not be independently inspected through the available project metadata. The live callback succeeded.
+- Unauthenticated requests to `/admin`, `/dashboard/founder` and `/onboarding/role` each redirected to `/sign-in` with HTTP 307.
+- The owner confirmed Google sign-in, Talent onboarding, session persistence after refresh, logout and protected-route denial. Repeat Google login returned to the Talent dashboard.
+- The owner confirmed Talent access to Admin redirected to `/startups` and Founder dashboard access redirected to `/dashboard/talent`. Existing Admin password login required MFA, and the approved authenticator challenge opened the Admin dashboard.
+- Three additional middleware tests passed for role isolation, the Admin MFA gate and incomplete onboarding using mocked Auth responses.
+- Final lint, nonincremental typecheck, 57/57 Node tests, isolated production build and `git diff --check` passed. The build retained existing Supabase Edge Runtime warnings. A credential-pattern scan of the changed files found no matches. No production, billing or deployment settings were changed.
+
+### Phase 17C — Development review
+
+- Reviewed OAuth entry points, PKCE callback handling, fixed public errors, database-backed role routing and the Admin MFA gate. No critical or high-severity blockers were identified. Live cancellation and cross-provider identity linking were not independently exercised.
+- The Phase 17 PR is stacked on the open Phase 16 documentation PR #11. Merge or otherwise resolve that documentation PR first, then update the Phase 17 base to `main` and recheck CI before any separate merge approval.
