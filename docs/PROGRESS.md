@@ -790,4 +790,4 @@ When implementation begins, append an entry with:
 ### Phase 17C — Development review
 
 - Reviewed OAuth entry points, PKCE callback handling, fixed public errors, database-backed role routing and the Admin MFA gate. No critical or high-severity blockers were identified. Live cancellation and cross-provider identity linking were not independently exercised.
-- The Phase 17 PR is stacked on the open Phase 16 documentation PR #11. Merge or otherwise resolve that documentation PR first, then update the Phase 17 base to `main` and recheck CI before any separate merge approval.
+- Phase 16 documentation PR #11 was squash-merged into main at 992ef7e8f3d02d9866535a890730986d16efac24. Phase 17 PR #12 is being retargeted to main for CI and separate merge review.
