@@ -1,6 +1,20 @@
 -- Integration regression for FR-08. Run only on a disposable Supabase test DB.
 -- All fixtures are synthetic and this script rolls the transaction back.
+-- After Phase 18, successful requests use a transaction-local simulated capture.
 begin;
+
+create function pg_temp.phase18_test_paid_request(p_slot uuid, p_note text default null) returns uuid
+language plpgsql security definer set search_path='' as $$
+declare o jsonb; r jsonb; token text := replace(gen_random_uuid()::text,'-','');
+begin
+  o := public.begin_razorpay_order(auth.uid(),p_slot,p_note);
+  perform public.bind_razorpay_order((o->>'id')::uuid,'order_'||token);
+  r := public.finish_razorpay_order('order_'||token,'pay_'||token,4900,'INR',auth.uid());
+  if r->>'state'<>'fulfilled' then raise exception 'Synthetic capture did not fulfill'; end if;
+  return (r->>'booking_id')::uuid;
+end $$;
+revoke all on function pg_temp.phase18_test_paid_request(uuid,text) from public;
+grant execute on function pg_temp.phase18_test_paid_request(uuid,text) to authenticated;
 
 insert into auth.users
   (id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
@@ -92,7 +106,7 @@ begin
   slot_two := public.manage_mentorship('create_slot',null,now()+interval '10 days 30 minutes',now()+interval '10 days 90 minutes',null);
 
   perform set_config('request.jwt.claim.sub',talent::text,true);
-  booking_one := public.manage_mentorship('request',slot_one,null,null,'Synthetic booking request');
+  booking_one := pg_temp.phase18_test_paid_request(slot_one,'Synthetic booking request');
   select count(*) into visible_count from public.bookings where id=booking_one;
   if visible_count <> 1 then raise exception 'Requester should read its own booking'; end if;
   begin
@@ -130,7 +144,7 @@ begin
   perform public.manage_mentorship('accept',booking_one,null,null,null);
 
   perform set_config('request.jwt.claim.sub',talent::text,true);
-  booking_two := public.manage_mentorship('request',slot_two,null,null,null);
+  booking_two := pg_temp.phase18_test_paid_request(slot_two,null);
   perform set_config('request.jwt.claim.sub',m2::text,true);
   begin
     perform public.manage_mentorship('accept',booking_two,null,null,null);
@@ -142,16 +156,16 @@ begin
   perform set_config('request.jwt.claim.sub',talent::text,true);
   perform public.manage_mentorship('cancel',booking_one,null,null,null);
   perform set_config('request.jwt.claim.sub',investor::text,true);
-  booking_one := public.manage_mentorship('request',slot_one,null,null,'Slot released after cancellation');
+  booking_one := pg_temp.phase18_test_paid_request(slot_one,'Slot released after cancellation');
   perform set_config('request.jwt.claim.sub',m1::text,true);
   perform public.manage_mentorship('cancel',booking_one,null,null,null);
   perform set_config('request.jwt.claim.sub',investor::text,true);
-  booking_one := public.manage_mentorship('request',slot_one,null,null,null);
+  booking_one := pg_temp.phase18_test_paid_request(slot_one,null);
   perform set_config('request.jwt.claim.sub',m1::text,true);
   perform public.manage_mentorship('decline',booking_one,null,null,null);
 
   perform set_config('request.jwt.claim.sub',talent::text,true);
-  booking_one := public.manage_mentorship('request',slot_one,null,null,null);
+  booking_one := pg_temp.phase18_test_paid_request(slot_one,null);
   perform set_config('request.jwt.claim.sub',m1::text,true);
   begin
     perform public.manage_mentorship('hide_slot',slot_one,null,null,null);
@@ -161,7 +175,8 @@ begin
   end;
   perform public.manage_mentorship('cancel',booking_one,null,null,null);
   perform public.manage_mentorship('hide_slot',slot_one,null,null,null);
-  perform set_config('request.jwt.claim.sub',investor::text,true);
+  -- A former requester retains slot details for their booking history.
+  perform set_config('request.jwt.claim.sub',m2::text,true);
   select count(*) into visible_count from public.mentor_slots where id=slot_one;
   if visible_count <> 0 then raise exception 'Unavailable slot is visible under RLS'; end if;
 

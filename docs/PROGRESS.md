@@ -791,3 +791,67 @@ When implementation begins, append an entry with:
 
 - Reviewed OAuth entry points, PKCE callback handling, fixed public errors, database-backed role routing and the Admin MFA gate. No critical or high-severity blockers were identified. Live cancellation and cross-provider identity linking were not independently exercised.
 - Phase 16 documentation PR #11 was squash-merged into main at 992ef7e8f3d02d9866535a890730986d16efac24. Phase 17 PR #12 is being retargeted to main for CI and separate merge review.
+
+### Phase 18A — Razorpay Test Mode foundation
+
+- Created an additive local migration for mentor consultation orders, short checkout reservations, captured-payment-only booking insertion, and idempotent reconciliation. Existing bookings remain valid.
+- Added authenticated checkout, server-side signature and capture verification, and a signed webhook endpoint. Test Mode is disabled by default and restricted to the Testing project and test key prefix.
+- INR 49 consultation checkout is implemented locally. INR 29 startup and INR 19 job seven-day feature prices are defined, with checkout and entitlements deferred.
+- No remote migration or Razorpay API call was made. PostgreSQL regression execution, provider checkout and webhook delivery require separate Testing approval. Setup and recovery steps are in [the Phase 18 plan](PHASE_18_RAZORPAY_TEST_PLAN.md).
+- Local lint, nonincremental typecheck, 60/60 Node tests, isolated production build and `git diff --check` passed. The build retained existing Supabase Edge Runtime warnings. The Phase 18 and adjusted Phase 9 SQL suites remain unexecuted because no local PostgreSQL runtime was available.
+
+### Phase 18B — Database and payment security validation
+
+- Replayed 33 migrations including Phase 18 on isolated native PostgreSQL 17, with the Phase 16 vector migration separately validated in the existing pgvector harness (63/63 assertions). Synthetic Auth/Storage/Realtime schemas were used locally.
+- Phase 9–15 rollback suites and the Phase 18 payment regression passed locally. Corrected the Phase 9 unavailable-slot check to use an unrelated account, and the Phase 10 standalone workflow to simulate an approved MFA session within its rollback.
+- Independent PostgreSQL sessions verified competing checkout serialization, idempotent concurrent fulfillment and active-checkout slot withdrawal denial. Payment tests cover restricted RPCs and RLS, ownership, fixed price, currency, order matching, event replay and late capture review. Offline signature tests cover invalid signatures and raw webhook bodies.
+- Verified VentureOS-Testing identity and a dry run listing only 20261218151112_phase18_razorpay_test_payments.sql. Applied that migration once with Vault updates disabled. All 34 local and Testing migration versions match; the subsequent dry run reported no pending migrations. Read-only checks confirmed RLS, service-only fulfillment and both booking/slot guards.
+- Lint, nonincremental typecheck, 52/52 Node tests, production build and git diff --check passed. Existing build warnings remain. No Razorpay API calls were made. Checkout, provider capture and real webhook delivery await separate test-key authorization and configuration. Featured startup and job payments remain deferred. Production was not accessed or modified.
+
+### Phase 18C — Checkout configuration gate
+
+- Confirmed the local Testing URL matches VentureOS-Testing and the configured Razorpay key ID has the test prefix. Key validity has not been verified through Razorpay.
+- The webhook secret is missing and Test Mode remains disabled. No Razorpay API calls or synthetic orders were made. A Testing-only local server returned HTTP 200 on port 3108 and was stopped pending configuration.
+- The Phase 18B count of 52 omitted eight CommonJS tests. The CI-equivalent `node --test` passed 60/60.
+
+### Phase 18C — Test checkout verification
+
+- Razorpay Test Mode confirmed the synthetic payment was captured for INR 49 and matched the server-created order. Exactly one matching requested mentor booking and one test-account notification were found.
+- Public webhook verification rejected an invalid signature with HTTP 400. A locally signed, explicitly synthetic captured-event replay returned HTTP 200 twice, retained one event and left one booking. The synthetic replay event and the single synthetic booking notification were removed afterward. The linked test payment, booking and slot remain for provider-delivery reconciliation.
+- No provider-originated webhook event was found. The checkout callback fulfilled the booking, but actual Razorpay delivery remains unverified. Keep the test order, booking and slot until delivery is reconciled; deleting them could break a delayed retry. Check the Test Mode dashboard delivery log and retry the captured event to the current tunnel URL.
+- At 100% zoom the provider overlay measured full viewport on a 1280x720 browser. Added a checkout-scoped viewport positioning guard and verified synthetic overlay geometry at 390, 768, 1280 and 1440 widths. A fresh successful provider checkout with the updated styling was not exercised.
+- Local rollback SQL suites through Phase 18 passed on the isolated pgvector harness. Lint, nonincremental typecheck, 60/60 Node tests and git diff --check passed. Testing-only services remain running for webhook reconciliation. Production and billing were unchanged.
+
+### Phase 18D — Webhook reliability
+
+- Implemented a local durable webhook inbox proposal in `20261218172322_phase18_webhook_reliability.sql`. Raw-body signatures are checked before persistence; acknowledgement follows the database commit. Structured logs contain timestamps, outcomes, HTTP status and duration only.
+- A separately supervised Testing worker leases jobs, retries with backoff, recovers interrupted leases and flags exhausted jobs for review. The existing captured-payment verification and atomic booking RPC remain in force.
+- Isolated PGlite PostgreSQL/pgvector replay of 35 local migrations passed, including the Phase 18 payment regression and 17/17 webhook checks. Node tests passed 64/64 using the CI-equivalent node --test command. Lint, nonincremental typecheck, production build and git diff --check passed. Build retains existing Supabase Edge Runtime warnings.
+- Read-only reconciliation confirmed the existing Test Mode INR 49 payment is captured, matches the local fulfilled order and has exactly one matching booking. No provider webhook event was recorded. The restricted tunnel returned 400 for an unsigned probe and 404 for unrelated routes. This does not verify delivery by Razorpay.
+- The new migration and worker are local proposals. Testing still has 34 applied versions; no migration was applied in this step. Before accepting valid webhooks, obtain separate Testing migration approval, privately configure the worker secret, restart the Testing app and supervise the worker. Until then the updated handler returns 503 for valid events. Original provider delivery and redelivery remain unverified. See `docs/PHASE_18_RAZORPAY_TEST_PLAN.md` for recovery steps.
+- No additional payment was created. Production and billing were unchanged.
+
+### Phase 18E — Testing activation
+
+- Applied only `20261218172322_phase18_webhook_reliability.sql` to VentureOS-Testing. All 35 local and remote versions match; the dry run reports no pending migrations.
+- Configured the ignored Testing worker secret privately and started the supervised local worker. Two simultaneous locally signed synthetic receipts returned 200 and produced one job. An intentionally expired lease was recovered on attempt two; the existing booking remained unique. The exact synthetic event and job were removed.
+- The public restricted tunnel returned 400 for unsigned webhook probes and 404 for unrelated routes. A warm probe took approximately 1.3 seconds; an earlier probe took 7.8 seconds. This does not establish a guaranteed provider response time.
+- Read-only checks found no genuine webhook event or inbox job for the original INR 49 payment. Its existing booking remains unique. Razorpay retry of the original event is unverified. Use the provider's supported replay or support process if available; no new payment was created.
+- Testing rollback-only webhook checks passed 17/17 and the payment regression passed. Production and billing were untouched.
+- Final lint, nonincremental typecheck, 64/64 Node tests and git diff --check passed. One transient worker database timeout occurred during polling; subsequent polls succeeded. The local worker and restricted tunnel remain running.
+
+### Phase 18F — Final Test Mode checkout
+
+- One additional INR 49 test order was captured. A read-only Razorpay API check matched the payment, order, amount and currency. Testing has one fulfilled order and exactly one matching booking.
+- No genuine webhook inbox or event record was found after repeated read-only checks. The restricted proxy and application logs showed no corresponding incoming request. The checkout callback fulfilled the booking. Genuine webhook receipt and worker processing for this payment remain unverified.
+- The two Phase 18 rollback-only SQL regressions passed, including 17/17 webhook checks. The single synthetic booking notification was removed and verified. The payment, booking and slot remain linked for potential late delivery and reconciliation. Remove them through a separately scoped, dependency-checked cleanup once delivery or the recovery decision is settled.
+- No additional payment was created. Production and billing were unchanged. The local worker and restricted tunnel remain running for late delivery.
+- Final local checks passed: 64/64 Node tests, lint, nonincremental typecheck and git diff --check. Phase 18F remains blocked on genuine provider webhook delivery.
+
+### Phase 18 pre-merge review
+
+- Development-only review completed. Testing checkout is disabled in the ignored environment and defaults to disabled in the example. The temporary server, restricted proxy, tunnel and worker were stopped; ports 3108 and 3109 were closed.
+- The linked test payments and bookings remain for reconciliation. Genuine provider webhook delivery and processing remain unverified. No further payment was created.
+- Reviewed server-only credentials, exact Testing targeting, signature and captured-payment checks, restricted RPC execution, RLS, worker authentication, lease recovery and booking uniqueness. No credential patterns were found in the candidate files. Synthetic replay and recovery passed during Phase 18E.
+- Local checks passed: lint, nonincremental typecheck, 66/66 Node tests, Phase 16 SQL 63/63, Phase 18 payment regression and webhook SQL 17/17, and git diff --check. The full local migration replay used PGlite with pgvector.
+- The applied booking guard requires captured payment on every new booking. With payments disabled, new consultations cannot be requested. Accept this limitation explicitly for development integration. Production remains unapproved. See `docs/PHASE_18_RAZORPAY_TEST_PLAN.md` for restart, recovery and shutdown steps.

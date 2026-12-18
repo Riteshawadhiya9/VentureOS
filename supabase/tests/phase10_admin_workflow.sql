@@ -25,6 +25,25 @@ do $$ begin
     join public.mentor_profiles mp on mp.user_id=f.mentor_target and mp.verified_at is null
   ) then raise exception 'Pinned synthetic profile roles or mentor target do not match; stop before fixture writes'; end if;
 end $$;
+-- Simulate a trusted verified Admin session within the rollback only.
+do $$
+declare factor uuid; session_id uuid := gen_random_uuid();
+begin
+  select id into factor from auth.mfa_factors
+    where user_id=(select admin_id from phase10_fixture)
+      and factor_type::text='totp' and status::text='verified' limit 1;
+  if factor is null then
+    factor := gen_random_uuid();
+    insert into auth.mfa_factors(id,user_id,factor_type,status,created_at,updated_at)
+      values(factor,(select admin_id from phase10_fixture),'totp','verified',now(),now());
+  end if;
+  insert into private.admin_mfa_factors(user_id,factor_id)
+    values((select admin_id from phase10_fixture),factor)
+    on conflict(user_id) do update set factor_id=excluded.factor_id;
+  insert into auth.sessions(id,user_id,factor_id,aal,created_at,updated_at)
+    values(session_id,(select admin_id from phase10_fixture),factor,'aal2',now(),now());
+  perform set_config('request.jwt.claims',jsonb_build_object('aal','aal2','session_id',session_id)::text,true);
+end $$;
 -- Trusted fixture setup temporarily gives the pinned Talent a Founder role.
 -- The outer transaction restores the entire original profile on ROLLBACK.
 update public.profiles set role='founder' where user_id=(select founder_id from phase10_fixture);
