@@ -1,6 +1,11 @@
 # VentureOS Implementation Plan
 
-Status: Original MVP plan completed through Phase 15. Phase 16 Venture Copilot is in local implementation; see `PHASE_16_RAG_PLAN.md`. Its migration has not been applied and remote Testing remains approval-gated.
+Status: The development MVP through Phase 19 is integrated. Phase 20 adds
+release readiness and a separately gated Testing-only free booking path.
+Testing has 37 synchronized migrations; Production remains unmodified at the
+previously recorded 19. Production release is NO-GO. See
+[PROGRESS.md](PROGRESS.md) and the [deployment guide](PHASE_20_DEPLOYMENT_GUIDE.md)
+for evidence and remaining gates.
 
 ## Planning baseline
 
@@ -21,7 +26,7 @@ Build the persisted, role-aware core application before Venture Copilot. Each mi
 | M4 — work and mentorship | Jobs, resumes, applications, status updates, mentor slots, bookings, cancellation, overlap/race protection | Duplicate application and concurrent booking tests |
 | M5 — ecosystem features | Funding directory/tracking, community, saved items, messages, notifications, role dashboards, settings, admin moderation/audit | Role matrix, membership, recipient-only, moderation and audit tests |
 | M6 — MVP release | Deployment, synthetic demo accounts/data, setup guide, observability, CI, lint/typecheck/build/E2E, responsive and permission review | Full-stack MVP demo passes all release checks |
-| M7 — RAG extension | Approved document ingestion, page-aware chunks, permission-filtered retrieval, citations, chat history, revocation/deletion behavior, evaluation set | 30+ labeled questions, authorization tests, measured results and limitations; currently Phase 16 local work |
+| M7 — RAG extension | Approved document ingestion, page-aware chunks, permission-filtered retrieval, citations, chat history, revocation/deletion behavior, evaluation set | Phase 16 Testing validation completed; provider availability and private external processing remain limited |
 | M8 — final delivery | Architecture diagrams, final report, demo script, deployment handoff, viva preparation | Human acceptance of deliverables |
 
 ## Workstream order
@@ -46,7 +51,7 @@ Build the persisted, role-aware core application before Venture Copilot. Each mi
 - Audit/notification behavior where applicable.
 - Relevant unit/integration/E2E checks and a progress entry.
 
-## Open decisions before M0 closes
+## Historical decisions before M0 closes
 
 - Confirm the final Stitch export and whether newer screens exist outside this archive.
 - Confirm team size, exact Codex/Antigravity file ownership, and branch/worktree process.

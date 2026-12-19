@@ -1,14 +1,46 @@
-# Supabase setup for Phase 4A
+# Supabase setup
 
-Project reference: `dnisflhwvnmwoqqrhxlq` (Singapore). The public URL and publishable key are in local `.env.local`; the file is Git ignored. Never put database passwords, service role keys, or access tokens in chat or this repository.
+## Local development
 
-Current state (2026-12-02): CLI v3.5.0 is available through `npx`. The project is linked and migrations `202612020001` through `202612020005` are applied remotely. Migration 005 grants guest execution of policy helpers needed by public REST reads. Live types are in `src/types/database.types.ts`. No production seed records have been inserted.
+Use an isolated local Supabase stack or a separately authorized Testing project.
+Do not use Production for development. The app requires the project URL and
+publishable key in the ignored `.env.local`. Server-only upload and Copilot
+persistence operations may also require a secret key. Never place it in a
+`NEXT_PUBLIC_*` variable.
 
-1. Install the Supabase CLI locally (for example, `npm install --save-dev supabase`) and confirm `npx supabase --version`. The CLI was not installed on PATH when this phase was prepared.
-2. On your own machine, run `npx supabase login` and complete browser authentication. Alternatively set `SUPABASE_ACCESS_TOKEN` in your terminal without sharing it here.
-3. Run `npx supabase link --project-ref dnisflhwvnmwoqqrhxlq`. Enter the database password only in the CLI prompt when requested. The password is available/resettable in the Supabase project dashboard under Database settings.
-4. Review the ordered SQL files in `supabase/migrations/`. Run `npx supabase db push --dry-run` first; inspect the pending migration list. Run `npx supabase db push` only after confirming the target project and migration list. This applies additive tables, policies and storage configuration, with no development seed records.
-5. Verify with `npx supabase migration list` and inspect tables/policies in the Dashboard SQL editor. Generate live types with `npx supabase gen types typescript --linked --schema public > src/types/database.types.ts` in a trusted terminal. Review the generated file before committing. Do not generate types against the empty database and claim they represent this schema.
-6. For local development only, use `npx supabase start`, then `npx supabase db reset`. This loads `supabase/seed.sql`, which is deliberately separate from production migrations. Never run `db reset` against the hosted project.
+For a fresh local stack, install the prerequisites described in the
+[Supabase CLI guide](https://supabase.com/docs/guides/local-development/cli/getting-started).
+From the repository root, start the local stack with `npx supabase start`.
+Check the local status privately and configure the matching local URL and
+publishable key. The CLI applies the local migrations to the fresh stack.
+Use `npx supabase db reset` only for a disposable local database after
+confirming the target and reviewing seed data. It deletes local data.
 
-Signed URLs for private documents must be issued by a future server action after `auth.getUser()` and a fresh ownership/access check. Do not expose a service role key to the browser. The current migration denies direct client insertion of conversation membership and audit logs; later transactional server operations must implement those workflows. End-to-end RLS and Storage tests require a linked database plus separate test identities.
+For Testing, use the separately ignored `.env.testing.local` and pin the URL
+to the approved Testing project. The existing
+`scripts/phase18-testing-server.mjs` starts an isolated Testing server on
+port 3108 with payments disabled unless explicitly configured. Inspect its
+current flags before use. Never copy Testing credentials into source control.
+
+## Migration safety
+
+Review all SQL in `supabase/migrations/` and compare the complete migration
+history. The CLI defaults to local operation; for an authorized hosted
+preflight use an explicit `--remote=<project-ref>` and `--dry-run --skip-vault`.
+Verify the target and pending list. Applying migrations requires separate
+approval. Never modify applied migrations, repair history automatically, or
+run a hosted reset. See the [deployment guide](PHASE_20_DEPLOYMENT_GUIDE.md)
+for production release and recovery gates.
+
+## Security verification
+
+Run the relevant rollback-only scripts in `supabase/tests/` in an isolated
+local database or an explicitly approved Testing window. Tests create
+synthetic records inside transactions. Independent-session tests need a
+native PostgreSQL instance; single-session emulation cannot prove races.
+Do not expose database passwords, access tokens or private object contents.
+
+Use trusted operator provisioning for Admin access. Keep private buckets
+private, validate uploads through the managed server flow and review
+Storage policies after migrations. Record backup and recovery evidence
+before any production release.

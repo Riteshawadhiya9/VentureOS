@@ -1,5 +1,14 @@
 # VentureOS Progress
 
+## Phase 20A — Final project audit
+
+- Verified clean main and the `phase-19-complete` tag at `cc7ef778cbafb9aeace63fe787720acfb171d009`; created `feature/phase-20-final-audit`.
+- Completed the local role, RLS, Storage, API, Copilot and payment review. See [the final audit](PHASE_20_FINAL_AUDIT.md) for PASS, FAIL and UNVERIFIED findings.
+- Lint, nonincremental typecheck, 73/73 Node tests, production build and diff check passed. The build retains existing Supabase Edge Runtime warnings. npm audit reported zero vulnerabilities at this checkpoint.
+- Isolated PostgreSQL/pgvector replay passed all 36 migrations, Phase 16 63/63, Phase 18 payment and 17/17 webhook checks, and Phase 19 11/11.
+- New mentor bookings remain unavailable with payments disabled. Genuine Razorpay webhook delivery, production release gates and current hosted configuration remain unverified. Phase 20B prioritizes these decisions and release evidence.
+- No hosted database, payment or AI provider was accessed. No production, billing or deployment changes were made.
+
 ## Phase 19A — Profile photos
 
 - Implemented photo upload, replacement and removal in account settings using the existing public avatars bucket and Phase 15 server-managed upload reservations. The browser resizes images where supported. The server enforces PNG, JPEG or WebP signatures and a 1 MiB limit.
@@ -879,3 +888,87 @@ When implementation begins, append an entry with:
 - Production and billing were unchanged. Razorpay remains disabled. The genuine webhook-delivery limitation and production release gates remain open.
 
 - Final review also added a profile read-back after an ambiguous avatar update response, preventing deletion of a potentially referenced object. The new failure-path test passed. Final Node suite passed 65/65, and the rebuilt production bundle passed.
+
+### Phase 20B — Final fixes and E2E verification
+
+- Testing-only browser checks passed password login and role dashboards for Founder, Investor, Talent and Mentor. All 26 selected routes returned 200 with headings; the Talent dashboard had no horizontal overflow at 390, 768 or 1440px.
+- Synthetic authenticated API checks passed startup publication, investor interest, private deck approval and revocation, outsider denial, internship applications and duplicate denial, notifications, participant messaging, read receipts and Realtime delivery. Scoped cleanup passed; follow-up counts found zero matching startups, jobs and messages.
+- Admin AAL1 access was denied. The owner confirmed the dashboard opened after MFA. A synthetic moderation decision removed the post and produced exactly one audit record and one notification. The audit record was retained after scoped fixture cleanup. Google OAuth and Google photo import have historical Phase 17/19 evidence and were not repeated.
+- A synthetic local PGlite backup/restore passed for schema/data counts and vector dimensions. Hosted restore and Storage bytes remain separate release gates.
+- Synthetic Gemini embedding and generation and Groq generation passed. OpenRouter free routing returned 429 and was not retried. No paid fallback or private external processing was used.
+- Isolated SQL suites for Phases 9–16, 18 and 19 passed with modeled Supabase schemas. Phase 10 passed 63/63 plus 14/14 cleanup, Phase 11 22/22 plus 4/4, Phase 12 52/52 plus 4/4, Phase 13 27/27 plus 4/4, Phase 16 63/63, Phase 18 webhook 17/17 and Phase 19 11/11. The fixture-dependent Phase 9 open-slot and true multi-session tests were not rerun.
+- Lint, nonincremental typecheck, 73/73 Node tests, production build, npm audit (0 reported vulnerabilities) and diff check passed. Existing Supabase Edge Runtime warnings remain.
+
+- The free demo booking design is proposed in PHASE_20_FINAL_AUDIT.md and requires approval before implementation. No fake payment or change to paid-booking guards was made. Genuine Razorpay webhook delivery remains UNVERIFIED; payments stay disabled.
+- Demo readiness is CONDITIONAL GO for verified nonpayment flows. Production remains NO-GO pending independent human review, explicit approval, SMTP and OAuth delivery, trusted Admin/MFA recovery, hosted backup/Storage restore and production smoke tests. No Production changes or deployment occurred.
+
+### Phase 20B.1 — Free demo booking implementation
+
+- Added the default-off, Testing-scoped demo booking path, separate from paid bookings. Shared transaction and slot locks protect against duplicate and payment conflicts. Participant authorization and transactional notifications are enforced.
+- The UI requires the Testing server flag and the operator-controlled database switch. Neither was enabled remotely.
+- Isolated migration replay, demo behavioral checks and paid-booking regression passed. Independent-session concurrency and live Testing activation remain pending separate approval.
+- No Production changes or remote migrations were made. See the Phase 20 audit for activation and recovery details.
+
+### Phase 20B.2 — Demo booking validation
+
+- PostgreSQL 17.10 ran the relevant migrations locally with synthetic data. The unrelated pgvector migration was omitted from this native replay. Independent sessions confirmed one winner and one notification for simultaneous free requests, both paid/free request orderings, cancellation restoring availability, and denial of direct forged inserts.
+- The single approved migration was applied to VentureOS-Testing only. All 37 versions synchronized and the subsequent dry run reported no pending migrations.
+- The live Testing rollback-only booking test passed with authenticated database roles, including cancellation, duplicate denial, outsider denial, payment isolation and notification checks. Demo enablement was confined to the transaction. The postcheck confirmed demo mode off, zero demo bookings, RLS enabled and no direct API insert/update or anonymous RPC execution.
+- Phase 9 mentorship and slot-security regressions and Phase 18 payment and webhook regressions passed in Testing. No payment API calls were made. The temporary local PostgreSQL instance and synthetic data were removed. Razorpay remains disabled. Production was not modified.
+- A separate live Auth/API test temporarily enabled the Testing database switch. Mentor, Talent and Admin sessions confirmed booking, duplicate denial, outsider cancellation denial and cancellation. Exactly one request and one cancellation notification were recorded. The switch was disabled in the test's finalizer, and scoped cleanup confirmed zero remaining fixture slots, bookings and notifications. The application UI flag stayed off.
+- Final lint, nonincremental typecheck, 73/73 Node tests, production build and git diff check passed. Existing build warnings remain. Live demo UI activation was not tested.
+
+### Phase 20C — Deployment readiness
+
+- Live Testing browser checks passed demo booking, cancellation and mentor notifications at 390, 768 and 1440px. The Testing database switch was disabled afterward. Exact synthetic slot, booking and notification cleanup was verified with zero remaining rows. The local server and temporary harness were removed.
+- The demo is ready for a controlled Testing demonstration. Production remains NO-GO. No deployment, Production changes, billing activation or payment calls occurred. Razorpay remains disabled.
+- The zero-cost hosting plan, environment setup, Auth/SMTP, backups, trusted Admin provisioning, release and recovery gates are in [PHASE_20_DEPLOYMENT_GUIDE.md](./PHASE_20_DEPLOYMENT_GUIDE.md).
+
+### Phase 20D — Final documentation
+
+- Updated the README, architecture, schema, route, setup and implementation
+  references from the current code. Added the five-role demo guide and
+  50-question interview guide.
+- Captured desktop and mobile public landing screenshots from the local
+  production build with placeholder configuration. The landing preview
+  contains explicitly illustrative content.
+- Documentation distinguishes the Testing-only demo path, paused verification
+  approvals, disabled payments and external AI, and unverified Production
+  release gates. No hosted database or production configuration was changed.
+- Final validation passed lint, nonincremental typecheck, 73/73 Node tests,
+  production build and `git diff --check`. All local links in the updated
+  guides resolved. The documentation credential-pattern scan found no
+  matches. No new features or deployment were performed.
+
+### Phase 20E — Final development review
+
+- Local isolated PostgreSQL/pgvector replay applied all 37 migrations.
+  Read-only Testing history matched all 37 versions. The Testing demo switch
+  was off, and the known Phase 20 synthetic slot and booking IDs were absent.
+- Rollback regression suites for Phases 9–16, 18–20 passed in the modeled
+  local environment. The Phase 9 open-slot check required explicit synthetic
+  reservations, which were created only in the disposable local database.
+  Historical live Testing and concurrent-session evidence remains in Phase
+  20B.2/20C above.
+- The demo server flag requires the exact Testing URL and defaults off;
+  the database switch defaults off. Razorpay Test Mode also defaults off.
+- Review identified a medium-impact demo-slot policy defect. Its unqualified
+  `id` resolves to the inner booking ID, preventing the intended slot
+  visibility for ordinary demo participants. If a privileged writer ever
+  creates a booking whose ID equals its slot ID, the policy could expose
+  additional raw slot rows to that participant. The normal RPC generates
+  random IDs and API roles cannot insert directly. Before enabling demo mode
+  again, review an additive policy correction and test participant and outsider
+  access. The applied migration was left unchanged.
+- Demo acceptance also lacks the paid workflow's cross-slot participant
+  overlap check. Same-slot paid/free exclusion remains enforced. Before
+  enabling demo mode again, add shared overlap checks and concurrency tests
+  through a separately approved additive migration.
+- Production remains NO-GO. Independent human review, owner approval,
+  hosted backup and Storage restore, SMTP and OAuth delivery, trusted Admin
+  MFA/recovery, migration preflight and smoke tests remain outstanding.
+  Genuine Razorpay webhook delivery remains unverified. AI provider
+  availability and the documented Gemini generation limitation remain open.
+  No Production changes, deployment or billing activation were performed.
+
+- Final local validation passed lint, nonincremental typecheck, 73/73 Node tests, production build and git diff check. npm audit reported zero vulnerabilities. The credential-pattern scan found no matches and only the tracked example environment file. No Edge Runtime warnings appeared in the final build log.
