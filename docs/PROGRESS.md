@@ -972,3 +972,18 @@ When implementation begins, append an entry with:
   No Production changes, deployment or billing activation were performed.
 
 - Final local validation passed lint, nonincremental typecheck, 73/73 Node tests, production build and git diff check. npm audit reported zero vulnerabilities. The credential-pattern scan found no matches and only the tracked example environment file. No Edge Runtime warnings appeared in the final build log.
+
+### Phase 20E.1 — Booking guard corrections
+
+- Added the additive slot-policy and shared participant-overlap guards.
+  Raw slot reads now exclude active demo reservations from public availability.
+- Isolated PostgreSQL 17 passed rollback checks and three genuine
+  independent-session races: demo/demo, paid/demo and demo/paid.
+  Full pgvector replay of 38 local migrations and the regression suites passed.
+- Updated the Phase 9 regression to assert overlapping checkout denial at the
+  earlier authorization boundary. The paid capture path retains conflicting
+  late captures for review.
+- The corrective migration is local only. Testing and Production were not
+  modified. Booking and payment modes remain disabled. Separate Testing
+  migration approval is required.
+- Final lint, nonincremental typecheck, 73/73 Node tests, production build and git diff check passed. npm audit reported zero vulnerabilities. The build emitted webpack cache serialization warnings. Local fixture postchecks found zero users, bookings, orders and slots, with the demo switch off.

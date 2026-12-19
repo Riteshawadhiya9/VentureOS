@@ -187,17 +187,30 @@ build and diff check passed. The build retained existing Edge Runtime warnings.
 - The live Testing rollback-only suite passed booking, cancellation, duplicate, outsider and paid-path isolation assertions. A separate authenticated API test temporarily enabled the database switch and verified booking, duplicate and outsider denial, cancellation, and exactly one notification per action. Scoped cleanup removed the synthetic slot, booking and notifications.
 - Phase 9 mentorship and slot security and Phase 18 payment and webhook rollback regressions passed. The database switch was disabled afterward, the application flag remained off, and Razorpay remains disabled. The demo UI was not exercised live.
 
-## Phase 20E review follow-up
+## Phase 20E.1 — Proposed booking corrections
 
-The 37-migration replay and local rollback suites passed. The Phase 20
-migration's `demo_slot_participant` policy resolves the unqualified `id`
-to `b.id` instead of the outer slot ID. This limits intended participant
-access and could broaden access if a privileged writer assigns identical
-booking and slot IDs. API users cannot directly insert bookings. Keep demo
-mode disabled until an independently reviewed additive policy correction
-and participant/outsider tests are approved.
+The additive migration `20261219073555_phase20_booking_overlap_guards.sql`
+qualifies the demo slot policy and excludes active demo reservations from
+the raw-slot availability helper. Participants retain history access.
 
-The demo acceptance path also does not enforce the paid workflow's cross-slot
-participant overlap rule. Same-slot paid/free exclusion remains enforced.
-Add the shared overlap check and concurrent tests before further demo
-activation. No previously applied migration was modified.
+A shared transaction lock and private guards check both participants against
+requested/accepted paid and demo bookings and unexpired checkout holds.
+Reserved slot times and mentors cannot be changed. Late conflicting captures
+are retained for review without creating a booking. Existing payment
+verification, authorization and notifications remain in place.
+
+Local PostgreSQL 17 independent-session tests passed demo/demo, paid/demo
+and demo/paid races. Rollback tests cover access, overlap, adjacent slots,
+cancellation, reuse and late capture. The full migration replay and regression
+suites passed in isolated PostgreSQL/pgvector.
+
+The concurrency harness `scripts/phase20-booking-concurrency.mjs` requires a
+disposable loopback PostgreSQL database named `ventureos_phase20_test` with the
+full schema and migrations applied. Set `PHASE20_LOCAL_PORT` if needed and
+run `node scripts/phase20-booking-concurrency.mjs`. It uses synthetic fixtures
+and restores the demo switch. Never point it at a hosted database.
+
+The corrective migration has not been applied remotely. Review existing
+overlapping reservations and active checkout holds before a separately
+approved Testing deployment. Existing rows are not rewritten. Keep all
+booking and payment modes disabled until validation is approved.
