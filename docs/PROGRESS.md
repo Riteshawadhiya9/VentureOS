@@ -1,5 +1,18 @@
 # VentureOS Progress
 
+## Phase 19A — Profile photos
+
+- Implemented photo upload, replacement and removal in account settings using the existing public avatars bucket and Phase 15 server-managed upload reservations. The browser resizes images where supported. The server enforces PNG, JPEG or WebP signatures and a 1 MiB limit.
+- Added initials fallback and an opt-in Google photo import for linked Google identities. Imported photos are copied into the public avatars bucket after validation. Navbar, dashboard and mentor profiles display photos; investor directory and profile pages already support them.
+- Additive migration `20261218234354_phase19_profile_photo_guards.sql` requires changed avatar references to match a completed owner-specific reservation and existing Storage object. Existing Storage restrictions remain in force.
+- Local isolated PostgreSQL/pgvector replay passed 10 photo security assertions across 36 migrations. Node tests passed 62/62. Lint and nonincremental typecheck passed. A local Chromium static layout check passed at 390, 768 and 1440px. This does not cover live authenticated upload or Google import.
+- Production build passed with existing Supabase Edge Runtime warnings. The isolated build output and generated configuration changes were removed. `git diff --check` passed.
+- Phase 19B applied the migration to VentureOS-Testing only. All 36 versions synchronized and the dry run was up to date. Storage now enforces a 1 MiB avatar limit. The owner-reference guard is active.
+- Testing browser/API checks passed authenticated upload and replacement, prior-object cleanup, cross-account update and deletion denial, direct-upload denial, oversized Storage rejection, invalid-image rejection and concurrent replacement cleanup. Synthetic accounts and objects from each run were removed.
+- Live Google OAuth photo import passed on the synthetic Testing account. The photo loaded in the account menu, sidebar and settings after refresh. Removal restored initials, and a read-only query confirmed both the profile reference and the exact Storage object were absent. Mocked import validation and rejection tests also passed.
+- Testing regressions passed for Phases 10–15, 18 and 19. The Phase 16 live suite stopped before fixture writes because no published Founder startup with an active deck was available; its isolated local suite passed 63/63. The historical Phase 9 open-slot check expected a pinned fixture slot to be reserved, but it is currently available with no active booking and correctly returned. Other Phase 9 checks passed.
+- Lint, nonincremental typecheck, 64/64 Node tests, production build and `git diff --check` passed. Build retained existing Supabase Edge Runtime warnings. Temporary test scripts and build output were removed. No Production changes, paid services or deployments were made.
+
 ## Phase 16 — Venture Copilot (local planning and implementation)
 
 - Verified a clean, synchronized `main` at `477423a95620ba37da7602290412ada1d5150136`; main CI run `49610491267` completed successfully. Created `feature/phase-16-venture-copilot` from that baseline.
@@ -855,3 +868,14 @@ When implementation begins, append an entry with:
 - Reviewed server-only credentials, exact Testing targeting, signature and captured-payment checks, restricted RPC execution, RLS, worker authentication, lease recovery and booking uniqueness. No credential patterns were found in the candidate files. Synthetic replay and recovery passed during Phase 18E.
 - Local checks passed: lint, nonincremental typecheck, 66/66 Node tests, Phase 16 SQL 63/63, Phase 18 payment regression and webhook SQL 17/17, and git diff --check. The full local migration replay used PGlite with pgvector.
 - The applied booking guard requires captured payment on every new booking. With payments disabled, new consultations cannot be requested. Accept this limitation explicitly for development integration. Production remains unapproved. See `docs/PHASE_18_RAZORPAY_TEST_PLAN.md` for restart, recovery and shutdown steps.
+
+### Phase 19C — Final pre-merge review
+
+- Reviewed the owner-scoped avatar reference guard, managed upload reservation path, Storage restrictions, server-side MIME/signature and size checks, Google host validation, replacement cleanup and responsive components. Photos are public by design; signature checks do not fully decode images.
+- VentureOS-Testing Phase 16 regression passed 63/63 using isolated synthetic Founder and Investor accounts, a published startup and a private uploaded deck. The authenticated Founder inserted the document. The exact fixtures were removed, and read-only checks found zero matching users, startups or documents. No external AI or payment calls were made.
+- The historical Phase 9 open-slot assertion assumes pinned slot 101 is reserved. A read-only check found it available, in the future and without a requested/accepted booking; the RPC correctly returned it. This is a stale fixture assumption, and the pre-existing fixture was left untouched.
+- Other Testing rollback regressions for Phases 10–15, 18 and 19 passed. Phase 19 passed 11/11 SQL assertions. Isolated PostgreSQL/pgvector replay of 36 migrations passed the same 11 assertions.
+- Lint, nonincremental typecheck, 64/64 Node tests, production build and git diff --check passed. Existing Supabase Edge Runtime build warnings remain. Generated build output and temporary scripts were removed. Candidate files passed the credential-pattern scan.
+- Production and billing were unchanged. Razorpay remains disabled. The genuine webhook-delivery limitation and production release gates remain open.
+
+- Final review also added a profile read-back after an ambiguous avatar update response, preventing deletion of a potentially referenced object. The new failure-path test passed. Final Node suite passed 65/65, and the rebuilt production bundle passed.

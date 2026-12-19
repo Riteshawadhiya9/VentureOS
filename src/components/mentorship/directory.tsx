@@ -1,3 +1,5 @@
+import { ProfileAvatar } from "@/components/profile/profile-avatar";
+import { ownedAvatarPath } from "@/lib/profile/photo";
 import Link from "next/link";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { PublicNavbar } from "@/components/public/public-navbar";
@@ -17,7 +19,7 @@ export async function MentorDirectory({ searchParams }: { searchParams: Promise<
   const page = Math.max(1, Number.parseInt(value("page", 4) || "1", 10) || 1);
   const client = await createSupabaseServerClient();
   const [mentorResult, slotResult] = await Promise.all([
-    client.from("mentor_profiles").select("user_id,headline,expertise,profiles!inner(name,bio,role,onboarding_status,location)")
+    client.from("mentor_profiles").select("user_id,headline,expertise,profiles!inner(name,bio,role,onboarding_status,location,avatar_path)")
       .eq("profiles.role", "mentor").eq("profiles.onboarding_status", "complete").order("user_id").limit(500),
     client.rpc("get_open_mentor_slots", { p_limit: 200 }),
   ]);
@@ -56,7 +58,7 @@ export async function MentorDirectory({ searchParams }: { searchParams: Promise<
     {error ? <p role="alert" className="rounded border border-outline bg-surface-container p-5">Mentors could not be loaded. Refresh to retry.</p>
       : visible.length === 0 ? <p className="rounded border border-dashed border-outline bg-surface-container p-8 text-on-surface-variant">No mentors match these filters. Try a broader search.</p>
       : <section aria-label="Mentor results" className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{visible.map(mentor => <article key={mentor.user_id} className="flex flex-col gap-4 rounded-lg border border-outline bg-surface-container p-6">
-        <div><h2 className="font-headline text-xl">{mentor.profiles.name}</h2><p className="mt-2 text-on-surface-variant">{mentor.headline || mentor.profiles.bio || "Mentor profile"}</p>{mentor.profiles.location && <p className="mt-2 text-sm text-on-surface-variant">{mentor.profiles.location}</p>}</div>
+        <div className="flex items-start gap-3"><ProfileAvatar name={mentor.profiles.name} url={ownedAvatarPath(mentor.user_id, mentor.profiles.avatar_path) ? client.storage.from("avatars").getPublicUrl(mentor.profiles.avatar_path!).data.publicUrl : null}/><div><h2 className="font-headline text-xl">{mentor.profiles.name}</h2><p className="mt-2 text-on-surface-variant">{mentor.headline || mentor.profiles.bio || "Mentor profile"}</p>{mentor.profiles.location && <p className="mt-2 text-sm text-on-surface-variant">{mentor.profiles.location}</p>}</div></div>
         <div className="flex flex-wrap gap-2">{mentor.expertise.map(tag => <span key={tag} className="rounded-full border border-outline px-3 py-1 text-sm">{tag}</span>)}</div>
         <p className="text-sm">{available.has(mentor.user_id) ? <span className="text-on-primary-container">Upcoming availability</span> : <span className="text-on-surface-variant">No upcoming slots</span>}</p>
         <Link href={`/mentors/${mentor.user_id}`} className="mt-auto inline-flex w-fit rounded bg-primary px-4 py-2 text-on-primary">View profile</Link>

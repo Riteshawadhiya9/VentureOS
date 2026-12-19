@@ -1,3 +1,5 @@
+import { ProfileAvatar } from "@/components/profile/profile-avatar";
+import { ownedAvatarPath } from "@/lib/profile/photo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -10,7 +12,7 @@ export async function MentorProfile({ params }: { params: Promise<{ id: string }
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) notFound();
   const client = await createSupabaseServerClient();
   const [{ data: mentor, error }, { data: { user } }, slots] = await Promise.all([
-    client.from("mentor_profiles").select("headline,expertise,profiles!inner(name,bio,location,role,onboarding_status)")
+    client.from("mentor_profiles").select("headline,expertise,profiles!inner(name,bio,location,role,onboarding_status,avatar_path)")
       .eq("user_id", id).eq("profiles.role", "mentor").eq("profiles.onboarding_status", "complete").maybeSingle(),
     client.auth.getUser(),
     client.rpc("get_open_mentor_slots", { p_mentor_id: id, p_limit: 50 }),
@@ -19,7 +21,7 @@ export async function MentorProfile({ params }: { params: Promise<{ id: string }
   if (!mentor) notFound();
   return <div className="min-h-screen bg-surface text-on-surface"><PublicNavbar /><main className="mx-auto max-w-[1440px] space-y-8 px-4 py-10 md:px-6 lg:px-8">
     <Link href="/mentors" className="underline">← Mentorship</Link>
-    <header className="rounded-xl border border-outline bg-surface-container p-6 lg:p-8"><h1 className="font-display text-display-lg-mobile lg:text-display-lg">{mentor.profiles.name}</h1><p className="mt-3 text-on-surface-variant">{mentor.headline || "Mentor"}</p>{mentor.profiles.location && <p className="mt-2 text-sm">{mentor.profiles.location}</p>}</header>
+    <header className="rounded-xl border border-outline bg-surface-container p-6 lg:p-8"><div className="mb-4"><ProfileAvatar large name={mentor.profiles.name} url={ownedAvatarPath(id, mentor.profiles.avatar_path) ? client.storage.from("avatars").getPublicUrl(mentor.profiles.avatar_path!).data.publicUrl : null}/></div><h1 className="font-display text-display-lg-mobile lg:text-display-lg">{mentor.profiles.name}</h1><p className="mt-3 text-on-surface-variant">{mentor.headline || "Mentor"}</p>{mentor.profiles.location && <p className="mt-2 text-sm">{mentor.profiles.location}</p>}</header>
     <div className="grid gap-8 lg:grid-cols-12">
       <section className="space-y-5 rounded-xl border border-outline bg-surface-container p-6 lg:col-span-8"><h2 className="font-headline text-xl">Biography &amp; expertise</h2><p className="whitespace-pre-wrap text-on-surface-variant">{mentor.profiles.bio || "No biography added yet."}</p><div className="flex flex-wrap gap-2">{mentor.expertise.map(tag => <span key={tag} className="rounded-full border border-outline px-3 py-1">{tag}</span>)}</div>{user?.id === id && <Link href="/settings" className="inline-block text-sm underline">Update your mentor profile</Link>}</section>
       <section className="space-y-4 rounded-xl border border-outline bg-surface-container p-6 lg:col-span-4"><h2 className="font-headline text-xl">Request a session</h2><p className="text-sm text-on-surface-variant">Times are UTC. Requests remain pending until the mentor responds.</p>

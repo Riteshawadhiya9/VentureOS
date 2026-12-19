@@ -1,6 +1,7 @@
 "use server";
 import { checkPasswordQuota, uploadReserved } from "@/lib/auth/upload-quota";
 import { persistDetails } from "@/lib/profile/persist";
+import { googleAvatarUrl } from "@/lib/profile/photo";
 import { createClient } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -58,15 +59,54 @@ export async function saveAvatar(_: Result, data: FormData) {
     }
     const { data: rows, error } = await client.from("profiles").update({ avatar_path:path }).eq("user_id",user.id).eq("updated_at",profile.updated_at).select("user_id");
     if (error || !rows?.length) {
-      if (path) await client.storage.from("avatars").remove([path]);
-      throw new Error("Photo was not saved. Refresh and retry.");
+      // A network error can arrive after the update committed. Never delete a
+      // possibly referenced object without checking the current profile first.
+      const { data: current, error: readError } = await client.from("profiles").select("avatar_path").eq("user_id",user.id).single();
+      if (readError || !current) throw new Error("Photo status is uncertain. Refresh before retrying.");
+      if (current.avatar_path !== path) {
+        if (path) await client.storage.from("avatars").remove([path]);
+        throw new Error("Photo was not saved. Refresh and retry.");
+      }
     }
     if (profile.avatar_path?.startsWith(`${user.id}/`)) {
-      const { error: cleanup } = await client.storage.from("avatars").remove([profile.avatar_path]);
-      if (cleanup) return "Photo updated, but previous image cleanup failed. Contact support.";
+      const { data: removed, error: cleanup } = await client.storage.from("avatars").remove([profile.avatar_path]);
+      revalidatePath("/", "layout");
+      if (cleanup || !removed?.length) return "Photo updated, but previous image cleanup failed. Contact support.";
     }
+    revalidatePath("/", "layout");
     return path ? "Profile photo updated." : "Profile photo removed.";
   });
+}
+export async function useGoogleAvatar(): Promise<Result> {
+  try {
+    const { user } = await context();
+    const identity = user.identities?.find(item => item.provider === "google");
+    const url = googleAvatarUrl(identity?.identity_data?.picture);
+    if (!url) throw new Error("No Google profile photo is available.");
+    const response = await fetch(url, { redirect: "error", cache: "no-store", signal: AbortSignal.timeout(5000) });
+    const type = response.headers.get("content-type")?.split(";")[0] ?? "";
+    if (!response.ok || !["image/png", "image/jpeg", "image/webp"].includes(type) || !response.body) throw new Error("Google photo is unavailable.");
+    const reader = response.body.getReader();
+    const chunks: Uint8Array<ArrayBuffer>[] = [];
+    let size = 0;
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        size += value.byteLength;
+        if (size > 1024 * 1024) throw new Error("Google photo is too large.");
+        chunks.push(new Uint8Array(value));
+      }
+    } finally { await reader.cancel().catch(() => {}); }
+    const file = new File(chunks, "google-photo", { type });
+    await avatarType(file);
+    const data = new FormData();
+    data.set("avatar", file);
+    return await saveAvatar({ ok: false, message: "" }, data);
+  } catch {
+    // Never return provider URLs or response details.
+    return { ok: false, message: "Google photo could not be imported. Choose a local photo instead." };
+  }
 }
 export async function changePassword(_: Result, data: FormData) {
   return run(async () => {

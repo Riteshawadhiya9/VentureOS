@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import { ProfileAvatar as Avatar } from "@/components/profile/profile-avatar";
+import { useAccountPhoto } from "@/components/profile/use-account-photo";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, LayoutDashboard, Compass, BriefcaseBusiness, Bookmark, CalendarDays, FileText, Settings, LogOut, Triangle, Activity, Clock, ChevronDown, Sparkles } from "lucide-react";
@@ -19,6 +20,8 @@ const roleLinks: Record<DashboardRole, NavItem[]> = {
 // Shared with /settings; keep this interface stable across both owners.
 export function DashboardShell({ role, name, avatarUrl, children }: { role: DashboardRole; name: string; avatarUrl: string | null; children: React.ReactNode }) {
   const pathname = usePathname();
+  const accountPhoto = useAccountPhoto(!avatarUrl);
+  const displayedAvatar = avatarUrl ?? accountPhoto?.url ?? null;
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -70,7 +73,7 @@ export function DashboardShell({ role, name, avatarUrl, children }: { role: Dash
       {links.map(({ label, href, icon: Icon }) => { const active = pathname === href || (["/dashboard/startups", "/dashboard/jobs"].includes(href) && pathname.startsWith(`${href}/`)); return <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={active ? "page" : undefined} className={`flex items-center gap-3 rounded px-3 py-3 text-sm ${active ? "bg-primary-container font-semibold text-on-primary-container" : "text-on-surface-variant hover:bg-surface-container hover:text-on-surface"}`}><Icon size={18} aria-hidden="true" />{label}</Link>; })}
     </nav>
     <div className="shrink-0 border-t border-outline p-4">
-      <div className="mb-3 flex items-center gap-3 rounded-lg border border-outline bg-surface-container p-3"><Avatar name={name} url={avatarUrl} /><div className="min-w-0"><p className="truncate text-sm font-semibold">{name}</p><p className="text-xs capitalize text-on-surface-variant">{role}</p></div></div>
+      <div className="mb-3 flex items-center gap-3 rounded-lg border border-outline bg-surface-container p-3"><Avatar name={name} url={displayedAvatar} /><div className="min-w-0"><p className="truncate text-sm font-semibold">{name}</p><p className="text-xs capitalize text-on-surface-variant">{role}</p></div></div>
       <form action="/auth/sign-out" method="post"><button type="submit" className="flex w-full items-center gap-3 rounded px-3 py-2 text-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface"><LogOut size={18} aria-hidden="true" />Sign out</button></form>
     </div>
   </>;
@@ -85,18 +88,10 @@ export function DashboardShell({ role, name, avatarUrl, children }: { role: Dash
       <div className="flex min-w-0 items-center gap-3"><button ref={trigger} type="button" className="rounded border border-outline bg-surface-container p-2 lg:hidden" onClick={() => setOpen(true)} aria-label="Open navigation" aria-expanded={open} aria-controls="workspace-navigation"><Menu size={22} aria-hidden="true" /></button><p className="font-headline text-lg capitalize">{pathname === "/settings" ? "Account settings" : pathname === "/dashboard/pitch-decks" ? "Pitch Deck & Data Room" : `${role} overview`}</p></div>
       <div className="flex shrink-0 items-center gap-3"><NotificationBell />
       <details ref={account} className="relative shrink-0" onKeyDown={event => { if (event.key === "Escape" && account.current) { account.current.open = false; account.current.querySelector("summary")?.focus(); } }} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false; }}>
-        <summary className="flex cursor-pointer list-none items-center gap-2 rounded-full border border-outline p-1 pr-2 [&::-webkit-details-marker]:hidden" aria-label="Account menu"><Avatar name={name} url={avatarUrl} /><span className="hidden max-w-40 truncate text-sm sm:inline">{name}</span><ChevronDown size={16} aria-hidden="true" /></summary>
+        <summary className="flex cursor-pointer list-none items-center gap-2 rounded-full border border-outline p-1 pr-2 [&::-webkit-details-marker]:hidden" aria-label="Account menu"><Avatar name={name} url={displayedAvatar} /><span className="hidden max-w-40 truncate text-sm sm:inline">{name}</span><ChevronDown size={16} aria-hidden="true" /></summary>
         <div className="absolute right-0 mt-2 w-56 rounded-lg border border-outline bg-surface-container p-2 shadow-lg"><p className="truncate px-3 py-2 text-sm text-on-surface-variant">{name}</p><Link href="/settings" onClick={() => { if (account.current) account.current.open = false; }} className="block rounded px-3 py-3 text-sm hover:bg-surface-container-highest">Account settings</Link><form action="/auth/sign-out" method="post"><button className="w-full rounded px-3 py-3 text-left text-sm hover:bg-surface-container-highest" type="submit">Sign out</button></form></div>
       </details></div>
     </header>
     <main id="workspace-content" tabIndex={-1} className="mx-auto max-w-[1440px] p-4 md:p-6 lg:p-8">{children}</main>
   </div>;
-}
-
-export function Avatar({ name, url }: { name: string; url: string | null }) {
-  const [failedUrl, setFailedUrl] = useState<string | null>(null);
-  const safeUrl = url && (/^https?:\/\//i.test(url) || (url.startsWith("/") && !url.startsWith("//"))) ? url : null;
-  return <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-outline bg-primary-container text-sm font-semibold text-on-primary-container">
-    {safeUrl && failedUrl !== safeUrl ? <Image src={safeUrl} alt="" width={36} height={36} unoptimized onError={() => setFailedUrl(safeUrl)} className="h-full w-full object-cover" /> : <span aria-hidden="true">{name.trim().charAt(0).toUpperCase() || "U"}</span>}
-  </span>;
 }

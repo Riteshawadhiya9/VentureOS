@@ -20,7 +20,7 @@ export function numberField(data: FormData, key: string, max: number, integer = 
   return value;
 }
 export async function avatarType(file: File) {
-  if (!file.size || file.size > 2 * 1024 * 1024) throw new Error("Choose an image no larger than 2 MB.");
+  if (!file.size || file.size > 1024 * 1024) throw new Error("Choose an image no larger than 1 MB.");
   const b = new Uint8Array(await file.slice(0, 16).arrayBuffer());
   const png = [137,80,78,71,13,10,26,10].every((v,i) => b[i] === v);
   const jpg = b[0] === 255 && b[1] === 216 && b[2] === 255;
