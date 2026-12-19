@@ -14,6 +14,12 @@ export type Database = {
   }
   public: {
     Tables: {
+      demo_bookings: {
+        Row: { id: string; slot_id: string; mentor_id: string; requester_id: string; status: string; created_at: string }
+        Insert: { id?: string; slot_id: string; mentor_id: string; requester_id: string; status?: string; created_at?: string }
+        Update: { status?: string }
+        Relationships: []
+      }
       applications: {
         Row: {
           cover_note: string | null
@@ -1235,6 +1241,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      demo_booking_enabled: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      manage_demo_booking: {
+        Args: { p_action: string; p_id: string }
+        Returns: string
+      }
       admin_access_status: {
         Args: Record<PropertyKey, never>
         Returns: boolean

@@ -1,24 +1,37 @@
 # Supabase Auth configuration
 
-Remote project: `dnisflhwvnmwoqqrhxlq`. The public Auth settings endpoint reported email signup enabled and `mailer_autoconfirm=false` on 2026-12-02. Keep email confirmation enabled.
+## Application behavior
 
-## Current hosted-project test path
+VentureOS supports email/password and Google OAuth. Confirmed users choose
+one non-Admin role during onboarding. A trusted operator provisions Admins
+and binds a verified TOTP factor. The Admin dashboard and privileged
+operations require the matching live AAL2 session.
 
-The project's free-tier default mailer does not permit editing auth email templates. Use its existing `{{ .ConfirmationURL }}` links with same-browser PKCE: initiate signup/resend/recovery in the VentureOS browser profile, then copy the fresh email button's **link address without opening it** and paste that address into a tab in the same browser profile. The app's `@supabase/ssr` browser client stores the PKCE verifier in cookies for that origin. A different browser profile may confirm the address at Supabase but cannot exchange the returned code for an app session. Do not disable email confirmation or transfer tokens through chat.
+The callback at `/auth/callback` exchanges a PKCE code or verifies supported
+email token hashes. It accepts only safe same-origin relative destinations.
+An OAuth cancellation or exchange failure returns to sign-in with a safe
+error. Email confirmation and recovery failures return to the appropriate
+account page. Never log tokens or codes.
 
-The built-in Supabase shared mailer is restricted to project team recipients and has a low project-wide send limit. A generic HTTP 200 from `/recover` does not prove that an email was delivered. Do not repeatedly click Resend; inspect Auth logs and provider delivery events. For synthetic test users that cannot receive the shared-mailer message, use the official Auth Admin API to generate a one-time recovery link or update the password in a trusted local admin environment. Never place service-role credentials or recovery tokens in source control or chat. See [Supabase SMTP limits](https://supabase.com/docs/guides/auth/auth-smtp) and [rate limits](https://supabase.com/docs/guides/auth/rate-limits).
+## Project configuration
 
-In Supabase Dashboard → Authentication → URL Configuration:
+1. In the approved local/Testing project, set the Auth Site URL and allowlist
+   the exact application callback origin. For local development this is
+   `http://localhost:3000/auth/callback`. Confirm the actual port and origin
+   if using a different server. See
+   [redirect URL configuration](https://supabase.com/docs/guides/auth/redirect-urls).
+2. For Google, register the Supabase project callback
+   `https://<project-ref>.supabase.co/auth/v1/callback` with the Google OAuth
+   web client. Configure the client credentials privately in the Supabase
+   Google provider. The application callback is a separate allowlist entry.
+   See [Google setup](https://supabase.com/docs/guides/auth/social-login/auth-google).
+3. Keep email confirmation enabled. Configure approved custom SMTP and verify
+   signup, resend and recovery delivery with controlled inboxes. Default SMTP
+   is restricted. Check sender authentication, quotas and bounce logs.
+   See [SMTP guidance](https://supabase.com/docs/guides/auth/auth-smtp).
+4. Verify Admin TOTP enrollment and trusted operator binding after approved
+   migrations. Test AAL1 denial and fresh AAL2 access. For factor loss, use
+   the reviewed recovery procedure in the deployment guide.
 
-1. Set **Site URL** to the actual deployed origin once available. For local testing use `http://localhost:3000` (or the exact port used by `npm run dev`).
-2. Add **Redirect URLs** for each development/deployed origin. For local testing, allow `http://localhost:3000/auth/callback**`, or add both exact values `http://localhost:3000/auth/callback?next=/onboarding/role` and `http://localhost:3000/auth/callback?next=/reset-password&type=recovery`. Repeat for the actual port and production HTTPS origin. Confirm the callback URLs are saved before requesting test emails.
-3. Under Authentication → Providers → Email, leave email confirmation enabled. With the current default mailer, keep the uneditable templates and follow the same-browser PKCE steps above. When custom SMTP is configured later, the optional cross-browser template links are: Confirm signup `{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=email&next=/onboarding/role`; Reset password `{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password`. Use those in the respective email button `href`, then request fresh emails. Supabase's [Next.js SSR guide](https://supabase.com/docs/guides/getting-started/tutorials/with-nextjs) uses this token-hash pattern.
-4. Configure SMTP for reliable delivery before production. The built-in mailer has rate and recipient restrictions.
-
-The callback accepts only same-origin relative `next` paths and handles PKCE codes or supported OTP token hashes. PKCE code exchange requires the verifier cookie from the browser that initiated the request. An email opened in another browser can confirm the account at Supabase while the callback cannot exchange the code; the verification page now recommends signing in before requesting another email. The token-hash templates above remove this browser dependency for new messages. The browser receives only the publishable key. New users are created by the `auth.users` trigger in migration 001 with a default non-admin profile. The onboarding pages let a confirmed user choose a non-admin role and name. Role-specific dashboard routes are access-checked placeholders until their full implementation.
-
-Authenticated cross-account testing remains pending. The user approved two controlled remote test accounts, and both are confirmed. After both have authenticated sessions, use controlled records to exercise ownership, message membership, private document access, role escalation and session expiration. Do not use real startup or applicant data. Admin-specific tests require a separately provisioned administrator and should be scheduled in the security test pass.
-
-## Mandatory pre-production email gate
-
-Before final production deployment or a user-facing launch, custom SMTP integration and end-to-end email delivery verification are mandatory. Keep email confirmation enabled. Configure an owned sender domain and approved provider; verify sender DNS (SPF/DKIM and DMARC where appropriate); set the sender identity and safe rate limits; then verify signup confirmation, resend, and password recovery in a controlled mailbox. Confirm provider delivery/bounce events and Supabase Auth logs, callback allowlists, and the same-browser PKCE or approved token-hash flow. Keep a short verification record. Do not put SMTP secrets, passwords, or live tokens in chat, source files, or documentation. Do not change production Auth/SMTP settings without separate explicit approval. Test-project SMTP setup is separate from production and may require the user to enter provider secrets privately in the Dashboard.
+Production configuration is a separate release gate. Do not change it as
+part of local setup. Never share credentials, recovery links or TOTP secrets.

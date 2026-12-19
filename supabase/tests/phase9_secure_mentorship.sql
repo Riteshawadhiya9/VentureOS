@@ -143,17 +143,14 @@ begin
   perform set_config('request.jwt.claim.sub',m1::text,true);
   perform public.manage_mentorship('accept',booking_one,null,null,null);
 
+  -- Overlapping paid checkout is now denied before a second request exists.
   perform set_config('request.jwt.claim.sub',talent::text,true);
-  booking_two := pg_temp.phase18_test_paid_request(slot_two,null);
-  perform set_config('request.jwt.claim.sub',m2::text,true);
   begin
-    perform public.manage_mentorship('accept',booking_two,null,null,null);
-    raise exception 'Expected overlapping confirmed participant session denial';
+    perform pg_temp.phase18_test_paid_request(slot_two,null);
+    raise exception 'Expected overlapping participant session denial';
   exception when others then
     if sqlerrm not ilike '%overlapping session%' then raise; end if;
   end;
-
-  perform set_config('request.jwt.claim.sub',talent::text,true);
   perform public.manage_mentorship('cancel',booking_one,null,null,null);
   perform set_config('request.jwt.claim.sub',investor::text,true);
   booking_one := pg_temp.phase18_test_paid_request(slot_one,'Slot released after cancellation');
@@ -175,6 +172,8 @@ begin
   end;
   perform public.manage_mentorship('cancel',booking_one,null,null,null);
   perform public.manage_mentorship('hide_slot',slot_one,null,null,null);
+  perform set_config('request.jwt.claim.sub',talent::text,true);
+  booking_two := pg_temp.phase18_test_paid_request(slot_two,null);
   -- A former requester retains slot details for their booking history.
   perform set_config('request.jwt.claim.sub',m2::text,true);
   select count(*) into visible_count from public.mentor_slots where id=slot_one;
