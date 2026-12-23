@@ -33,7 +33,6 @@ try {
     const remap = new Map(pinned.map((m, i) => [m[2], `70000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`]));
     await db.exec(`alter table auth.users add column aud text, add column role text,
       add column encrypted_password text, add column created_at timestamptz, add column updated_at timestamptz;
-      alter table auth.mfa_factors add column created_at timestamptz, add column updated_at timestamptz;
       alter table auth.sessions add column created_at timestamptz, add column updated_at timestamptz;`);
     await db.exec(read('scripts/phase16-local-validation/seed.sql'));
     for (const [, label, , role] of pinned) {

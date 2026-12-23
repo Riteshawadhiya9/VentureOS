@@ -24,8 +24,8 @@ select s.id,f.id,'d2-'||s.id::text,'D2 startup','published' from d2_ids s,d2_ids
 insert into public.jobs(id,startup_id,creator_id,title,description,employment_type,status)
 select j.id,s.id,f.id,'D2 engineer','Synthetic job description for local security testing.','internship','published'
 from d2_ids j,d2_ids s,d2_ids f where j.label='job' and s.label='startup' and f.label='founder';
-insert into auth.mfa_factors(id,user_id,factor_type,status)
-select f.id,a.id,'totp','verified' from d2_ids f,d2_ids a where f.label='factor' and a.label='admin';
+insert into auth.mfa_factors(id,user_id,factor_type,status,created_at,updated_at)
+select f.id,a.id,'totp','verified',now(),now() from d2_ids f,d2_ids a where f.label='factor' and a.label='admin';
 insert into auth.sessions(id,user_id,factor_id,aal)
 select s.id,a.id,f.id,'aal2' from d2_ids s,d2_ids a,d2_ids f
 where s.label='session' and a.label='admin' and f.label='factor';

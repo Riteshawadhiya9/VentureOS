@@ -1075,3 +1075,21 @@ prerequisites and remaining activation gate.
   External AI, payments and demo booking remain disabled by default. No hosted
   migration or deployment was performed. Testing application requires separate
   approval; Production and billing remain untouched.
+
+### D2 Testing migration validation
+
+- Applied the three approved migrations to VentureOS-Testing in order from an
+  isolated CLI workspace. All 40 versions match; the dry run is up to date.
+- A private local database archive passed checksum and full archive read.
+  A disposable restore recovered the 37 prior migration-history rows. Full
+  managed-project and Storage object restoration remain untested.
+- Live D2 privacy 37/37 and quota 38/38 passed, as did Phase 20 overlap and
+  Phase 10, 15 and 19 regression checks. Anonymous and authenticated API
+  checks confirmed restricted profile columns and cross-account denial.
+- Corrected required MFA-factor timestamps in the two regression fixtures
+  and local Auth bootstrap. Assertions and applied migrations are unchanged.
+  Local replay and historical suites passed again. Phase 16 live regression
+  lacked its required published Founder deck; the isolated suite passed 63/63.
+- No Production changes, deployment, billing activation or AI calls. Native
+  quota concurrency remains deferred until AI activation. The test-fixture
+  corrections and this record still need review and inclusion in PR #16.

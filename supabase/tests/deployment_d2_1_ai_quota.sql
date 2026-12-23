@@ -13,8 +13,8 @@ insert into auth.users(id,email,email_confirmed_at)
 update public.profiles p set role=case when i.label='admin' then 'admin' else 'talent' end,
  name='Synthetic '||i.label,onboarding_status='complete'
  from d21_ids i where p.user_id=i.id and i.label in ('user','other','admin');
-insert into auth.mfa_factors(id,user_id,factor_type,status)
- select f.id,a.id,'totp','verified' from d21_ids f,d21_ids a where f.label='factor' and a.label='admin';
+insert into auth.mfa_factors(id,user_id,factor_type,status,created_at,updated_at)
+ select f.id,a.id,'totp','verified',now(),now() from d21_ids f,d21_ids a where f.label='factor' and a.label='admin';
 insert into auth.sessions(id,user_id,factor_id,aal)
  select s.id,a.id,f.id,'aal2' from d21_ids s,d21_ids a,d21_ids f
  where s.label='session' and a.label='admin' and f.label='factor';

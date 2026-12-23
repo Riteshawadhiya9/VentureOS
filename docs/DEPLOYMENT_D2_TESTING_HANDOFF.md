@@ -7,7 +7,35 @@ match the first 37 of the 40 local versions. The remaining files, in order, are
 2. `20261220024506_deployment_d2_profile_privacy.sql`
 3. `20261220051204_deployment_d2_1_ai_quota.sql`
 
-These are proposals for a separate approval. No hosted migration was applied.
+## Testing application completed
+
+The three migrations above were applied to the verified VentureOS-Testing
+project only. History now matches all 40 local versions and the dry run reports
+zero pending migrations. The original workspace remains linked to Production.
+
+Before application, a private PostgreSQL custom-format backup was saved outside
+the repository. Its checksum and full archive read passed. A disposable local
+restore recovered all 37 prior migration-history rows. Full managed-project
+restoration and Storage object-byte restoration were not tested. Keep the
+backup private and retain it until the release is reviewed.
+
+The live privacy and quota suites passed 37/37 and 38/38 respectively. The
+Phase 20 overlap suite and Phase 10, 15 and 19 suites completed successfully.
+The Phase 16 live suite could not run because its required published Founder
+deck fixture was absent; its isolated local suite passed 63/63. Live API checks
+confirmed anonymous private-column denial, public summaries, owner access and
+denial of an unrelated Talent profile. No hosted accounts were seeded.
+
+The live run exposed missing required MFA factor timestamps in the two D2 test
+fixtures. The test files and local Auth bootstrap were corrected without
+changing applied migrations or weakening assertions. These corrections must
+be reviewed and included in PR #16 before merge. Native independent-session
+quota validation remains deferred until AI activation.
+
+## Recovery and future application
+
+The following steps apply to any separately approved environment. Do not repeat
+the migrations on Testing.
 The local CLI link points to Production. Do not run a linked push from this
 workspace. Use an isolated CLI work directory linked explicitly to the verified
 Testing project, and confirm the target and full history immediately before any
