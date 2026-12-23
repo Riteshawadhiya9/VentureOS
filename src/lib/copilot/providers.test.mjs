@@ -7,8 +7,26 @@ import ts from "typescript";
 const source = readFileSync(new URL("./providers.ts", import.meta.url), "utf8");
 const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
 const sandbox = { exports: {} };
-vm.runInNewContext(compiled, { ...sandbox, require: name => { if (name === "server-only") return {}; throw new Error(`Unexpected import ${name}`); }, process: { env: {} }, fetch, AbortSignal, Date, JSON, Map, Set, Array, Object, String, Math, Error }, { filename: "providers.ts" });
-const providers = sandbox.exports;
+vm.runInNewContext(compiled, { ...sandbox, require: name => { if (name === "server-only") return {}; throw new Error(`Unexpected import ${name}`); }, process: { env: {} }, fetch, AbortSignal, TextEncoder, Date, JSON, Map, Set, Array, Object, String, Math, Error }, { filename: "providers.ts" });
+const raw = sandbox.exports;
+const budgets = new WeakMap();
+function mocked(options = {}) {
+  if (!budgets.has(options)) {
+    const cooldown = new Map();
+    budgets.set(options, {
+      async reserve(provider) { return { leaseId: (cooldown.get(provider) ?? 0) > (options.now ?? Date.now)() ? null : provider }; },
+      async finish(provider, _lease, outcome, delay) {
+        if (["temporary", "quota", "auth"].includes(outcome)) cooldown.set(provider, (options.now ?? Date.now)() + delay * 1000);
+      },
+    });
+  }
+  return { ...options, env: { ...options.env, COPILOT_BILLING_DISABLED_CONFIRMED: "true" }, budget: budgets.get(options) };
+}
+const providers = {
+  ...raw,
+  generateGroundedAnswer: (q, e, c, o) => raw.generateGroundedAnswer(q, e, c, mocked(o)),
+  embedText: (t, c, o, task) => raw.embedText(t, c, mocked(o), task),
+};
 const chunkId = "00000000-0000-4000-8000-000000000001";
 const evidence = [{ chunkId, title: "Approved public source", content: "Applications close on 30 June.", pageNumber: 2, visibility: "public", externalProcessingApproved: false }];
 
@@ -25,10 +43,10 @@ test("external processing and user consent are both required before provider req
   assert.equal(requests, 0);
 });
 
-test("free router is explicitly allowed and arbitrary paid models are excluded", () => {
+test("automatic routing and arbitrary paid models are excluded", () => {
   const env = { GROQ_API_KEY: "test", GROQ_FREE_MODEL_ID: "paid-model", COPILOT_GROQ_FREE_TIER_CONFIRMED: "true", OPENROUTER_API_KEY: "test", COPILOT_OPENROUTER_FREE_TIER_CONFIRMED: "true" };
   assert.equal(providers.providerOrder({ ...env, OPENROUTER_FREE_MODEL_ID: "openrouter/auto" }).length, 0);
-  assert.equal(providers.providerOrder({ ...env, OPENROUTER_FREE_MODEL_ID: "openrouter/free" })[0].name, "openrouter");
+  assert.equal(providers.providerOrder({ ...env, OPENROUTER_FREE_MODEL_ID: "openrouter/free" }).length, 0);
 });
 
 test("private evidence is excluded even when the private flag is enabled", async () => {
@@ -38,10 +56,10 @@ test("private evidence is excluded even when the private flag is enabled", async
   assert.equal(calls, 0);
 });
 
-test("private evidence is excluded unless both server gate and source-owner approval are present", () => {
+test("private evidence remains excluded even with consent", () => {
   const privateEvidence = [{ ...evidence[0], visibility: "private", externalProcessingApproved: false }];
   assert.equal(providers.validateExternalEvidence(privateEvidence, true), false);
-  assert.equal(providers.validateExternalEvidence([{ ...privateEvidence[0], externalProcessingApproved: true }], true), true);
+  assert.equal(providers.validateExternalEvidence([{ ...privateEvidence[0], externalProcessingApproved: true }], true), false);
   assert.equal(providers.validateExternalEvidence([{ ...evidence[0], visibility: "private", externalProcessingApproved: true }], false), false);
 });
 
@@ -99,7 +117,7 @@ test("all transient failures stop after one attempt per provider and honor coold
   const env = {
     GEMINI_API_KEY: "test", COPILOT_GEMINI_FREE_TIER_CONFIRMED: "true",
     GROQ_API_KEY: "test", GROQ_FREE_MODEL_ID: "openai/gpt-oss-120b", COPILOT_GROQ_FREE_TIER_CONFIRMED: "true",
-    OPENROUTER_API_KEY: "test", OPENROUTER_FREE_MODEL_ID: "openrouter/free", COPILOT_OPENROUTER_FREE_TIER_CONFIRMED: "true",
+    OPENROUTER_API_KEY: "test", OPENROUTER_FREE_MODEL_ID: "google/gemma-4-31b-it:free", COPILOT_OPENROUTER_FREE_TIER_CONFIRMED: "true",
     COPILOT_EXTERNAL_PROCESSING_ENABLED: "true",
   };
   const calls = [];
@@ -134,4 +152,66 @@ test("at least 30 labeled evaluation cases span answer, abstain and authorizatio
   const cases = JSON.parse(readFileSync(new URL("./evaluation-cases.json", import.meta.url), "utf8"));
   assert.ok(cases.length >= 30);
   for (const kind of ["answerable", "unanswerable", "unauthorized", "prompt_injection", "citation", "conflict", "revocation"]) assert.ok(cases.some(item => item.kind === kind), kind);
+});
+
+test("missing billing confirmation or durable budget blocks every external call", async () => {
+  let calls = 0;
+  const env = { GEMINI_API_KEY: "test", COPILOT_GEMINI_FREE_TIER_CONFIRMED: "true", COPILOT_EXTERNAL_PROCESSING_ENABLED: "true" };
+  const fetcher = async () => { calls++; throw Error("unexpected"); };
+  await assert.rejects(raw.embedText("test", true, { env, fetcher }), /not enabled/);
+  await assert.rejects(raw.embedText("test", true, { env: { ...env, COPILOT_BILLING_DISABLED_CONFIRMED: "true" }, fetcher }), /quota protection/);
+  assert.equal(calls, 0);
+});
+
+test("a denied embedding reservation never calls a provider", async () => {
+  let calls = 0;
+  const env = { GEMINI_API_KEY: "test", COPILOT_GEMINI_FREE_TIER_CONFIRMED: "true", COPILOT_EXTERNAL_PROCESSING_ENABLED: "true", COPILOT_BILLING_DISABLED_CONFIRMED: "true" };
+  const budget = { reserve: async () => ({ leaseId: null, retryAt: "2030-01-01T00:00:00Z" }), finish: async () => { throw Error(); } };
+  await assert.rejects(raw.embedText("test", true, { env, budget, fetcher: async () => { calls++; } }), /quota/);
+  assert.equal(calls, 0);
+});
+
+test("provider reset headers are passed to the durable cooldown", async () => {
+  const outcomes = [];
+  const env = { GEMINI_API_KEY: "test", COPILOT_GEMINI_FREE_TIER_CONFIRMED: "true", COPILOT_EXTERNAL_PROCESSING_ENABLED: "true", COPILOT_BILLING_DISABLED_CONFIRMED: "true" };
+  const budget = { reserve: async () => ({ leaseId: "lease" }), finish: async (...args) => { outcomes.push(args); } };
+  await assert.rejects(raw.generateGroundedAnswer("Q", evidence, true, { env, budget,
+    fetcher: async () => new Response("{}", { status: 429, headers: { "retry-after": "120", "x-ratelimit-reset-tokens": "3m2s" } }) }));
+  assert.deepEqual(outcomes, [["gemini", "lease", "quota", 182]]);
+});
+
+test("OpenRouter rejects missing or paid routed models", async () => {
+  const env = { OPENROUTER_API_KEY: "test", OPENROUTER_FREE_MODEL_ID: "google/gemma-4-31b-it:free", COPILOT_OPENROUTER_FREE_TIER_CONFIRMED: "true", COPILOT_EXTERNAL_PROCESSING_ENABLED: "true", COPILOT_BILLING_DISABLED_CONFIRMED: "true" };
+  for (const model of [undefined, "paid/model"]) {
+    const budget = { reserve: async () => ({ leaseId: "lease" }), finish: async () => {} };
+    await assert.rejects(raw.generateGroundedAnswer("Q", evidence, true, { env, budget,
+      fetcher: async () => new Response(JSON.stringify({ model, choices: [{ message: { content: "{}" } }] }), { status: 200 }) }), /unapproved/);
+  }
+});
+
+test("context size is bounded and private evidence is never selected", () => {
+  const rows = Array.from({ length: 8 }, (_, i) => ({ ...evidence[0], chunkId: String(i), content: "x".repeat(3200) }));
+  const selected = raw.limitPublicEvidence("Q", [{ ...evidence[0], visibility: "private" }, ...rows]);
+  assert.ok(selected.length > 0 && selected.length < rows.length);
+  assert.ok(selected.every(row => row.visibility === "public"));
+});
+
+test("concurrent calls cannot pass an occupied provider lease", async () => {
+  let occupied = false, calls = 0;
+  const env = { GEMINI_API_KEY: "test", COPILOT_GEMINI_FREE_TIER_CONFIRMED: "true", COPILOT_EXTERNAL_PROCESSING_ENABLED: "true", COPILOT_BILLING_DISABLED_CONFIRMED: "true" };
+  const budget = {
+    async reserve() { if (occupied) return { leaseId: null }; occupied = true; return { leaseId: "lease" }; },
+    async finish() { occupied = false; },
+  };
+  let unblock;
+  const wait = new Promise(resolve => { unblock = resolve; });
+  const fetcher = async () => { calls++; await wait; return new Response(JSON.stringify({
+    candidates: [{ content: { parts: [{ text: JSON.stringify({ answer: "June 30", citations: [chunkId] }) }] } }],
+  }), { status: 200 }); };
+  const first = raw.generateGroundedAnswer("Q", evidence, true, { env, budget, fetcher });
+  await assert.rejects(raw.generateGroundedAnswer("Q", evidence, true, { env, budget, fetcher }), /quota/);
+  unblock();
+  await first;
+  assert.equal(calls, 1);
+  assert.equal(occupied, false);
 });

@@ -1,6 +1,6 @@
 # Phase 10 production release checklist
 
-Status: **NO-GO**. This is a review and execution checklist, not authorization to deploy. Target production project: `dnisflhwvnmwoqqrhxlq`; isolated Testing project: `pfqiqtftlzzotprljjin`. Confirm the project reference again immediately before every stateful operation. Never transfer Testing identities, fixtures, credentials, or private files to production.
+Status: **NO-GO**. This is a review and execution checklist, not authorization to deploy. Target production project: `<production-project-ref>`; isolated Testing project: `<testing-project-ref>`. Confirm the project reference again immediately before every stateful operation. Never transfer Testing identities, fixtures, credentials, or private files to production.
 
 ## Development merge policy
 
@@ -46,7 +46,7 @@ Status: **NO-GO**. This is a review and execution checklist, not authorization t
 
 - Before **production deployment**, obtain an independent **human** security/code approval on the exact release head. Recheck unresolved threads, CI, dependency changes, and all seven migration files. An AI review does not satisfy this production gate even when it supported a development-only merge.
 - Reconfirm production project ref, healthy status, 19 existing migration versions, catalog compatibility, policies, table/column grants, inherited role privileges, function ownership and EXECUTE, enabled triggers, and relevant data constraints. Record the baseline and current Security Advisor findings. Stop on any unexpected drift.
-- Run a **dry run only** with the installed CLI after checking its `db push --help` output, for example `supabase db push --dry-run --skip-vault --remote=dnisflhwvnmwoqqrhxlq`. It must list exactly seven approved pending migrations in version order, with no seed/role changes. Never bypass a safety rejection or automatically repair migration history.
+- Run a **dry run only** with the installed CLI after checking its `db push --help` output, for example `supabase db push --dry-run --skip-vault --remote=<production-project-ref>`. It must list exactly seven approved pending migrations in version order, with no seed/role changes. Never bypass a safety rejection or automatically repair migration history.
 
 ## Approved deployment and smoke-test sequence
 

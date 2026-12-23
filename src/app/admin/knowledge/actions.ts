@@ -7,6 +7,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { hasAdminAccess } from "@/lib/auth/admin";
 import { chunkPdfPages, extractPdfPages, fetchApprovedPdf } from "@/lib/copilot/pdf";
 import { embedText } from "@/lib/copilot/providers";
+import { createProviderBudget } from "@/lib/copilot/quota";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -33,24 +34,35 @@ async function indexPages(sourceId: string, expectedVersion: number, pages: { pa
   if (!chunks.length || !process.env.GEMINI_API_KEY || process.env.COPILOT_GEMINI_FREE_TIER_CONFIRMED !== "true" || process.env.COPILOT_EXTERNAL_PROCESSING_ENABLED !== "true") {
     return { ok: false as const, message: "A verified no-cost embedding provider is not enabled. No document text was indexed." };
   }
-  const indexed = [];
-  for (const chunk of chunks) {
-    const embedding = await embedText(chunk.content, true, {}, "RETRIEVAL_DOCUMENT");
-    indexed.push({ ...chunk, embedding });
-  }
   const sha256 = createHash("sha256").update(bytes).digest("hex");
   const admin = createSupabaseAdminClient();
-  const { data, error } = await admin.rpc("replace_knowledge_source_index", {
-    p_source_id: sourceId, p_expected_version: expectedVersion, p_sha256: sha256,
-    p_chunks: indexed.map(chunk => ({
-      chunk_index: chunk.chunkIndex, page_number: chunk.pageNumber,
-      start_offset: chunk.startOffset, end_offset: chunk.endOffset,
-      content: chunk.content, embedding: chunk.embedding,
-    })) as unknown as import("@/types/database.types").Json,
-  });
-  if (error || typeof data !== "number") return { ok: false as const, message: "The source index was not saved. The previous version remains intact." };
-  revalidatePath("/admin/knowledge"); revalidatePath("/copilot"); revalidatePath("/copilot/sources");
-  return { ok: true as const, message: `Source indexed as version ${data} (${chunks.length} page-aware chunks).` };
+  const start = await admin.rpc("copilot_begin_index", { p_source: sourceId, p_hash: sha256 });
+  const lease = start.data as { status?: string; leaseId?: string } | null;
+  if (start.error || !lease) return { ok: false as const, message: "Index quota service is unavailable." };
+  if (lease.status === "unchanged") return { ok: true as const, message: "This source is already indexed and unchanged." };
+  if (lease.status !== "ok" || !lease.leaseId) return { ok: false as const, message: "This source is unavailable or already being indexed." };
+  try {
+    const budget = createProviderBudget(sourceId, lease.leaseId, true);
+    const indexed = [];
+    for (const chunk of chunks) {
+      const embedding = await embedText(chunk.content, true, { budget }, "RETRIEVAL_DOCUMENT");
+      indexed.push({ ...chunk, embedding });
+    }
+    const { data, error } = await admin.rpc("replace_knowledge_source_index", {
+      p_source_id: sourceId, p_expected_version: expectedVersion, p_sha256: sha256,
+      p_chunks: indexed.map(chunk => ({
+        chunk_index: chunk.chunkIndex, page_number: chunk.pageNumber,
+        start_offset: chunk.startOffset, end_offset: chunk.endOffset,
+        content: chunk.content, embedding: chunk.embedding,
+      })) as unknown as import("@/types/database.types").Json,
+    });
+    if (error || typeof data !== "number") return { ok: false as const, message: "The source index was not saved. The previous version remains intact." };
+    revalidatePath("/admin/knowledge"); revalidatePath("/copilot"); revalidatePath("/copilot/sources");
+    return { ok: true as const, message: `Source indexed as version ${data} (${chunks.length} page-aware chunks).` };
+  } finally {
+    try { await admin.rpc("copilot_end_index", { p_source: sourceId, p_lease: lease.leaseId }); }
+    catch { /* The index lease expires automatically. */ }
+  }
 }
 
 export async function createPublicKnowledgeSource(form: FormData) {

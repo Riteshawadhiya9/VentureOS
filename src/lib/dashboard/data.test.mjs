@@ -47,6 +47,7 @@ function setup({ role = "founder", signedIn = true, onboarding = "complete", pro
       if (name === "next/navigation") return { redirect: location => { throw Object.assign(new Error("redirect"), { location }); }, notFound: () => { throw new Error("not-found"); } };
       if (name === "@/lib/supabase/server") return { createSupabaseServerClient: async () => { clientCreated = true; return client; } };
       if (name === "@/lib/auth/routing") return load(path.join(directory, "../auth/routing.ts"));
+      if (name === "@/lib/profile/summaries") return load(path.join(directory, "../profile/summaries.ts"));
       throw new Error(`Unexpected dependency ${name}`);
     };
     vm.runInThisContext(`(function(require,module,exports){${compiled}\n})`, { filename })(requireModule, moduleRecord, moduleRecord.exports);

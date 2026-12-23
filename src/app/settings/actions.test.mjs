@@ -30,7 +30,7 @@ function setup(picture, fetcher, uncertain = false) {
     storage:{from:()=>({remove:async paths=>{removals.push(...paths);return {data:paths};}})},
     from:()=>({
       select:()=>({eq:()=>({single:async()=>++reads>2 && uncertain ? {data:null,error:{}} : {data:{onboarding_status:"complete",avatar_path:null}}})}),
-      update:patch=>{updates.push(patch);return {eq:()=>({eq:()=>({select:async()=>uncertain?{data:null,error:{}}:{data:[{user_id:user.id}],error:null}})})};},
+      update:patch=>{updates.push(patch);const query={eq:()=>query,is:()=>query,select:async()=>uncertain?{data:null,error:{}}:{data:[{user_id:user.id}],error:null}};return query;},
     }),
   };
   const actions = load("./actions.ts", {

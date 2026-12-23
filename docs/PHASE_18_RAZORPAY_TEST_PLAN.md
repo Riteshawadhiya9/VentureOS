@@ -17,7 +17,7 @@ RAZORPAY_TEST_KEY_SECRET=
 RAZORPAY_TEST_WEBHOOK_SECRET=
 ```
 
-The key ID must start with `rzp_test_`. The webhook secret is a separate value chosen in the Test Mode webhook configuration. Keep all secrets server-only. The existing Testing Supabase URL must be `https://pfqiqtftlzzotprljjin.supabase.co`, with its server-only `SUPABASE_SECRET_KEY` or `SUPABASE_SERVICE_ROLE_KEY` configured privately for the restricted RPCs. The integration stays disabled unless the Testing URL, test key prefix, secrets and explicit enable flag all match. Do not enter live keys.
+The key ID must start with `rzp_test_`. The webhook secret is a separate value chosen in the Test Mode webhook configuration. Keep all secrets server-only. The existing Testing Supabase URL must be `https://<testing-project-ref>.supabase.co`, with its server-only `SUPABASE_SECRET_KEY` or `SUPABASE_SERVICE_ROLE_KEY` configured privately for the restricted RPCs. The integration stays disabled unless the Testing URL, test key prefix, secrets and explicit enable flag all match. Do not enter live keys.
 
 After separate approval to apply the migration to Testing, validate it and the rollback-only regression scripts in an isolated PostgreSQL/Supabase environment. Configure automatic capture in Test Mode. Only then enable `RAZORPAY_TEST_MODE_ENABLED=true` locally for an explicitly approved test checkout.
 
@@ -60,7 +60,7 @@ The applied Phase 18 database migration requires captured payment for all new bo
 
 ### Restart Testing only with explicit authorization
 
-Use free local resources only. Never enable billing or use live credentials. Keep secrets in the ignored `.env.testing.local` file. Pin `NEXT_PUBLIC_SUPABASE_URL` to `https://pfqiqtftlzzotprljjin.supabase.co`. Set the Test Mode key ID, key secret, webhook secret and a random server-only `RAZORPAY_TEST_WORKER_SECRET` of at least 32 characters. Set `RAZORPAY_TEST_MODE_ENABLED=true` only for the approved testing window. Do not print or share any values.
+Use free local resources only. Never enable billing or use live credentials. Keep secrets in the ignored `.env.testing.local` file. Pin `NEXT_PUBLIC_SUPABASE_URL` to `https://<testing-project-ref>.supabase.co`. Set the Test Mode key ID, key secret, webhook secret and a random server-only `RAZORPAY_TEST_WORKER_SECRET` of at least 32 characters. Set `RAZORPAY_TEST_MODE_ENABLED=true` only for the approved testing window. Do not print or share any values.
 
 Run each command in a separate local terminal from the repository root.
 

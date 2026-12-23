@@ -4,7 +4,7 @@ Status: completed 2026-12-11. Approved metadata-only repair was applied to both 
 
 Use the supported `supabase migration repair` command, not migration execution or edits to historical SQL. The existing cached CLI v3.5.0 supports explicit `--remote=<project-ref>` and `--status applied|reverted`. Supabase documents that repair changes tracking metadata only: https://supabase.com/docs/guides/deployment/database-migrations#step-3-if-the-migration-history-table-is-wrong
 
-Production target: `dnisflhwvnmwoqqrhxlq`. Testing target: `pfqiqtftlzzotprljjin`.
+Production target: `<production-project-ref>`. Testing target: `<testing-project-ref>`.
 
 ## Exact mapping
 

@@ -9,7 +9,7 @@ export default async function SettingsPage() {
   const client = await createSupabaseServerClient();
   const { data: { user } } = await client.auth.getUser();
   if (!user) redirect("/sign-in?next=%2Fsettings");
-  const { data: profile, error } = await client.from("profiles").select("*").eq("user_id",user.id).single();
+  const { data: profile, error } = await client.from("profiles").select("user_id,role,name,bio,location,avatar_path,onboarding_status").eq("user_id",user.id).single();
   if (error || !profile) throw new Error("Unable to load your profile. Please retry.");
   if (profile.onboarding_status !== "complete") redirect("/onboarding/profile");
   const details: Record<string,string|number|null> = {};

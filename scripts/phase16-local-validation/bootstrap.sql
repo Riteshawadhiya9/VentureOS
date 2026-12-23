@@ -8,7 +8,7 @@ create role service_role bypassrls;
 create role supabase_admin;
 grant usage on schema public,auth,storage,realtime,extensions to anon,authenticated,service_role,supabase_admin;
 create table auth.users(id uuid primary key default gen_random_uuid(), email text, email_confirmed_at timestamptz, raw_user_meta_data jsonb default '{}', raw_app_meta_data jsonb default '{}');
-create table auth.mfa_factors(id uuid primary key default gen_random_uuid(),user_id uuid references auth.users(id),factor_type text,status text);
+create table auth.mfa_factors(id uuid primary key default gen_random_uuid(),user_id uuid references auth.users(id),factor_type text,status text,created_at timestamptz not null,updated_at timestamptz not null);
 create table auth.sessions(id uuid primary key default gen_random_uuid(),user_id uuid references auth.users(id),factor_id uuid,aal text,not_after timestamptz);
 create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims',true),'')::jsonb,'{}'::jsonb) $$;
 create function auth.uid() returns uuid language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claim.sub',true),''),auth.jwt()->>'sub')::uuid $$;

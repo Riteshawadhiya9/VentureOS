@@ -1238,7 +1238,10 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      profile_summaries: {
+        Row: { user_id: string | null; name: string | null; role: string | null; avatar_path: string | null }
+        Relationships: []
+      }
     }
     Functions: {
       demo_booking_enabled: {
@@ -1318,6 +1321,15 @@ export type Database = {
       copilot_revoke_private_source: { Args: { p_source_id: string }; Returns: boolean }
       replace_knowledge_source_index: { Args: { p_source_id: string; p_expected_version: number; p_sha256: string; p_chunks: Json }; Returns: number }
       consume_copilot_quota: { Args: Record<PropertyKey, never>; Returns: boolean }
+      copilot_begin_request: { Args: { p_request_id: string }; Returns: Json }
+      copilot_end_request: { Args: { p_user: string; p_request_id: string; p_success: boolean }; Returns: undefined }
+      copilot_reserve_provider: { Args: { p_user: string; p_request_id: string; p_provider: string; p_tokens: number; p_index: boolean }; Returns: Json }
+      copilot_finish_provider: { Args: { p_provider: string; p_lease: string; p_outcome: string; p_delay: number }; Returns: undefined }
+      copilot_begin_index: { Args: { p_source: string; p_hash: string }; Returns: Json }
+      copilot_end_index: { Args: { p_source: string; p_lease: string }; Returns: undefined }
+      copilot_cache_get: { Args: { p_key: string }; Returns: Json }
+      copilot_cache_put: { Args: { p_key: string; p_answer: Json; p_evidence: Json }; Returns: undefined }
+      copilot_usage_admin: { Args: Record<PropertyKey, never>; Returns: Json }
     }
     Enums: {
       [_ in never]: never
