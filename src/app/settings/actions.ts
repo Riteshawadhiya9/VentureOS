@@ -12,7 +12,7 @@ async function context() {
   const client = await createSupabaseServerClient();
   const { data: { user }, error } = await client.auth.getUser();
   if (error || !user) throw new Error("Your session expired. Sign in again.");
-  const { data: profile } = await client.from("profiles").select("*").eq("user_id", user.id).single();
+  const { data: profile } = await client.from("profiles").select("user_id,role,name,bio,location,avatar_path,onboarding_status").eq("user_id", user.id).single();
   if (!profile || profile.onboarding_status !== "complete") throw new Error("Complete onboarding before editing settings.");
   return { client, user, profile };
 }
@@ -57,7 +57,9 @@ export async function saveAvatar(_: Result, data: FormData) {
       path = `${user.id}/${crypto.randomUUID()}.${type}`;
       await uploadReserved(client,user.id,"avatar","avatars",path,file,`image/${type}`);
     }
-    const { data: rows, error } = await client.from("profiles").update({ avatar_path:path }).eq("user_id",user.id).eq("updated_at",profile.updated_at).select("user_id");
+    let update = client.from("profiles").update({ avatar_path:path }).eq("user_id",user.id);
+    update = profile.avatar_path === null ? update.is("avatar_path",null) : update.eq("avatar_path",profile.avatar_path);
+    const { data: rows, error } = await update.select("user_id");
     if (error || !rows?.length) {
       // A network error can arrive after the update committed. Never delete a
       // possibly referenced object without checking the current profile first.

@@ -33,7 +33,7 @@ This is a proposed runbook. Production is on 19 migrations. No deployment, migra
 
 ## Migration and deployment sequence
 
-- [ ] Reconfirm project ref `dnisflhwvnmwoqqrhxlq`, release commit and 19 applied versions. Run `npx supabase db push --remote=dnisflhwvnmwoqqrhxlq --dry-run --skip-vault` and compare the exact ordered list below. Stop on any mismatch.
+- [ ] Reconfirm project ref `<production-project-ref>`, release commit and 19 applied versions. Run `npx supabase db push --remote=<production-project-ref> --dry-run --skip-vault` and compare the exact ordered list below. Stop on any mismatch.
 - [ ] Review production compatibility, privileges, existing data constraints, table locks and backup freshness. Obtain separate explicit approval for migration execution and deployment.
 - [ ] After approval, apply the reviewed migrations in order, verify history and effective permissions, and rerun a dry run. Stop if any check fails. Never reapply an already recorded version.
 - [ ] Provision the trusted Admin through the reviewed operator path and verify MFA before enabling privileged access. Preserve the verification approval pause.

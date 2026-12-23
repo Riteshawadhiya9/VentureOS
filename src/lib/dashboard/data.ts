@@ -3,6 +3,7 @@ import "server-only";
 import { notFound, redirect } from "next/navigation";
 import { AUTH_ROLES, destination } from "@/lib/auth/routing";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { profileSummaries } from "@/lib/profile/summaries";
 import type { DashboardData, DashboardRole, DashboardRow, Metric, Panel, ReadState } from "./types";
 
 type Client = Awaited<ReturnType<typeof createSupabaseServerClient>>;
@@ -138,6 +139,16 @@ async function investor(client: Client, id: string, now: string): Promise<Dashbo
   return { metrics, panels };
 }
 
+async function mentorBookingRows(client: Client, id: string, status: "requested" | "accepted", now: string) {
+  let query = client.from("bookings").select("id,status,requester_id,mentor_slots!inner(mentor_id,starts_at)")
+    .eq("mentor_slots.mentor_id", id).eq("status", status);
+  query = status === "requested" ? query.order("created_at", { ascending: false })
+    : query.gte("mentor_slots.starts_at", now).order("mentor_slots(starts_at)");
+  const { data, error } = await query.order("id").limit(LIMIT);
+  const people = await profileSummaries(client, (data ?? []).map(row => row.requester_id));
+  return { error, data: (data ?? []).map(row => ({ ...row, profiles: people.get(row.requester_id) })) };
+}
+
 async function mentor(client: Client, id: string, now: string): Promise<DashboardData> {
   const [metrics, panels] = await Promise.all([
     Promise.all([
@@ -148,13 +159,13 @@ async function mentor(client: Client, id: string, now: string): Promise<Dashboar
     ]),
     Promise.all([
       panel({ id: "requests", title: "Booking requests", description: "Six latest requests. Accept or decline pending requests in Manage mentorship.", empty: "No pending booking requests. New requests for your sessions will appear here.", columns: ["Requester", "Scheduled for"] },
-        client.from("bookings").select("id,status,profiles!bookings_requester_id_fkey(name),mentor_slots!inner(mentor_id,starts_at)").eq("mentor_slots.mentor_id", id).eq("status", "requested").order("created_at", { ascending: false }).order("id").limit(LIMIT),
+        mentorBookingRows(client, id, "requested", now),
         row => ({ id: row.id, cells: [row.profiles?.name || "Member", date(row.mentor_slots.starts_at)], status: row.status })),
       panel({ id: "availability", title: "Published availability", description: "Your next six available slots, including slots with pending requests. Publish or withdraw availability in Manage mentorship. All times in UTC.", empty: "No upcoming availability published. Add a slot from Manage mentorship.", columns: ["Starts", "Ends"] },
         client.from("mentor_slots").select("id,starts_at,ends_at,status").eq("mentor_id", id).eq("status", "available").gte("starts_at", now).order("starts_at").order("id").limit(LIMIT),
         row => ({ id: row.id, cells: [date(row.starts_at), date(row.ends_at)], status: row.status })),
       panel({ id: "sessions", title: "Confirmed upcoming sessions", description: "Next six accepted sessions. All times in UTC.", empty: "No upcoming accepted sessions. Confirmed bookings will appear here.", columns: ["Requester", "Scheduled for"] },
-        client.from("bookings").select("id,status,profiles!bookings_requester_id_fkey(name),mentor_slots!inner(mentor_id,starts_at)").eq("mentor_slots.mentor_id", id).eq("status", "accepted").gte("mentor_slots.starts_at", now).order("mentor_slots(starts_at)").order("id").limit(LIMIT),
+        mentorBookingRows(client, id, "accepted", now),
         row => ({ id: row.id, cells: [row.profiles?.name || "Member", date(row.mentor_slots.starts_at)], status: row.status })),
       activity(client, id),
     ]),

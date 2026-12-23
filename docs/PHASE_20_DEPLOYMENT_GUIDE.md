@@ -65,7 +65,7 @@ without printing keys. Keep Testing accounts and credentials out of Production.
    verify signup and recovery query parameters work with the allowlist. Avoid
    broad wildcard production redirects. See [redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls).
 2. If Google OAuth is approved, configure the Google OAuth web client with
-   `https://dnisflhwvnmwoqqrhxlq.supabase.co/auth/v1/callback` as the
+   `https://<production-project-ref>.supabase.co/auth/v1/callback` as the
    authorized redirect URI. Set the client ID and secret privately in the
    Production Supabase Google provider settings. Check consent screen status,
    permitted test users and any required verification. See

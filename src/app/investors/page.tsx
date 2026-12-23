@@ -26,11 +26,11 @@ export default async function Investors({searchParams}:{searchParams:Promise<Fil
     if (matches.error) throw new Error("Investor filters could not be loaded.");
     matchingIds = (matches.data ?? []).map(row=>row.user_id);
   }
-  let query = client.from("profiles").select("user_id,name,bio,location,avatar_path,created_at,investor_profiles(thesis,sectors,stages,verified_at)",{count:"exact"}).eq("role","investor").eq("onboarding_status","complete");
+  let query = client.from("profiles").select("user_id,name,bio,location,avatar_path,investor_profiles(thesis,sectors,stages,verified_at)",{count:"exact"}).eq("role","investor").eq("onboarding_status","complete");
   const search = (filters.q ?? "").trim().replace(/[%,()]/g,"").slice(0,80);
   if (search) query = query.ilike("name",`%${search}%`);
   if (matchingIds) query = query.in("user_id",matchingIds.length ? matchingIds : ["00000000-0000-0000-0000-000000000000"]);
-  const {data,error,count} = await query.order("created_at",{ascending:false}).order("user_id").range((page-1)*SIZE,page*SIZE-1);
+  const {data,error,count} = await query.order("name").order("user_id").range((page-1)*SIZE,page*SIZE-1);
   const total = count ?? 0;
   const pages = Math.max(1,Math.ceil(total/SIZE));
   const pageUrl = (number:number) => {const next = new URLSearchParams(); for(const [key,value] of Object.entries({...filters,page:String(number)})) if(value) next.set(key,value); return `/investors?${next}`;};

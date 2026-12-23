@@ -17,7 +17,7 @@ export default async function StartupDetails({params}:{params:Promise<{slug:stri
   if (error) throw new Error("Startup details could not be loaded.");
   if (!data) notFound();
   const website = safeStartupWebsite(data.website);
-  const [{data:owner},signed] = await Promise.all([client.from("profiles").select("name").eq("user_id",data.owner_id).maybeSingle(),logoUrl(client,data.logo_path)]);
+  const [{data:owner},signed] = await Promise.all([client.from("profile_summaries").select("name").eq("user_id",data.owner_id).maybeSingle(),logoUrl(client,data.logo_path)]);
   const {data:{user}} = await client.auth.getUser();
   const {data:viewer} = user ? await client.from("profiles").select("role,onboarding_status").eq("user_id",user.id).maybeSingle() : {data:null};
   const investor = viewer?.role === "investor" && viewer.onboarding_status === "complete";

@@ -4,6 +4,7 @@ import { PublicNavbar } from "@/components/public/public-navbar";
 import { PublicFooter } from "@/components/public/public-footer";
 import { ContentActions, LikeControl, PostComposer } from "@/components/community/controls";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { profileSummaries } from "@/lib/profile/summaries";
 import { communityStats } from "@/lib/community/data";
 import { communityPage } from "@/lib/community/validation";
 
@@ -19,9 +20,10 @@ export default async function CommunityFeed({ searchParams }: { searchParams: Pr
   const { data: profile } = await client.from("profiles").select("onboarding_status").eq("user_id", user.id).maybeSingle();
   if (profile?.onboarding_status !== "complete") redirect("/auth/continue");
   const { data: posts, count, error } = await client.from("posts")
-    .select("id,author_id,body,created_at,profiles!posts_author_id_fkey(name,role)", { count: "exact" })
+    .select("id,author_id,body,created_at", { count: "exact" })
     .eq("status", "published").order("created_at", { ascending: false }).order("id", { ascending: false })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
+  const authors = await profileSummaries(client, (posts ?? []).map(post => post.author_id));
   const stats = posts?.length ? await communityStats(client, posts.map(post => post.id), user.id) : new Map();
   const pages = Math.max(1, Math.ceil((count ?? 0) / PAGE_SIZE));
   return <div className="min-h-screen overflow-x-hidden bg-surface font-body text-on-surface"><PublicNavbar/>
@@ -31,7 +33,7 @@ export default async function CommunityFeed({ searchParams }: { searchParams: Pr
         <PostComposer/>
         {error ? <p role="alert" className={`${panel} text-error`}>Community posts could not be loaded. Refresh to try again.</p> : !posts?.length ? <p className={`${panel} text-on-surface-variant`}>No published posts on this page yet. Start the conversation.</p> : <section aria-label="Community posts" className="space-y-5">{posts.map(post => {
           const summary = stats.get(post.id);
-          return <article key={post.id} className={panel}><div className="mb-4 flex flex-wrap items-center justify-between gap-2"><div><p className="font-medium">{post.profiles?.name || "Community member"}</p><p className="text-xs capitalize text-on-surface-variant">{post.profiles?.role || "member"} · {new Date(post.created_at).toLocaleString("en-IN", { timeZone: "UTC" })} UTC</p></div><Link href={`/community/${post.id}`} className="text-sm text-on-primary-container underline underline-offset-4">Open discussion</Link></div>
+          return <article key={post.id} className={panel}><div className="mb-4 flex flex-wrap items-center justify-between gap-2"><div><p className="font-medium">{authors.get(post.author_id)?.name || "Community member"}</p><p className="text-xs capitalize text-on-surface-variant">{authors.get(post.author_id)?.role || "member"} · {new Date(post.created_at).toLocaleString("en-IN", { timeZone: "UTC" })} UTC</p></div><Link href={`/community/${post.id}`} className="text-sm text-on-primary-container underline underline-offset-4">Open discussion</Link></div>
             <ContentActions kind="post" id={post.id} body={post.body} owner={post.author_id === user.id}/>
             <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-outline pt-4">{summary?.error ? <span className="text-sm text-on-surface-variant">Engagement unavailable</span> : summary && <><LikeControl postId={post.id} initialLiked={summary.liked} initialCount={summary.likes}/><Link href={`/community/${post.id}`} className="text-sm text-on-primary-container underline underline-offset-4">{summary.comments} {summary.comments === 1 ? "comment" : "comments"}</Link></>}</div>
           </article>;

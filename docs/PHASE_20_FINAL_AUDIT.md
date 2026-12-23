@@ -77,7 +77,7 @@ Official references — [Vercel Hobby terms](https://vercel.com/legal/terms), [V
 ### Evidence and limits
 
 The local app and synthetic API checks were pinned to VentureOS-Testing
-`pfqiqtftlzzotprljjin`. Payments and private external processing remained disabled.
+`<testing-project-ref>`. Payments and private external processing remained disabled.
 No Production connection, migration, deployment or billing change was made.
 
 | Workflow | Result |

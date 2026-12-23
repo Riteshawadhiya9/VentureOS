@@ -58,7 +58,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
   const [conversations, accepted] = await Promise.all([
     lookupIds.length ? client.from("conversations").select("id,connection_id").in("id", lookupIds) : Promise.resolve({ data: [], error: null }),
     client.from("connections")
-      .select("id,requester_id,recipient_id,requester:profiles!connections_requester_id_fkey(name,role),recipient:profiles!connections_recipient_id_fkey(name,role)")
+      .select("id,requester_id,recipient_id")
       .eq("status", "accepted").or(`requester_id.eq.${user.id},recipient_id.eq.${user.id}`).limit(100),
   ]);
 
@@ -83,9 +83,9 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
     : { data: [], error: null };
   const peopleIds = [...new Set((pairs ?? []).flatMap(pair => [pair.requester_id, pair.recipient_id]))];
   const { data: people, error: peopleError } = peopleIds.length
-    ? await client.from("profiles").select("user_id,name,role").in("user_id", peopleIds)
+    ? await client.from("profile_summaries").select("user_id,name,role").in("user_id", peopleIds)
     : { data: [], error: null };
-  const personById = new Map((people ?? []).map(person => [person.user_id, person]));
+  const personById = new Map((people ?? []).filter(person => person.user_id !== null).map(person => [person.user_id!, person]));
   const pairById = new Map((pairs ?? []).map(pair => [pair.id, {
     ...pair,
     requester: personById.get(pair.requester_id),
