@@ -21,8 +21,8 @@ review is recorded. The academic demo may use Testing only.
 
 ## Hosting and environment
 
-The repository uses Next.js App Router, npm and Node 22. CI runs checks only;
-no Vercel configuration file is present. Creating a Git-connected Vercel project
+The repository uses Next.js App Router, npm and Node 22. CI runs checks only.
+See [the Testing-only setup guide](./VERCEL_TESTING_SETUP.md). Creating a Git-connected Vercel project
 can enable automatic deployments. Disable automatic Git deployments using
 the documented [Git configuration](https://vercel.com/docs/project-configuration/git-configuration)
 before connecting production, or use a deliberately unconnected project
@@ -37,7 +37,7 @@ setting to disable automatic deployments on all branches:
 {"git":{"deploymentEnabled":false}}
 ```
 
-This example has not been added to the repository. Verify the effective
+The repository now contains this setting in `vercel.json`. Verify the effective
 hosting settings and manual deployment procedure before connecting Git.
 
 Set environment scopes separately in the hosting dashboard. Never upload
