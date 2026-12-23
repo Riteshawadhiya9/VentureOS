@@ -9,6 +9,7 @@ out/
 dist/
 
 # Local environment files
+.vercel/
 .env*
 !.env.example
 .npmrc
