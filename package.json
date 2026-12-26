@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint src --max-warnings=0",
+    "demo:interview": "node scripts/run-interview-demo.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
