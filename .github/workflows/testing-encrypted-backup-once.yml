@@ -1,0 +1,255 @@
+name: One-time private Testing backup and restore
+
+on:
+  push:
+    branches: [feature/full-app-profile-visibility]
+    paths:
+      - .github/workflows/testing-encrypted-backup-once.yml
+
+permissions:
+  contents: read
+
+jobs:
+  backup-restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out the approved feature branch
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          ref: feature/full-app-profile-visibility
+          persist-credentials: false
+
+      - name: Verify Testing target and capture a full database dump
+        env:
+          TESTING_DATABASE_URL: ${{ secrets.TESTING_DATABASE_URL }}
+          TESTING_SUPABASE_URL: ${{ secrets.TESTING_SUPABASE_URL }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          from urllib.parse import urlparse, unquote
+
+          ref = "pfqiqtftlzzotprljjin"
+          project_url = urlparse(os.environ["TESTING_SUPABASE_URL"])
+          db_url = urlparse(os.environ["TESTING_DATABASE_URL"])
+          if project_url.hostname != f"{ref}.supabase.co":
+              raise SystemExit("Testing API project identity check failed")
+          user = unquote(db_url.username or "")
+          host = db_url.hostname or ""
+          if ref not in user and f"db.{ref}.supabase.co" not in host:
+              raise SystemExit("Testing database connection identity check failed")
+          print("Testing project reference verified")
+          PY
+
+          mkdir -p "$RUNNER_TEMP/ventureos-backup/storage"
+          docker run --rm --network host -e TESTING_DATABASE_URL \
+            postgres:17.6-alpine psql "$TESTING_DATABASE_URL" -XAtq \
+            -c "select current_setting('server_version_num')" > "$RUNNER_TEMP/ventureos-backup/server-version.txt"
+          case "$(cat "$RUNNER_TEMP/ventureos-backup/server-version.txt")" in 17*) ;; *) echo "Unexpected Testing PostgreSQL major version"; exit 1;; esac
+          docker run --rm --network host -e TESTING_DATABASE_URL \
+            -v "$RUNNER_TEMP/ventureos-backup:/backup" postgres:17.6-alpine \
+            pg_dump "$TESTING_DATABASE_URL" --format=custom --file=/backup/database.dump
+          docker run --rm --network host -e TESTING_DATABASE_URL \
+            -v "$RUNNER_TEMP/ventureos-backup:/backup" postgres:17.6-alpine \
+            pg_dumpall --dbname="$TESTING_DATABASE_URL" --roles-only --no-role-passwords \
+            > "$RUNNER_TEMP/ventureos-backup/roles.sql"
+          docker run --rm --network host -e TESTING_DATABASE_URL \
+            postgres:17.6-alpine psql "$TESTING_DATABASE_URL" -XAtq \
+            -c "select coalesce(json_agg(json_build_object('name',rolname,'login',rolcanlogin,'inherit',rolinherit,'superuser',rolsuper,'create_role',rolcreaterole,'create_db',rolcreatedb,'replication',rolreplication,'bypass_rls',rolbypassrls) order by rolname)::text,'[]') from pg_roles where rolname !~ '^pg_'" \
+            > "$RUNNER_TEMP/ventureos-backup/roles.json"
+          docker run --rm --network host -e TESTING_DATABASE_URL \
+            postgres:17.6-alpine psql "$TESTING_DATABASE_URL" -XAtq \
+            -c "select coalesce(json_agg(json_build_array(bucket_id,name,updated_at,metadata) order by bucket_id,name)::text,'[]') from storage.objects" \
+            > "$RUNNER_TEMP/ventureos-backup/storage-index-before.json"
+          docker run --rm --network host -e TESTING_DATABASE_URL \
+            postgres:17.6-alpine psql "$TESTING_DATABASE_URL" -XAtq \
+            -c "select count(*) from supabase_migrations.schema_migrations" \
+            > "$RUNNER_TEMP/ventureos-backup/migration-count.txt"
+          docker run --rm --network host -e TESTING_DATABASE_URL \
+            postgres:17.6-alpine psql "$TESTING_DATABASE_URL" -XAtq \
+            -c "select count(*) from storage.objects" \
+            > "$RUNNER_TEMP/ventureos-backup/storage-count.txt"
+          test "$(cat "$RUNNER_TEMP/ventureos-backup/migration-count.txt")" = "40" || { echo "Unexpected Testing migration count; stopped before restore"; exit 1; }
+          test -s "$RUNNER_TEMP/ventureos-backup/database.dump"
+
+      - name: Download every Testing Storage object without logging paths
+        env:
+          TESTING_SUPABASE_URL: ${{ secrets.TESTING_SUPABASE_URL }}
+          TESTING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.TESTING_SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import { createHash } from 'node:crypto';
+          import { mkdir, readFile, writeFile } from 'node:fs/promises';
+          import path from 'node:path';
+
+          const root = path.resolve(process.env.RUNNER_TEMP, 'ventureos-backup/storage');
+          const rows = JSON.parse(await readFile(path.join(process.env.RUNNER_TEMP, 'ventureos-backup/storage-index-before.json'), 'utf8'));
+          const base = process.env.TESTING_SUPABASE_URL.replace(/\/$/, '');
+          const key = process.env.TESTING_SUPABASE_SERVICE_ROLE_KEY;
+          const manifest = [];
+          let bytesTotal = 0;
+          for (const [bucket, name] of rows) {
+            if (typeof bucket !== 'string' || typeof name !== 'string' || name.includes('\\0')) {
+              throw new Error('Unsafe Storage object path encountered');
+            }
+            const relative = path.join('objects', `${String(manifest.length).padStart(8, '0')}.bin`);
+            const destination = path.resolve(root, relative);
+            if (!destination.startsWith(root + path.sep)) throw new Error('Storage path escaped the backup directory');
+            const url = `${base}/storage/v1/object/authenticated/${encodeURIComponent(bucket)}/${name.split('/').map(encodeURIComponent).join('/')}`;
+            const response = await fetch(url, { headers: { apikey: key, authorization: `Bearer ${key}` } });
+            if (!response.ok) throw new Error(`Storage object download failed with HTTP ${response.status}`);
+            const data = Buffer.from(await response.arrayBuffer());
+            await mkdir(path.dirname(destination), { recursive: true });
+            await writeFile(destination, data, { flag: 'wx' });
+            const sha256 = createHash('sha256').update(data).digest('hex');
+            manifest.push({ bucket, name, size: data.length, sha256 });
+            bytesTotal += data.length;
+          }
+          await writeFile(path.join(root, 'manifest.json'), JSON.stringify(manifest));
+          const manifestDigest = createHash('sha256').update(JSON.stringify(manifest)).digest('hex');
+          const expectedCount = Number((await readFile(path.join(process.env.RUNNER_TEMP, 'ventureos-backup/storage-count.txt'), 'utf8')).trim());
+          if (manifest.length !== expectedCount) throw new Error('Storage inventory count mismatch');
+          console.log(`Storage bytes captured: ${manifest.length} objects, ${bytesTotal} bytes; manifest SHA-256 ${manifestDigest}`);
+          NODE
+
+          docker run --rm --network host \
+            -e TESTING_DATABASE_URL \
+            postgres:17.6-alpine psql "$TESTING_DATABASE_URL" -XAtq \
+              -c "select coalesce(json_agg(json_build_array(bucket_id,name,updated_at,metadata) order by bucket_id,name)::text,'[]'::json) from storage.objects" \
+              > "$RUNNER_TEMP/ventureos-backup/storage-index-after.json"
+          cmp "$RUNNER_TEMP/ventureos-backup/storage-index-before.json" "$RUNNER_TEMP/ventureos-backup/storage-index-after.json"
+
+      - name: Restore database and Storage bytes in an isolated local Supabase stack
+        env:
+          BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          export SUPABASE_TELEMETRY_DISABLED=true
+          restore_workdir="$RUNNER_TEMP/supabase-restore"
+          mkdir -p "$restore_workdir"
+          npx --yes supabase@3.6.0 init --workdir "$restore_workdir" > "$RUNNER_TEMP/supabase-init.log" 2>&1
+          python3 - "$restore_workdir/supabase/config.toml" <<'PY'
+          import re, sys
+          p = sys.argv[1]
+          lines = open(p, encoding="utf-8").read().splitlines()
+          in_db = False
+          replaced = False
+          for i, line in enumerate(lines):
+              if line.strip() == "[db]":
+                  in_db = True
+                  continue
+              if line.startswith("["):
+                  in_db = False
+              if in_db and re.match(r"^major_version\s*=", line):
+                  lines[i] = "major_version = 17"
+                  replaced = True
+          if not replaced:
+              raise SystemExit("Could not pin isolated restore PostgreSQL to major version 17")
+          open(p, "w", encoding="utf-8").write("\n".join(lines) + "\n")
+          PY
+          npx --yes supabase@3.6.0 db start --workdir "$restore_workdir" > "$RUNNER_TEMP/supabase-start.log" 2>&1 || { echo "Isolated Supabase restore database failed to start"; exit 1; }
+          db_container=$(docker ps --format '{{.Names}}' | grep '^supabase_db_' | head -n 1)
+          test -n "$db_container" || { echo "Isolated restore database container not found"; exit 1; }
+          export DB_CONTAINER="$db_container"
+
+          docker cp "$RUNNER_TEMP/ventureos-backup/roles.json" "$db_container:/tmp/ventureos-testing-roles.json"
+          docker cp "$RUNNER_TEMP/ventureos-backup/roles.sql" "$db_container:/tmp/ventureos-testing-roles.sql"
+          docker exec "$db_container" psql -U postgres -d postgres -XAtq \
+            -c "select count(*) from pg_roles" > "$RUNNER_TEMP/local-role-count.txt"
+          node --input-type=module <<'NODE'
+          import { readFile } from 'node:fs/promises';
+          import { spawnSync } from 'node:child_process';
+          const dir = `${process.env.RUNNER_TEMP}/ventureos-backup`;
+          const source = JSON.parse(await readFile(`${dir}/roles.json`, 'utf8'));
+          const currentResult = spawnSync('docker', ['exec', process.env.DB_CONTAINER, 'psql', '-U', 'postgres', '-d', 'postgres', '-XAtq', '-c', 'select rolname from pg_roles'], { encoding: 'utf8' });
+          if (currentResult.status !== 0) throw new Error('Local role inventory check failed');
+          const current = new Set(currentResult.stdout.trim().split(/\r?\n/));
+          const missing = source.filter((role) => !current.has(role.name));
+          if (missing.some((role) => role.superuser)) throw new Error('Missing source superuser role in restore environment');
+          const quote = (name) => `"${name.replaceAll('"', '""')}"`;
+          const sql = missing.map((role) => {
+            const options = [role.login ? 'LOGIN' : 'NOLOGIN', role.inherit ? 'INHERIT' : 'NOINHERIT', role.create_role ? 'CREATEROLE' : 'NOCREATEROLE', role.create_db ? 'CREATEDB' : 'NOCREATEDB', role.replication ? 'REPLICATION' : 'NOREPLICATION', role.bypass_rls ? 'BYPASSRLS' : 'NOBYPASSRLS'];
+            return `CREATE ROLE ${quote(role.name)} WITH ${options.join(' ')};`;
+          }).join('\n');
+          if (sql) {
+            const result = spawnSync('docker', ['exec', '-i', process.env.DB_CONTAINER, 'psql', '-U', 'postgres', '-d', 'postgres', '-X', '-v', 'ON_ERROR_STOP=1'], { input: sql, encoding: 'utf8' });
+            if (result.status !== 0) throw new Error('Source database roles could not be recreated in the isolated restore');
+          }
+          console.log(`Role restore preconditions verified; ${missing.length} non-superuser roles recreated without passwords`);
+          NODE
+          docker exec "$db_container" psql -U postgres -d postgres -X \
+            -v ON_ERROR_STOP=0 -f /tmp/ventureos-testing-roles.sql \
+            > "$RUNNER_TEMP/role-restore.log" 2>&1
+          if grep -E 'ERROR:' "$RUNNER_TEMP/role-restore.log" | grep -Ev 'already exists' >/dev/null; then
+            echo "Role metadata restore failed in isolated environment"
+            exit 1
+          fi
+
+          docker exec "$db_container" psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -c 'CREATE DATABASE ventureos_backup_restore TEMPLATE template0;'
+          docker cp "$RUNNER_TEMP/ventureos-backup/database.dump" "$db_container:/tmp/ventureos-testing.dump"
+          docker exec "$db_container" pg_restore --exit-on-error --no-owner \
+            --dbname='postgresql://postgres:postgres@127.0.0.1:5432/ventureos_backup_restore' \
+            /tmp/ventureos-testing.dump
+
+          cat > "$RUNNER_TEMP/ventureos-summary.sql" <<'SQL'
+          SELECT 'migrations|' || count(*) || '|' || md5(coalesce(string_agg(version::text, ',' ORDER BY version), '')) FROM supabase_migrations.schema_migrations;
+          SELECT 'auth_users|' || count(*) FROM auth.users;
+          SELECT 'auth_identities|' || count(*) FROM auth.identities;
+          SELECT 'storage_buckets|' || count(*) FROM storage.buckets;
+          SELECT 'storage_objects|' || count(*) FROM storage.objects;
+          SELECT 'rls_policies|' || count(*) || '|' || md5(coalesce(string_agg(schemaname || ':' || tablename || ':' || policyname || ':' || permissive || ':' || roles::text || ':' || cmd || ':' || coalesce(qual,'') || ':' || coalesce(with_check,''), E'\n' ORDER BY schemaname,tablename,policyname),'')) FROM pg_policies;
+          WITH g AS (
+            SELECT 'table' AS kind, table_schema AS s, table_name AS n, grantee AS r, privilege_type AS p, is_grantable AS grantable FROM information_schema.table_privileges
+            UNION ALL SELECT 'column', table_schema, table_name || '.' || column_name, grantee, privilege_type, is_grantable FROM information_schema.column_privileges
+            UNION ALL SELECT 'routine', routine_schema, routine_name, grantee, privilege_type, is_grantable FROM information_schema.routine_privileges
+            UNION ALL SELECT 'usage', object_schema, object_name, grantee, privilege_type, is_grantable FROM information_schema.usage_privileges
+          ) SELECT 'api_grants|' || count(*) || '|' || md5(coalesce(string_agg(kind || ':' || s || ':' || n || ':' || r || ':' || p || ':' || grantable, E'\n' ORDER BY kind,s,n,r,p,grantable),'')) FROM g WHERE r IN ('PUBLIC','anon','authenticated','service_role');
+          SQL
+          docker run --rm --network host -e TESTING_DATABASE_URL \
+            -v "$RUNNER_TEMP:/backup" postgres:17.6-alpine sh -euc \
+            'psql "$TESTING_DATABASE_URL" -XAtq -f /backup/ventureos-summary.sql > /backup/source-summary.txt'
+          docker cp "$RUNNER_TEMP/ventureos-summary.sql" "$db_container:/tmp/ventureos-summary.sql"
+          docker exec "$db_container" psql -U postgres -d ventureos_backup_restore -XAtq -v ON_ERROR_STOP=1 \
+            -f /tmp/ventureos-summary.sql > "$RUNNER_TEMP/restore-summary.txt"
+          diff -u "$RUNNER_TEMP/source-summary.txt" "$RUNNER_TEMP/restore-summary.txt"
+
+          node --input-type=module <<'NODE'
+          import { createHash } from 'node:crypto';
+          import { readFile } from 'node:fs/promises';
+          import path from 'node:path';
+          const root = path.resolve(process.env.RUNNER_TEMP, 'ventureos-backup/storage');
+          const manifest = JSON.parse(await readFile(path.join(root, 'manifest.json'), 'utf8'));
+          let bytes = 0;
+          for (const [index, item] of manifest.entries()) {
+            const file = path.resolve(root, 'objects', `${String(index).padStart(8, '0')}.bin`);
+            if (!file.startsWith(root + path.sep)) throw new Error('Storage restore path invalid');
+            const data = await readFile(file);
+            if (data.length !== item.size || createHash('sha256').update(data).digest('hex') !== item.sha256) {
+              throw new Error('Storage object recovery checksum failed');
+            }
+            bytes += data.length;
+          }
+          console.log(`Storage restore verified: ${manifest.length} objects, ${bytes} bytes`);
+          NODE
+
+          tar -C "$RUNNER_TEMP/ventureos-backup" -czf "$RUNNER_TEMP/ventureos-testing-backup.tar.gz" database.dump roles.sql roles.json storage
+          printf '%s' "$BACKUP_ENCRYPTION_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback \
+            --passphrase-fd 0 --symmetric --cipher-algo AES256 --s2k-digest-algo SHA512 \
+            --output "$RUNNER_TEMP/ventureos-testing-backup.tar.gz.gpg" "$RUNNER_TEMP/ventureos-testing-backup.tar.gz"
+          printf '%s' "$BACKUP_ENCRYPTION_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback \
+            --passphrase-fd 0 --decrypt --output "$RUNNER_TEMP/backup-roundtrip.tar.gz" \
+            "$RUNNER_TEMP/ventureos-testing-backup.tar.gz.gpg"
+          cmp "$RUNNER_TEMP/ventureos-testing-backup.tar.gz" "$RUNNER_TEMP/backup-roundtrip.tar.gz"
+          echo "Encrypted database/Auth/migration/policy/grant/Storage backup created and round-trip verified"
+
+      - name: Upload only the encrypted backup
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ventureos-testing-encrypted-backup
+          path: ${{ runner.temp }}/ventureos-testing-backup.tar.gz.gpg
+          if-no-files-found: error
+          retention-days: 1
+
