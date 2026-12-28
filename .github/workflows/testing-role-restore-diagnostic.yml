@@ -68,12 +68,12 @@ jobs:
                   continue
               if line.startswith("["):
                   in_db = False
-              if in_db and re.match(r"^major_version\\s*=", line):
+              if in_db and re.match(r"^major_version\s*=", line):
                   lines[i] = "major_version = 17"
                   replaced = True
           if not replaced:
               raise SystemExit("Could not pin isolated diagnostic PostgreSQL to major version 17")
-          open(p, "w", encoding="utf-8").write("\\n".join(lines) + "\\n")
+          open(p, "w", encoding="utf-8").write("\n".join(lines) + "\n")
           PY
           npx --yes supabase@3.6.0 db start --workdir "$restore_workdir" > "$RUNNER_TEMP/supabase-start.log" 2>&1 || { echo "Isolated diagnostic database failed to start"; exit 1; }
           db_container=$(docker ps --format '{{.Names}}' | grep '^supabase_db_' | head -n 1)
@@ -86,14 +86,14 @@ jobs:
           const source = JSON.parse(await readFile(`${process.env.RUNNER_TEMP}/roles.json`, 'utf8'));
           const currentResult = spawnSync('docker', ['exec', process.env.DB_CONTAINER, 'psql', '-U', 'postgres', '-d', 'postgres', '-XAtq', '-c', 'select rolname from pg_roles'], { encoding: 'utf8' });
           if (currentResult.status !== 0) throw new Error('Local role inventory check failed');
-          const current = new Set(currentResult.stdout.trim().split(/\\r?\\n/));
+          const current = new Set(currentResult.stdout.trim().split(/\r?\n/));
           const missing = source.filter((role) => !current.has(role.name));
           if (missing.some((role) => role.superuser)) throw new Error('Missing source superuser role in isolated diagnostic database');
           const quote = (name) => `"${name.replaceAll('"', '""')}"`;
           const sql = missing.map((role) => {
             const options = [role.login ? 'LOGIN' : 'NOLOGIN', role.inherit ? 'INHERIT' : 'NOINHERIT', role.create_role ? 'CREATEROLE' : 'NOCREATEROLE', role.create_db ? 'CREATEDB' : 'NOCREATEDB', role.replication ? 'REPLICATION' : 'NOREPLICATION', role.bypass_rls ? 'BYPASSRLS' : 'NOBYPASSRLS'];
             return `CREATE ROLE ${quote(role.name)} WITH ${options.join(' ')};`;
-          }).join('\\n');
+          }).join('\n');
           if (sql) {
             const result = spawnSync('docker', ['exec', '-i', process.env.DB_CONTAINER, 'psql', '-U', 'postgres', '-d', 'postgres', '-X', '-v', 'ON_ERROR_STOP=1'], { input: sql, encoding: 'utf8' });
             if (result.status !== 0) throw new Error('Source database roles could not be recreated in the isolated diagnostic database');
@@ -115,6 +115,6 @@ jobs:
           for i in errors:
               start = max(0, i - 2)
               end = min(len(lines), i + 2)
-              print("\\n".join(lines[start:end]))
+              print("\n".join(lines[start:end]))
           raise SystemExit(1)
           PY
