@@ -131,6 +131,7 @@ jobs:
           restore_workdir="$RUNNER_TEMP/supabase-restore"
           mkdir -p "$restore_workdir"
           npx --yes supabase@3.6.0 init --workdir "$restore_workdir" > "$RUNNER_TEMP/supabase-init.log" 2>&1
+          npx --yes supabase@3.6.0 config convert --to toml --reason ci-or-deploy --workdir "$restore_workdir" > "$RUNNER_TEMP/supabase-config-convert.log" 2>&1
           python3 - "$restore_workdir/supabase/config.toml" <<'PY'
           import re, sys
           p = sys.argv[1]
