@@ -75,6 +75,7 @@ jobs:
 
       - name: Download every Testing Storage object without logging paths
         env:
+          TESTING_DATABASE_URL: ${{ secrets.TESTING_DATABASE_URL }}
           TESTING_SUPABASE_URL: ${{ secrets.TESTING_SUPABASE_URL }}
           TESTING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.TESTING_SUPABASE_SERVICE_ROLE_KEY }}
         run: |
