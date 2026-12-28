@@ -118,7 +118,7 @@ jobs:
           docker run --rm --network host \
             -e TESTING_DATABASE_URL \
             postgres:17.6-alpine psql "$TESTING_DATABASE_URL" -XAtq \
-              -c "select coalesce(json_agg(json_build_array(bucket_id,name,updated_at,metadata) order by bucket_id,name)::text,'[]'::json) from storage.objects" \
+              -c "select coalesce(json_agg(json_build_array(bucket_id,name,updated_at,metadata) order by bucket_id,name)::text,'[]') from storage.objects" \
               > "$RUNNER_TEMP/ventureos-backup/storage-index-after.json"
           cmp "$RUNNER_TEMP/ventureos-backup/storage-index-before.json" "$RUNNER_TEMP/ventureos-backup/storage-index-after.json"
 
